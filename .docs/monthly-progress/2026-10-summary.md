@@ -2,6 +2,7 @@
 
 **Project:** GMO - Business Travel Request System
 **Period:** 1-30 October 2026
+**PIC:** Rian Hasudungan
 **Developer:** MarshaOliv
 
 ---
