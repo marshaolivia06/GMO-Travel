@@ -31,7 +31,7 @@
             ? 'Sect Head'
             : '-'));
 
-    $level = $val(User::where('id', $requesterId)->value('grade'));
+    $level = $val(\Modules\MasterManagement\Models\MasterEmployee::where('user_id', $requesterId)->value('grade'));
 
     $isGroup = $order->trip_type === 'group';
     $advance = $order->advance;
@@ -48,7 +48,6 @@
     $tripTypes = [
         'individual' => 'Business Trip - Individual',
         'group' => 'Business Trip - Group Trip',
-        'annual' => 'Annual Trip',
     ];
 
     $summary = [
@@ -227,7 +226,7 @@
         </div>
 
         <div class="section">
-            <div class="section-title">Ticket, Accommodation &amp; Travel Advance</div>
+            <div class="section-title">Ticket Accommodation &amp; Travel Advance</div>
             <div class="info">
                 @foreach ($ticket as $row)
                     <div class="row">
