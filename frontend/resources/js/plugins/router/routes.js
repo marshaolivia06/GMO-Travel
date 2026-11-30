@@ -10,6 +10,8 @@ import { userManagementRoutes } from '../../modules/user-management/routes'
 import { masterManagementRoutes } from '../../modules/master-management/routes'
 import { masterRegionRoutes } from '../../modules/master-region/routes'
 import { masterRateRoutes } from '../../modules/master-rate/routes'
+import { masterSkRulesRoutes } from '../../modules/master-sk-rules/routes'
+import { masterOtherLimitRoutes } from '../../modules/master-other-limit/routes'
 import { authorityMatrixRoutes } from '../../modules/authority-matrix/routes'
 import { annualTicketRoutes } from '../../modules/annual-ticket/routes'
 import { externalFormRequestRoutes } from '../../modules/external-form-request/routes'
@@ -65,6 +67,8 @@ const routes = [
       ...masterManagementRoutes,
       ...masterRegionRoutes,
       ...masterRateRoutes,
+      ...masterSkRulesRoutes,
+      ...masterOtherLimitRoutes,
       ...masterDependentRoutes,
       ...masterDestinationRoutes,
       ...masterEmployeeRoutes,

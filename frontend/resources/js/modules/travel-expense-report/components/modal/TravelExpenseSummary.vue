@@ -10,6 +10,7 @@ const props = defineProps({
   advancePocket: { type: Number, default: 0 },
   totalDays: { type: Number, default: 0 },
   entitlements: { type: Object, default: null },
+  terConfig: { type: Object, default: null },
 })
 const emit = defineEmits(['back', 'submit'])
 
@@ -30,7 +31,9 @@ const eligibleOf = item => item.eligible ?? item.amount
 
 const allItems = computed(() => props.days.flatMap(day => day.items))
 
-const TELEPHONE_BUDGET = 15000
+// Aturan dari master (TER config) - fallback hardcoded hanya bila master belum terisi
+const telephoneBudget = computed(() => Number(props.terConfig?.personal_phone?.per_day ?? 15000))
+const telephoneCurrency = computed(() => props.terConfig?.personal_phone?.currency ?? 'IDR')
 const entitlementCurrency = computed(() => props.entitlements?.currency ?? 'IDR')
 const mealPerMeal = computed(() => { const value = props.entitlements?.meal_limit_per_meal; return value == null ? null : Number(value) })
 const mealAtCost = computed(() => props.entitlements?.meal_basis === 'at_cost' && mealPerMeal.value == null)
@@ -43,8 +46,8 @@ const fixedAllowanceRows = computed(() => {
   const days = Math.max(0, props.totalDays)
   const rows = []
   if (!mealAtCost.value && mealPerMeal.value != null) rows.push({ name: 'Meals', actual: claimedActualOf('Meals'), eligible: mealPerMeal.value * 3 * days })
-  if ((pocketBudget.value ?? 0) > 0) rows.push({ name: 'Pocket Money', actual: claimedActualOf('Pocket Money'), eligible: pocketBudget.value * days })
-  rows.push({ name: 'Personal Telephone', actual: claimedActualOf('Telephone'), eligible: TELEPHONE_BUDGET * days })
+  if ((pocketBudget.value ?? 0) > 0) rows.push({ name: 'Pocket Money', actual: claimedActualOf('Pocket Money'), eligible: pocketBudget.value })
+  rows.push({ name: 'Personal Telephone', actual: claimedActualOf('Telephone'), eligible: telephoneBudget.value * days, currency: telephoneCurrency.value })
   return rows
 })
 

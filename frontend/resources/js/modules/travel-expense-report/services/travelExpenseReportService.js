@@ -2,6 +2,9 @@ import { http } from '../../../plugins/axios'
 
 export const getTravelExpenseReports = () => http.get('/v1/travel-expense-reports').then(res => res.data)
 
+// Aturan TER per perjalanan (laundry start day, telepon pribadi) dari Master SK Rules & Other Limit
+export const getTerConfig = params => http.get('/v1/travel-expense-reports/config', { params }).then(res => res.data)
+
 export const getTravelExpenseReport = id => http.get(`/v1/travel-expense-reports/${id}`).then(res => res.data)
 
 export const getTravelExpenseReportHistory = id => http.get(`/v1/travel-expense-reports/${id}/history`).then(res => res.data)

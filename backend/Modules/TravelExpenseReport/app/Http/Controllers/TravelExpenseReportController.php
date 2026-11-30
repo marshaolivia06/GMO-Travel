@@ -8,11 +8,20 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Modules\TravelExpenseReport\Http\Requests\StoreTravelExpenseReportRequest;
+use Modules\TravelExpenseReport\Services\TerConfigService;
 use Modules\TravelExpenseReport\Services\TravelExpenseReportService;
 
 class TravelExpenseReportController extends Controller
 {
-    public function __construct(private TravelExpenseReportService $service) {}
+    public function __construct(private TravelExpenseReportService $service, private TerConfigService $terConfigService) {}
+
+    // Aturan TER untuk satu perjalanan (laundry start day, telepon pribadi); tanpa region = aturan global saja
+    public function config(Request $request): JsonResponse
+    {
+        $validated = $request->validate(['region_id' => ['nullable', 'integer', 'exists:master_regions,id']]);
+
+        return response()->json(['data' => $this->terConfigService->get(isset($validated['region_id']) ? (int) $validated['region_id'] : null)]);
+    }
 
     public function index(Request $request): JsonResponse
     {
