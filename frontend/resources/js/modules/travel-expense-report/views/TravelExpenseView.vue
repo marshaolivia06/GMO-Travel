@@ -4,7 +4,7 @@ import { useAuthStore } from '../../../stores/auth.js'
 import { useToastStore } from '../../../stores/toast'
 import { getTravelOrders } from '../../travel-order/services/travelOrderService.js'
 import { getAnnualTickets } from '../../annual-ticket/services/annualTicketService.js'
-import { createTravelExpenseReport, getTravelExpenseReportHistory, getTravelExpenseReports, submitTravelExpenseReport, updateTravelExpenseReportDraft, checkTravelExpenseReport, approveTravelExpenseReport, revisionTravelExpenseReport } from '../services/travelExpenseReportService.js'
+import { createTravelExpenseReport, getTerConfig, getTravelExpenseReportHistory, getTravelExpenseReports, submitTravelExpenseReport, updateTravelExpenseReportDraft, checkTravelExpenseReport, approveTravelExpenseReport, revisionTravelExpenseReport } from '../services/travelExpenseReportService.js'
 import { useConfirm } from '../../../composables/useConfirm'
 import TravelExpenseReportModal from '../components/modal/TravelExpenseReportModal.vue'
 import AnnualTicketClaimModal from '../components/modal/AnnualTicketClaimModal.vue'
@@ -32,6 +32,9 @@ const historyLogs = ref([])
 
 const PROCESSED_BY_GMO = 'processed_by_gmo'
 const CLAIMABLE_TICKET_STATUSES = ['processed_by_gmo', 'partially_cancelled']
+
+// Batas waktu TER dari Master SK Rules (ter_max_days_after_return) - penempatan tanda Late menyusul
+const terMaxDaysAfterReturn = ref(7)
 const tripTypeLabels = { group: 'Group Trip', individual: 'Individual Trip', annual_ticket: 'Annual Ticket' }
 const normalize = value => String(value ?? '').trim().toLowerCase().replaceAll(' ', '_')
 const tripTypeLabel = type => tripTypeLabels[normalize(type)] ?? type ?? '-'
@@ -109,7 +112,8 @@ const formatPeriod = item => {
 async function load() {
   loading.value = true
   try {
-    const [ordersRes, ticketsRes, tersRes] = await Promise.all([getTravelOrders(), getAnnualTickets(), getTravelExpenseReports()])
+    const [ordersRes, ticketsRes, tersRes, configRes] = await Promise.all([getTravelOrders(), getAnnualTickets(), getTravelExpenseReports(), getTerConfig()])
+    terMaxDaysAfterReturn.value = Number(configRes?.data?.ter_max_days_after_return ?? configRes?.ter_max_days_after_return ?? 7)
 
     const orders = Array.isArray(ordersRes.data) ? ordersRes.data : Array.isArray(ordersRes.data?.data) ? ordersRes.data.data : Array.isArray(ordersRes) ? ordersRes : []
     const tickets = Array.isArray(ticketsRes) ? ticketsRes : Array.isArray(ticketsRes?.data) ? ticketsRes.data : []

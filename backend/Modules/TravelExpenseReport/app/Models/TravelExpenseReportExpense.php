@@ -13,10 +13,10 @@ class TravelExpenseReportExpense extends Model
     // Kategori expense yang dikenali - sinkron dengan kategori di ExpenseEntryDialog
     public const CATEGORIES = [
         'breakfast', 'lunch', 'dinner', 'pocket_money', 'ticket', 'accommodation',
-        'laundry', 'telephone', 'office_telephone', 'transport', 'other',
+        'laundry', 'telephone', 'office_telephone', 'transport', 'other', 'tips',
     ];
 
-    // Kategori berbasis struk - attachment wajib saat ada amount
+    // Kategori berbasis struk - attachment wajib saat ada amount (tips: nilai wajar tanpa bukti resmi)
     public const RECEIPT_CATEGORIES = ['ticket', 'accommodation', 'laundry', 'transport', 'other'];
 
     // Fixed basis - entitlement per hari yang tetap direkam walaupun tanpa aktual

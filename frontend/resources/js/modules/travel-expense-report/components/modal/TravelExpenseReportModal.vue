@@ -3,7 +3,7 @@ import { ref, computed, watch } from 'vue'
 import { useAuthStore } from '../../../../stores/auth.js'
 import { useToastStore } from '../../../../stores/toast'
 import { getMasterRateLimits, getTravelOrder } from '../../../travel-order/services/travelOrderService.js'
-import { createTravelOrderExpenseReport } from '../../services/travelExpenseReportService.js'
+import { createTravelOrderExpenseReport, getTerConfig } from '../../services/travelExpenseReportService.js'
 import ExpenseEntryDialog from './ExpenseEntryDialog.vue'
 import TravelExpenseSummary from './TravelExpenseSummary.vue'
 
@@ -125,6 +125,7 @@ const summaryDays = computed(() => days.value.map(day => {
     showOf(entry.laundry) && toItem('Laundry', entry.laundry),
     showOf(entry.telephone) && toItem('Telephone', entry.telephone),
     showOf(entry.office_telephone) && toItem('Office Telephone', entry.office_telephone),
+    showOf(entry.tips) && toItem('Tips', entry.tips),
     ...(entry.transports ?? []).filter(item => showOf(item)).map(item => toItem('Transport', item)),
     ...(entry.others ?? []).filter(item => showOf(item)).map(item => toItem('Other', item)),
   ].filter(Boolean)
@@ -143,13 +144,13 @@ const onSaveExpense = payload => {
   if (next) onSelectDay(next)
   else { closeEntry(); summaryOpen.value = true }
 }
-const TELEPHONE_BUDGET = 15000
 const submitting = ref(false)
 const isoDate = date => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
 const fileOf = attachment => (Array.isArray(attachment) ? attachment[0] : attachment) ?? null
 const expenseIncluded = item => claimed(item) || item?.payment_mode === 'paid_by_other'
 const mealPerMealValue = computed(() => { const value = entitlements.value?.meal_limit_per_meal; return value == null ? null : Number(value) })
 const pocketBudgetValue = computed(() => { const value = entitlements.value?.pocket_money_limit; return value == null ? null : Number(value) })
+const pocketDailyValue = computed(() => { const value = entitlements.value?.daily_allowance; return value == null ? null : Number(value) })
 const isFixedCategory = category => ['breakfast', 'lunch', 'dinner', 'pocket_money', 'telephone'].includes(category)
 
 // Eligible per item mengikuti tampilan UI: fixed basis dari entitlement, receipt-based dari eligible estimate;
@@ -158,9 +159,9 @@ const eligibleOfExpense = (item, category) => {
   if (item?.payment_mode === 'paid_by_other') return null
   if (String(item?.currency ?? 'IDR') !== (entitlements.value?.currency ?? 'IDR')) return null
   if (item?.payment_mode === 'pay_for_others' && isFixedCategory(category)) return null
-  if (['breakfast', 'lunch', 'dinner'].includes(category)) return mealAtCost() ? null : mealPerMealValue.value
-  if (category === 'pocket_money') return pocketBudgetValue.value
-  if (category === 'telephone') return TELEPHONE_BUDGET
+  if (['breakfast', 'lunch', 'dinner'].includes(category)) { if (category === 'dinner' && item?.dinner_type === 'Dinner at Hotel') { const value = terConfig.value?.hotel_dinner?.per_day; return value == null || String(item?.currency ?? 'IDR') !== (terConfig.value?.hotel_dinner?.currency ?? 'IDR') ? null : Number(value) } return mealAtCost() ? null : mealPerMealValue.value }
+  if (category === 'pocket_money') return pocketDailyValue.value
+  if (category === 'telephone') return telephoneBudget.value
   return num(item?.eligible_estimate) || null
 }
 const mealAtCost = () => entitlements.value?.meal_basis === 'at_cost' && mealPerMealValue.value == null
@@ -200,12 +201,13 @@ const buildDayExpenses = (dayKey, entry, files) => {
 
   ;['breakfast', 'lunch', 'dinner'].forEach(meal => push(meal, entry.meals?.[meal], { dinner_type: meal === 'dinner' ? entry.meals?.[meal]?.dinner_type ?? null : null, justification: meal === 'dinner' ? entry.meals?.[meal]?.justification ?? null : null }))
   push('pocket_money', entry.pocket_money)
-  push('ticket', entry.ticket, { kind: entry.ticket?.ticket_type ?? null })
-  push('accommodation', entry.accommodation)
+  push('ticket', entry.ticket, { kind: [entry.ticket?.ticket_type, entry.ticket?.ticket_class].filter(Boolean).join(' - ') || null })
+  push('accommodation', entry.accommodation, { kind: entry.accommodation?.stay_type === 'friend_house' ? 'friend_house' : null })
   push('laundry', entry.laundry)
   push('telephone', entry.telephone)
   push('office_telephone', entry.office_telephone)
-  ;(entry.transports ?? []).forEach((item, index) => push('transport', item, { item_index: index + 1, kind: item.kind === 'perjalanan' ? 'travel' : 'others' }))
+  push('tips', entry.tips)
+  ;(entry.transports ?? []).forEach((item, index) => push('transport', item, { item_index: index + 1, kind: item.kind === 'perjalanan' ? 'travel' : item.kind ?? 'others' }))
   ;(entry.others ?? []).forEach((item, index) => push('other', item, { item_index: index + 1 }))
 
   // Entitlement tetap per hari tetap direkam walaupun tidak diklaim (eligible akumulasi per hari di summary)
@@ -214,8 +216,8 @@ const buildDayExpenses = (dayKey, entry, files) => {
     list.push({ category, item_index: 1, kind: null, description: null, currency: entitlements.value?.currency ?? 'IDR', actual_amount: 0, eligible_amount: entry.different_countries ? null : eligible, manual_review: !!entry.different_countries, payment_mode: 'myself', paid_by: null, paid_for: [], dinner_type: null, justification: null, hotel_name: null, room_type: null, hotel_standard: null, attachment_key: null })
   }
   if (!mealAtCost() && mealPerMealValue.value != null) { virtualFixed('breakfast', mealPerMealValue.value); virtualFixed('lunch', mealPerMealValue.value); virtualFixed('dinner', mealPerMealValue.value) }
-  if ((pocketBudgetValue.value ?? 0) > 0) virtualFixed('pocket_money', pocketBudgetValue.value)
-  virtualFixed('telephone', TELEPHONE_BUDGET)
+  if ((pocketDailyValue.value ?? 0) > 0) virtualFixed('pocket_money', pocketDailyValue.value)
+  virtualFixed('telephone', telephoneBudget.value)
   return list
 }
 
@@ -265,7 +267,7 @@ const hydrateDraft = () => {
   if (!ter || (!ter.days?.length && !ter.expenses?.length)) return
   const byDay = {}
   ;(ter.days ?? []).forEach(day => {
-    byDay[day.day_number] = { day: day.day_number, status: 'saved', different_countries: !!day.different_countries, meals: {}, pocket_money: null, ticket: null, accommodation: null, laundry: null, telephone: null, office_telephone: null, transports: [], others: [] }
+    byDay[day.day_number] = { day: day.day_number, status: 'saved', different_countries: !!day.different_countries, meals: {}, pocket_money: null, ticket: null, accommodation: null, laundry: null, tips: null, telephone: null, office_telephone: null, transports: [], others: [] }
   })
   ;(ter.expenses ?? []).forEach(row => {
     const entry = byDay[row.day_number]
@@ -292,15 +294,17 @@ const hydrateDraft = () => {
     else if (row.category === 'ticket') { item.ticket_type = row.kind ?? ''; entry.ticket = item }
     else if (row.category === 'accommodation') { item.hotel_name = row.hotel_name ?? ''; item.room_type = row.room_type ?? ''; item.hotel_standard = row.hotel_standard ?? ''; entry.accommodation = item }
     else if (row.category === 'laundry') entry.laundry = item
+    else if (row.category === 'tips') entry.tips = item
     else if (row.category === 'telephone') entry.telephone = item
     else if (row.category === 'office_telephone') entry.office_telephone = item
-    else if (row.category === 'transport') entry.transports.push({ ...item, kind: row.kind === 'travel' ? 'perjalanan' : 'others' })
+    else if (row.category === 'transport') entry.transports.push({ ...item, kind: row.kind ?? 'travel' })
     else if (row.category === 'other') entry.others.push(item)
   })
   Object.entries(byDay).forEach(([key, entry]) => { expenses.value[key] = entry })
 }
 
 const entitlements = ref(null)
+const terConfig = ref(null)
 const loadEntitlements = async () => {
   entitlements.value = null
   const item = props.item
@@ -310,6 +314,18 @@ const loadEntitlements = async () => {
     entitlements.value = response?.data ?? response ?? null
   } catch { entitlements.value = null }
 }
+
+// Aturan TER dari master (fallback hardcoded dipakai hanya bila master belum terisi)
+const loadTerConfig = async () => {
+  terConfig.value = null
+  const item = props.item
+  if (!item?.region_id) return
+  try {
+    const response = await getTerConfig({ region_id: item.region_id })
+    terConfig.value = response?.data ?? response ?? null
+  } catch { terConfig.value = null }
+}
+const telephoneBudget = computed(() => Number(terConfig.value?.personal_phone?.per_day ?? 15000))
 
 const isGroupTrip = computed(() => normalize(props.item?.trip_type) === 'group')
 // Untuk resume draft: item.id adalah id TER, bukan id Travel Order
@@ -338,7 +354,7 @@ const groupMembers = computed(() => (group.value?.members ?? []).map(member => (
   department: member.department_name ?? 'No Department',
 })))
 
-watch(() => props.modelValue, open => { if (open) { selectedDay.value = null; expenses.value = {}; hydrateDraft(); loadEntitlements(); loadGroup() } else selectedDay.value = null })
+watch(() => props.modelValue, open => { if (open) { selectedDay.value = null; expenses.value = {}; hydrateDraft(); loadEntitlements(); loadTerConfig(); loadGroup() } else selectedDay.value = null })
 </script>
 
 <template>
@@ -386,9 +402,9 @@ watch(() => props.modelValue, open => { if (open) { selectedDay.value = null; ex
           </div>
         </VCard>
       </VCardText>
-      <ExpenseEntryDialog v-model="expenseEntryOpen" :day="activeDay" :total-days="days.length" :initial="expenses[activeDay?.key]" :is-last="isLastDay" :used-elsewhere="usedElsewhere" :entitlements="entitlements" :ticket-arrangement="item?.ticket_arrangement" :accommodation-arrangement="item?.accommodation_arrangement" :group-members="groupMembers" :is-group="isGroupTrip" @save="onSaveExpense" @draft="onSaveDraft" @select-day="onSelectDayFromEntry" />
+      <ExpenseEntryDialog v-model="expenseEntryOpen" :day="activeDay" :total-days="days.length" :initial="expenses[activeDay?.key]" :is-last="isLastDay" :used-elsewhere="usedElsewhere" :entitlements="entitlements" :ter-config="terConfig" :ticket-arrangement="item?.ticket_arrangement" :accommodation-arrangement="item?.accommodation_arrangement" :group-members="groupMembers" :is-group="isGroupTrip" :travel-from="item?.travel_from ?? ''" :travel-to="item?.travel_to ?? ''" @save="onSaveExpense" @draft="onSaveDraft" @select-day="onSelectDayFromEntry" />
       <VDialog v-model="summaryOpen" max-width="1280" width="90%">
-        <TravelExpenseSummary :days="summaryDays" :total-days="days.length" :entitlements="entitlements" :advance-meal="item?.advance_meal_allowance ?? 0" :advance-pocket="item?.advance_pocket_money ?? 0" @back="summaryOpen = false" @submit="onSubmitExpense" />
+        <TravelExpenseSummary :days="summaryDays" :total-days="days.length" :entitlements="entitlements" :ter-config="terConfig" :advance-meal="item?.advance_meal_allowance ?? 0" :advance-pocket="item?.advance_pocket_money ?? 0" @back="summaryOpen = false" @submit="onSubmitExpense" />
       </VDialog>
     </VCard>
   </VDialog>
