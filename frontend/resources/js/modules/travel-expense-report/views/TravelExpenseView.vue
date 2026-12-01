@@ -177,7 +177,9 @@ async function load() {
           return_date: to.return_date,
           etd: to.departure_time,
           eta: to.return_time,
-          total_claim: ter.settlement_amount,
+          // settlement_amount negatif = reimburse ke karyawan, positif = kembali ke perusahaan -
+          // kolom TOTAL CLAIM menampilkan besar nominalnya saja (tanpa tanda)
+          total_claim: ter.settlement_amount == null ? null : Math.abs(Number(ter.settlement_amount)),
           currency: ter.currency,
         }
       }

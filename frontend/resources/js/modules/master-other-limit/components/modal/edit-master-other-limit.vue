@@ -43,11 +43,11 @@ const form = reactive({
   per_day: '', max_per_trip: '', basis: null, notes: '', effective_date: '', is_active: true,
 })
 
-// API bisa mengirim angka sebagai "15000.00"; input hanya menerima angka
+// API bisa mengirim angka sebagai "15000.00"; simpan 2 desimal agar tampil sama seperti di index (25.00)
 function toNumberString(value) {
   if (value === null || value === undefined || value === '') return ''
   const number = Number(value)
-  return isNaN(number) ? '' : String(number)
+  return isNaN(number) ? '' : number.toFixed(2)
 }
 
 // "2026-01-01" atau "2026-01-01T00:00:00.000000Z" -> "2026-01-01"
@@ -89,14 +89,27 @@ function handleValidationError(err) {
 function formatNumber(value) {
   if (value === '' || value === null || value === undefined) return ''
 
-  const number = String(value).replace(/[^\d.]/g, '')
-  if (!number) return ''
+  const raw = String(value).replace(/[^\d.]/g, '')
+  if (!raw || raw === '.') return ''
 
-  return Number(number).toLocaleString('en-US', { maximumFractionDigits: 2 })
+  const [intPart, decPart] = raw.split('.')
+  const formattedInt = Number(intPart || 0).toLocaleString('en-US')
+
+  return decPart === undefined ? formattedInt : `${formattedInt}.${decPart}`
 }
 
 function handleNumberInput(field, event) {
   form[field] = event.target.value.replace(/[^\d.]/g, '')
+}
+
+// Normalisasi ke 2 desimal saat keluar dari input (25 -> 25.00)
+function handleNumberBlur(field) {
+  if (form[field] === '' || form[field] === null || form[field] === undefined) return
+
+  const number = Number(form[field])
+  if (isNaN(number)) return
+
+  form[field] = number.toFixed(2)
 }
 
 async function submitLimit() {
@@ -179,11 +192,11 @@ onMounted(() => {
             </VCol>
             <VCol cols="12" sm="6">
               <label class="text-body-medium font-weight-600 d-block mb-1">Per Day (optional)</label>
-              <VTextField :model-value="formatNumber(form.per_day)" placeholder="0" type="text" inputmode="decimal" hide-details="auto" class="text-right-input" :disabled="loading" :error-messages="errors.per_day ? [errors.per_day] : []" @input="e => handleNumberInput('per_day', e)" />
+              <VTextField :model-value="formatNumber(form.per_day)" placeholder="0" type="text" inputmode="decimal" hide-details="auto" class="text-right-input" :disabled="loading" :error-messages="errors.per_day ? [errors.per_day] : []" @input="e => handleNumberInput('per_day', e)" @blur="handleNumberBlur('per_day')" />
             </VCol>
             <VCol cols="12" sm="6">
               <label class="text-body-medium font-weight-600 d-block mb-1">Max / Trip (optional)</label>
-              <VTextField :model-value="formatNumber(form.max_per_trip)" placeholder="0" type="text" inputmode="decimal" hide-details="auto" class="text-right-input" :disabled="loading" :error-messages="errors.max_per_trip ? [errors.max_per_trip] : []" @input="e => handleNumberInput('max_per_trip', e)" />
+              <VTextField :model-value="formatNumber(form.max_per_trip)" placeholder="0" type="text" inputmode="decimal" hide-details="auto" class="text-right-input" :disabled="loading" :error-messages="errors.max_per_trip ? [errors.max_per_trip] : []" @input="e => handleNumberInput('max_per_trip', e)" @blur="handleNumberBlur('max_per_trip')" />
             </VCol>
             <VCol cols="12">
               <label class="text-body-medium font-weight-600 d-block mb-1">Notes (optional)</label>

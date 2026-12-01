@@ -282,10 +282,29 @@ class TravelExpenseReportService
     {
         $report = $this->repository->findByIdFor($user, $id);
 
+        $order = $report->source_type === 'travel_order' ? $report->travelOrder : null;
+        $entitlements = null;
+        $terConfig = null;
+
+        if ($order) {
+            // Entitlement & aturan yang sama seperti yang dipakai frontend saat mengisi & meringkas
+            $days = (int) \Carbon\Carbon::parse($order->departure_date)->startOfDay()->diffInDays(\Carbon\Carbon::parse($order->return_date)->startOfDay(), true) + 1;
+            $entitlements = app(\Modules\TravelOrder\Services\MasterRateLimitService::class)->getLimits(
+                (int) $order->region_id,
+                $order->travel_to,
+                (int) ($report->employee?->employee?->grade ?? 0),
+                $days,
+                \Carbon\Carbon::parse($order->departure_date)->toDateString(),
+            );
+            $terConfig = app(TerConfigService::class)->get((int) $order->region_id);
+        }
+
         return Pdf::loadView('travelexpensereport::pdf.travel_expense_report', [
             'report' => $report,
             // Rantai approval putaran terakhir - mengisi tabel Reviewed & Approved By
             'approvals' => $this->approvalService->latestRoundApprovals($report),
+            'entitlements' => $entitlements,
+            'terConfig' => $terConfig,
         ])->setPaper('a4');
     }
 
@@ -384,8 +403,9 @@ class TravelExpenseReportService
                 'type' => $day['type'] ?? 'stay',
                 'effective_time' => $day['effective_time'] ?? null,
                 'different_countries' => (bool) ($day['different_countries'] ?? false),
-                'expenses' => collect($day['expenses'] ?? [])->filter(fn ($expense) => $this->travelOrderExpenseClaimed($expense))->values()->map(function ($expense) {
+                'expenses' => collect($day['expenses'] ?? [])->filter(fn ($expense) => $this->travelOrderExpenseClaimed($expense))->values()->map(function ($expense) use ($day, $index) {
                     return [
+                        'day_number' => (int) ($day['day_number'] ?? ($index + 1)),
                         'category' => $expense['category'],
                         'item_index' => (int) ($expense['item_index'] ?? 1),
                         'kind' => $expense['kind'] ?? null,
@@ -464,9 +484,12 @@ class TravelExpenseReportService
         // Entitlement tetap (fixed basis) boleh tanpa aktual - barisnya merekam hak entitlement per hari
         $isFixed = in_array($category, TravelExpenseReportExpense::FIXED_CATEGORIES, true);
 
+        // Menginap di rumah teman/keluarga: nilai reimbursement otomatis, deskripsi & struk tidak wajib (SK)
+        $isFriendHouse = $category === 'accommodation' && ($expense['kind'] ?? null) === 'friend_house';
+
         abort_if(! $isFixed && (float) $expense['actual_amount'] <= 0, 422, "The claimed amount is required for {$category} on day {$expense['day_number']}.");
 
-        abort_if((float) $expense['actual_amount'] > 0 && ! filled($expense['description']), 422, "The description is required for {$category} on day {$expense['day_number']}.");
+        abort_if((float) $expense['actual_amount'] > 0 && ! $isFriendHouse && ! filled($expense['description']), 422, "The description is required for {$category} on day {$expense['day_number']}.");
 
         if ($category === 'dinner' && ($expense['dinner_type'] ?? '') === 'Dinner at Hotel') {
             abort_unless(filled($expense['justification']), 422, 'The justification is required for a Dinner at Hotel claim.');
@@ -476,7 +499,7 @@ class TravelExpenseReportService
             abort_unless(count($expense['paid_for']) > 0, 422, "Select at least one employee covered for a \"Pay for Others\" expense ({$category}, day {$expense['day_number']}).");
         }
 
-        if (in_array($category, TravelExpenseReportExpense::RECEIPT_CATEGORIES, true)) {
+        if (! $isFriendHouse && in_array($category, TravelExpenseReportExpense::RECEIPT_CATEGORIES, true)) {
             // Struk baru yang diupload ATAU file struk lama dari draft yang dipakai ulang
             $hasFile = (($expense['attachment_key'] ?? null) && isset($attachmentFilesByKey[$expense['attachment_key']]))
                 || filled($expense['existing_attachment_path'] ?? null);

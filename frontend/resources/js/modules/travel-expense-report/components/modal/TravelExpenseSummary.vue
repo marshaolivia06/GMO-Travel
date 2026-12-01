@@ -40,12 +40,15 @@ const mealAtCost = computed(() => props.entitlements?.meal_basis === 'at_cost' &
 const pocketBudget = computed(() => { const value = props.entitlements?.pocket_money_limit; return value == null ? null : Number(value) })
 const claimedActualOf = name => allItems.value.filter(item => categoryName(item.title) === name).reduce((sum, item) => sum + item.amount, 0)
 
+// SK: breakfast tidak eligible saat hari Stay (disediakan hotel) & Return dengan jam >= 09:00
+const excludedBreakfasts = computed(() => props.days.filter(day => day.type === 'Stay' || (day.type === 'Return' && day.effective && Number(String(day.effective).split(':')[0]) >= 9)).length)
+
 // Entitlement tetap (Meals, Pocket Money, Personal Telephone) SELALU tampil di section A -
 // eligible akumulasi per hari (limit x total hari) walaupun aktualnya tidak diklaim
 const fixedAllowanceRows = computed(() => {
   const days = Math.max(0, props.totalDays)
   const rows = []
-  if (!mealAtCost.value && mealPerMeal.value != null) rows.push({ name: 'Meals', actual: claimedActualOf('Meals'), eligible: mealPerMeal.value * 3 * days })
+  if (!mealAtCost.value && mealPerMeal.value != null) rows.push({ name: 'Meals', actual: claimedActualOf('Meals'), eligible: mealPerMeal.value * (3 * days - excludedBreakfasts.value) })
   if ((pocketBudget.value ?? 0) > 0) rows.push({ name: 'Pocket Money', actual: claimedActualOf('Pocket Money'), eligible: pocketBudget.value })
   rows.push({ name: 'Personal Telephone', actual: claimedActualOf('Telephone'), eligible: telephoneBudget.value * days, currency: telephoneCurrency.value })
   return rows

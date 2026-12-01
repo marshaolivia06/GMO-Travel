@@ -54,11 +54,13 @@ const accommodationClaimable = computed(() => isDirectPayment(props.accommodatio
 // ===== GROUP PAYMENT MODE (Pay Myself / Paid by Other / Pay for Others) =====
 const ELEVATED_ROLES = ['Dept Head', 'Div Head', 'President Director']
 const isElevated = computed(() => ELEVATED_ROLES.some(role => authStore.hasRole(role)))
-const paymentModeItems = computed(() => [
-  ...(isElevated.value ? [{ value: 'pay_for_others', title: 'Pay for Others' }] : []),
-  { value: 'paid_by_other', title: paidByOtherUnavailable.value ? 'Paid by Other - unavailable' : 'Paid by Other', unavailable: paidByOtherUnavailable.value, props: { disabled: paidByOtherUnavailable.value } },
-  { value: 'myself', title: 'Pay Myself' },
-])
+// "Paid by Other - unavailable" ditaruh paling atas agar user langsung melihat opsinya tidak tersedia
+const paymentModeItems = computed(() => {
+  const paidByOther = { value: 'paid_by_other', title: paidByOtherUnavailable.value ? 'Paid by Other - unavailable' : 'Paid by Other', unavailable: paidByOtherUnavailable.value, props: { disabled: paidByOtherUnavailable.value } }
+  const payForOthers = isElevated.value ? [{ value: 'pay_for_others', title: 'Pay for Others' }] : []
+  const payMyself = [{ value: 'myself', title: 'Pay Myself' }]
+  return paidByOtherUnavailable.value ? [paidByOther, ...payForOthers, ...payMyself] : [...payForOthers, paidByOther, ...payMyself]
+})
 const payerOptions = computed(() => props.groupMembers.filter(member => (member.roles ?? []).some(role => ELEVATED_ROLES.includes(role)) && Number(member.id) !== Number(authStore.user?.id)).map(member => ({ ...member, label: `${member.name}${(member.roles ?? []).length ? ` - ${member.roles.join(', ')}` : ''}` })))
 const payForOptions = computed(() => props.groupMembers.filter(member => Number(member.id) !== Number(authStore.user?.id)).map(member => ({ ...member, label: `${member.name}${(member.roles ?? []).length ? ` - ${member.roles.join(', ')}` : ''}` })))
 const paidByOtherUnavailable = computed(() => !payerOptions.value.length)
@@ -90,16 +92,22 @@ const hotelRatePerNight = computed(() => { const value = props.entitlements?.hot
 const hotelRateCurrency = computed(() => props.entitlements?.hotel_rate_currency ?? 'IDR')
 const hotelEligibleTotal = computed(() => (hotelRatePerNight.value == null || tripNights.value <= 0) ? null : hotelRatePerNight.value * tripNights.value)
 const STAY_TYPES = [{ title: 'Hotel', value: 'hotel' }, { title: "Friend's / Family House", value: 'friend_house' }]
+const RELATIONSHIP_TYPES = ['Friend', 'Family']
 // Rumah teman/keluarga: penggantian = percent x tarif hotel acuan x malam, nilai otomatis, tanpa bukti resmi
 const friendHousePercent = computed(() => Number(props.terConfig?.friend_house_reimbursement_percent ?? 50))
 const isFriendHouse = computed(() => form.value.accommodation?.stay_type === 'friend_house')
 const friendHouseEligible = computed(() => (hotelRatePerNight.value == null || tripNights.value <= 0) ? null : Math.round(friendHousePercent.value / 100 * hotelRatePerNight.value * tripNights.value))
-watch(isFriendHouse, friendHouse => {
+// Ganti stay type: field hotel/rumah di-reset supaya tidak tertukar data
+const onStayTypeChange = value => {
   const item = form.value.accommodation
-  if (!item) return
-  if (friendHouse) { item.amount = friendHouseEligible.value != null ? String(friendHouseEligible.value) : ''; item.eligible_estimate = item.amount }
+  if (!item || item.stay_type === value) return
+  item.stay_type = value
+  item.hotel_name = ''
+  item.room_type = ''
+  item.hotel_standard = ''
+  if (value === 'friend_house') { item.amount = friendHouseEligible.value != null ? String(friendHouseEligible.value) : ''; item.eligible_estimate = item.amount }
   else { item.amount = ''; item.eligible_estimate = '' }
-})
+}
 watch(friendHouseEligible, value => { const item = form.value.accommodation; if (item && isFriendHouse.value && value != null) { item.amount = String(value); item.eligible_estimate = String(value) } })
 const accommodationNoOvernight = computed(() => tripNights.value <= 0)
 const accommodationReturnLocked = computed(() => props.day?.type === 'Return')
@@ -250,7 +258,7 @@ const listPaymentFlagsOf = list => {
   return { paidByOther: entries.length > 0 && entries.every(entry => entry.payment_mode === 'paid_by_other'), payForCount: claimedEntries.length ? Math.max(...claimedEntries.map(entry => payForCountOf(entry))) : 0 }
 }
 const categories = computed(() => [
-  { key: 'breakfast', label: 'Breakfast', actual: sumItem(form.value.meals.breakfast), eligible: mealPerMeal.value, atCost: mealAtCost.value, currency: moneyCurrency.value, manualReview: isManualReview(form.value.meals.breakfast), ...paymentFlagsOf(form.value.meals.breakfast) },
+  { key: 'breakfast', label: 'Breakfast', actual: sumItem(form.value.meals.breakfast), eligible: breakfastLocked.value ? null : mealPerMeal.value, atCost: mealAtCost.value, currency: moneyCurrency.value, manualReview: isManualReview(form.value.meals.breakfast), ...paymentFlagsOf(form.value.meals.breakfast) },
   { key: 'lunch', label: 'Lunch', actual: sumItem(form.value.meals.lunch), eligible: mealPerMeal.value, atCost: mealAtCost.value, currency: moneyCurrency.value, manualReview: isManualReview(form.value.meals.lunch), ...paymentFlagsOf(form.value.meals.lunch) },
   { key: 'dinner', label: 'Dinner', actual: sumItem(form.value.meals.dinner), eligible: isHotelDinner.value ? hotelDinnerLimit.value : mealPerMeal.value, atCost: mealAtCost.value, currency: isHotelDinner.value ? hotelDinnerCurrency.value : moneyCurrency.value, manualReview: isManualReview(form.value.meals.dinner), ...paymentFlagsOf(form.value.meals.dinner) },
   { key: 'pocket_money', label: 'Pocket Money', actual: sumItem(form.value.pocket_money), eligible: pocketNotEligible.value ? null : pocketDaily.value ?? pocketBudget.value, currency: moneyCurrency.value, manualReview: isManualReview(form.value.pocket_money), notEligible: pocketNotEligible.value },
@@ -285,9 +293,16 @@ const expanded = ref([])
 watch(() => props.modelValue, open => { if (open) { expanded.value = []; submitAttempted.value = false } })
 watch(() => props.day, () => { form.value = cloneForm(props.initial); expanded.value = []; submitAttempted.value = false })
 
-const onAction = c => { const index = expanded.value.indexOf(c.key); if (index >= 0) expanded.value.splice(index, 1); else expanded.value.push(c.key) }
+const onAction = c => {
+  const index = expanded.value.indexOf(c.key)
+  if (index >= 0) { expanded.value.splice(index, 1); return }
+  // Item yang masih kosong total dibuang saat expand, jadi section selalu mulai dari tombol Add
+  if (c.key === 'others') form.value.others = form.value.others.filter(item => touched(item) || hasAttachment(item))
+  if (c.key === 'transports') form.value.transports = form.value.transports.filter(item => touched(item) || hasAttachment(item))
+  expanded.value.push(c.key)
+}
 
-const TRANSPORT_KINDS = [{ title: 'Travel', value: 'travel' }, { title: 'Taxi (Home/Airport)', value: 'taxi' }, { title: 'Seaport Tax', value: 'seaport_tax' }, { title: 'Airport Tax', value: 'airport_tax' }, { title: 'Other Transport', value: 'others' }]
+const TRANSPORT_KINDS = [{ title: 'Travel', value: 'travel' }, { title: 'Taxi (Home/Airport)', value: 'taxi' }, { title: 'Seaport Tax', value: 'seaport_tax' }, { title: 'Airport Tax', value: 'airport_tax' }]
 // Taksi rumah/bandara & seaport/airport tax: tanpa bukti resmi, lampiran tidak wajib (SK)
 const transportAttachmentExempt = kind => ['taxi', 'seaport_tax', 'airport_tax'].includes(kind)
 const addTransport = () => form.value.transports.push({ ...createItem(), kind: 'travel', eligible_estimate: '' })
@@ -477,11 +492,18 @@ const onSelectDayCard = target => { if (target !== dayNumber.value) emit('select
                                 </VCard>
                                 <div v-if="payErrorOf('accommodation')" class="text-caption text-error mt-1 mb-3">{{ payErrorOf('accommodation') }}</div>
                               </template>
-                              <div class="mb-3"><div class="text-caption font-weight-bold mb-1">Stay Type</div><VSelect v-model="form.accommodation.stay_type" :items="STAY_TYPES" item-title="title" item-value="value" :disabled="lockedOf(form.accommodation)" variant="outlined" density="comfortable" hide-details /><div v-if="isFriendHouse && friendHouseEligible != null" class="text-caption text-primary mt-1">Reimbursement: {{ friendHousePercent }}% × {{ formatMoney(hotelRatePerNight, hotelRateCurrency) }} / night × {{ tripNights }} night(s) = <strong>{{ formatMoney(friendHouseEligible, hotelRateCurrency) }}</strong> (auto, no receipt needed)</div></div>
+                              <div class="mb-3"><div class="text-caption font-weight-bold mb-1">Stay Type</div><VSelect :model-value="form.accommodation.stay_type" :items="STAY_TYPES" item-title="title" item-value="value" :disabled="lockedOf(form.accommodation)" variant="outlined" density="comfortable" hide-details @update:model-value="onStayTypeChange" /><div v-if="isFriendHouse && friendHouseEligible != null" class="text-caption text-primary mt-1">Reimbursement: {{ friendHousePercent }}% × {{ formatMoney(hotelRatePerNight, hotelRateCurrency) }} / night × {{ tripNights }} night(s) = <strong>{{ formatMoney(friendHouseEligible, hotelRateCurrency) }}</strong> (auto, no receipt needed)</div></div>
                               <VRow dense>
-                                <VCol cols="12" md="4"><div class="text-caption font-weight-bold mb-1">Hotel Name{{ isFriendHouse ? '' : '' }}</div><VTextField v-model="form.accommodation.hotel_name" :disabled="lockedOf(form.accommodation)" variant="outlined" density="comfortable" hide-details /></VCol>
-                                <VCol cols="12" md="4"><div class="text-caption font-weight-bold mb-1">Room Type</div><VTextField v-model="form.accommodation.room_type" :disabled="lockedOf(form.accommodation)" variant="outlined" density="comfortable" hide-details /></VCol>
-                                <VCol cols="12" md="4"><div class="text-caption font-weight-bold mb-1">Hotel Standard</div><VSelect :model-value="hotelStar ? `${hotelStar} Star` : ''" :items="hotelStar ? [`${hotelStar} Star`] : []" variant="outlined" density="comfortable" hide-details disabled /></VCol>
+                                <template v-if="isFriendHouse">
+                                  <VCol cols="12" md="4"><div class="text-caption font-weight-bold mb-1">Host Name</div><VTextField v-model="form.accommodation.hotel_name" :disabled="lockedOf(form.accommodation)" variant="outlined" density="comfortable" hide-details /></VCol>
+                                  <VCol cols="12" md="4"><div class="text-caption font-weight-bold mb-1">Address</div><VTextField v-model="form.accommodation.room_type" :disabled="lockedOf(form.accommodation)" variant="outlined" density="comfortable" hide-details /></VCol>
+                                  <VCol cols="12" md="4"><div class="text-caption font-weight-bold mb-1">Relationship</div><VSelect v-model="form.accommodation.hotel_standard" :items="RELATIONSHIP_TYPES" placeholder="Select relationship" clearable :disabled="lockedOf(form.accommodation)" variant="outlined" density="comfortable" hide-details /></VCol>
+                                </template>
+                                <template v-else>
+                                  <VCol cols="12" md="4"><div class="text-caption font-weight-bold mb-1">Hotel Name</div><VTextField v-model="form.accommodation.hotel_name" :disabled="lockedOf(form.accommodation)" variant="outlined" density="comfortable" hide-details /></VCol>
+                                  <VCol cols="12" md="4"><div class="text-caption font-weight-bold mb-1">Room Type</div><VTextField v-model="form.accommodation.room_type" :disabled="lockedOf(form.accommodation)" variant="outlined" density="comfortable" hide-details /></VCol>
+                                  <VCol cols="12" md="4"><div class="text-caption font-weight-bold mb-1">Hotel Standard</div><VSelect :model-value="hotelStar ? `${hotelStar} Star` : ''" :items="hotelStar ? [`${hotelStar} Star`] : []" variant="outlined" density="comfortable" hide-details disabled /></VCol>
+                                </template>
                               </VRow>
                               <div class="text-caption font-weight-bold mb-1 mt-3">Description *</div>
                               <VTextField v-model="form.accommodation.description" :disabled="lockedOf(form.accommodation)" variant="outlined" density="comfortable" hide-details="auto" :error-messages="accDescError()" />
@@ -573,14 +595,14 @@ const onSelectDayCard = target => { if (target !== dayNumber.value) emit('select
                                 </VCard>
                                 <div v-if="payErrorOf(errorKeyOf(c))" class="text-caption text-error mt-1 mb-3">{{ payErrorOf(errorKeyOf(c)) }}</div>
                               </template>
-                              <div v-if="c.key === 'dinner'" class="mb-3"><div class="text-caption font-weight-bold mb-1">Dinner Type</div><VSelect v-model="itemOf(c).dinner_type" :items="DINNER_TYPES" :disabled="lockedOf(itemOf(c))" variant="outlined" density="comfortable" hide-details /><div v-if="itemOf(c).dinner_type === DINNER_AT_HOTEL && hotelDinnerLimit != null" class="text-caption text-primary mt-1">Hotel dinner limit: {{ formatMoney(hotelDinnerLimit, hotelDinnerCurrency) }} / meal (Master Other Limit)</div></div>
+                              <div v-if="c.key === 'dinner'" class="mb-3"><div class="text-caption font-weight-bold mb-1">Dinner Type</div><VSelect v-model="itemOf(c).dinner_type" :items="DINNER_TYPES" variant="outlined" density="comfortable" hide-details /><div v-if="itemOf(c).dinner_type === DINNER_AT_HOTEL && hotelDinnerLimit != null" class="text-caption text-primary mt-1">Hotel dinner limit: {{ formatMoney(hotelDinnerLimit, hotelDinnerCurrency) }} / meal (Master Other Limit)</div></div>
                               <div class="text-caption font-weight-bold mb-1">Description *</div>
                               <VTextField v-model="itemOf(c).description" :disabled="lockedOf(itemOf(c))" variant="outlined" density="comfortable" hide-details="auto" :error-messages="descError(c)" />
                               <div v-if="c.key === 'dinner' && itemOf(c).dinner_type === DINNER_AT_HOTEL" class="mt-3"><div class="text-caption font-weight-bold mb-1">Reason / Justification *</div><VTextarea v-model="itemOf(c).justification" :disabled="lockedOf(itemOf(c))" variant="outlined" density="comfortable" rows="3" hide-details="auto" :error-messages="dinnerJustificationError()" /></div>
                               <VRow dense class="mt-3">
                                 <VCol cols="12" md="4"><div class="text-caption font-weight-bold mb-1">Currency</div><VSelect v-model="itemOf(c).currency" :items="currencyItems" :disabled="currencyLocked || lockedOf(itemOf(c))" variant="outlined" density="comfortable" hide-details /></VCol>
                                 <VCol cols="12" md="4"><div class="text-caption font-weight-bold mb-1">Actual Amount</div><VTextField :model-value="amountDisplayFor(itemOf(c))" type="text" inputmode="numeric" placeholder="0" :disabled="lockedOf(itemOf(c))" variant="outlined" density="comfortable" hide-details="auto" :error-messages="amountError(c)" class="text-right-input" @keydown="e => blockAtMaxKeydown(e, itemOf(c).amount, simpleMaxOf(c))" @update:model-value="v => onAmountInput(c, v)" /></VCol>
-                                <VCol cols="12" md="4"><div class="text-caption font-weight-bold mb-1">Eligible Entitlement</div><VTextField :model-value="lockedOf(itemOf(c)) ? '—' : itemOf(c).payment_mode === 'pay_for_others' ? 'Manual Review' : isManualReview(itemOf(c)) ? 'Manual Review' : c.atCost ? 'At Cost' : formatMoney(c.eligible, c.currency)" variant="outlined" density="comfortable" hide-details readonly /></VCol>
+                                <VCol cols="12" md="4"><div class="text-caption font-weight-bold mb-1">Eligible Entitlement</div><VTextField :model-value="lockedOf(itemOf(c)) ? '' : itemOf(c).payment_mode === 'pay_for_others' ? 'Manual Review' : isManualReview(itemOf(c)) ? 'Manual Review' : c.atCost ? 'At Cost' : formatMoney(c.eligible, c.currency)" variant="outlined" density="comfortable" hide-details readonly /></VCol>
                               </VRow>
                               <div class="mt-3"><div class="text-caption font-weight-bold mb-1">Supporting Document{{ c.key !== 'pocket_money' ? ' *' : '' }}</div><label class="d-inline-flex align-center ga-2 cursor-pointer" :style="lockedOf(itemOf(c)) ? 'pointer-events: none; opacity: 0.6' : ''"><input type="file" class="d-none" @change="e => onAttachment(c, e)"><span class="file-btn">Choose File</span><span class="file-name">{{ displayNameOf(itemOf(c)) }}</span></label><div v-if="attachError(c)" class="text-caption text-error mt-1">{{ attachError(c) }}</div></div>
                             </div>
@@ -728,8 +750,6 @@ const onSelectDayCard = target => { if (target !== dayNumber.value) emit('select
               </template>
             </tbody>
           </VTable>
-
-          <div class="px-4 py-3 text-caption text-medium-emphasis border-t">Select Add or Edit to view expense details. Amounts are shown in the original expense currency.</div>
         </VCard>
 
         <VCard variant="outlined" rounded="lg" class="mt-4 bg-grey-lighten-4">
