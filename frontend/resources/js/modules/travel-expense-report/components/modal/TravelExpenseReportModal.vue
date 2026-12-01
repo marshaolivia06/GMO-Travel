@@ -121,7 +121,7 @@ const summaryDays = computed(() => days.value.map(day => {
     ...['breakfast', 'lunch', 'dinner'].filter(key => showOf(entry.meals?.[key])).map(key => toItem(key[0].toUpperCase() + key.slice(1), entry.meals[key])),
     showOf(entry.pocket_money) && toItem('Pocket Money', entry.pocket_money),
     showOf(entry.ticket) && toItem('Ticket', entry.ticket),
-    showOf(entry.accommodation) && toItem('Accommodation', entry.accommodation, { note: [entry.accommodation.hotel_name, entry.accommodation.room_type].filter(Boolean).join(' · ') || entry.accommodation.description }),
+    showOf(entry.accommodation) && toItem('Accommodation', entry.accommodation, { note: accommodationNoteOf(entry.accommodation) }),
     showOf(entry.laundry) && toItem('Laundry', entry.laundry),
     showOf(entry.telephone) && toItem('Telephone', entry.telephone),
     showOf(entry.office_telephone) && toItem('Office Telephone', entry.office_telephone),
@@ -129,7 +129,7 @@ const summaryDays = computed(() => days.value.map(day => {
     ...(entry.transports ?? []).filter(item => showOf(item)).map(item => toItem('Transport', item)),
     ...(entry.others ?? []).filter(item => showOf(item)).map(item => toItem('Other', item)),
   ].filter(Boolean)
-  return items.length ? { key: day.key, title: `Day ${day.key}`, date: day.date, effective: day.effective, items } : null
+  return items.length ? { key: day.key, title: `Day ${day.key}`, date: day.date, effective: day.effective, type: day.type, items } : null
 }).filter(Boolean))
 
 const closeEntry = () => { expenseEntryOpen.value = false; selectedDay.value = null }
@@ -166,6 +166,11 @@ const eligibleOfExpense = (item, category) => {
 }
 const mealAtCost = () => entitlements.value?.meal_basis === 'at_cost' && mealPerMealValue.value == null
 
+// Catatan akomodasi di summary: hotel = nama + tipe kamar; friend house = host + alamat + relasi
+const accommodationNoteOf = item => (item?.stay_type === 'friend_house'
+  ? [item.hotel_name && `Host: ${item.hotel_name}`, item.room_type && `Address: ${item.room_type}`, item.hotel_standard && `Relationship: ${item.hotel_standard}`].filter(Boolean).join(' · ')
+  : [item?.hotel_name, item?.room_type].filter(Boolean).join(' · ')) || item?.description || ''
+
 const toExpense = (dayKey, category, item, extra = {}, files = []) => {
   const file = fileOf(item?.attachment)
   const key = `${dayKey}-${category}${extra.item_index ? `-${extra.item_index}` : ''}`
@@ -195,7 +200,7 @@ const toExpense = (dayKey, category, item, extra = {}, files = []) => {
   return expense
 }
 
-const buildDayExpenses = (dayKey, entry, files) => {
+const buildDayExpenses = (dayKey, entry, files, day = null) => {
   const list = []
   const push = (category, item, extra = {}) => { if (expenseIncluded(item)) list.push(toExpense(dayKey, category, item, extra, files)) }
 
@@ -207,7 +212,7 @@ const buildDayExpenses = (dayKey, entry, files) => {
   push('telephone', entry.telephone)
   push('office_telephone', entry.office_telephone)
   push('tips', entry.tips)
-  ;(entry.transports ?? []).forEach((item, index) => push('transport', item, { item_index: index + 1, kind: item.kind === 'perjalanan' ? 'travel' : item.kind ?? 'others' }))
+  ;(entry.transports ?? []).forEach((item, index) => push('transport', item, { item_index: index + 1, kind: item.kind === 'perjalanan' || item.kind === 'others' ? 'travel' : item.kind ?? 'travel' }))
   ;(entry.others ?? []).forEach((item, index) => push('other', item, { item_index: index + 1 }))
 
   // Entitlement tetap per hari tetap direkam walaupun tidak diklaim (eligible akumulasi per hari di summary)
@@ -215,7 +220,13 @@ const buildDayExpenses = (dayKey, entry, files) => {
     if (eligible == null || list.some(expense => expense.category === category)) return
     list.push({ category, item_index: 1, kind: null, description: null, currency: entitlements.value?.currency ?? 'IDR', actual_amount: 0, eligible_amount: entry.different_countries ? null : eligible, manual_review: !!entry.different_countries, payment_mode: 'myself', paid_by: null, paid_for: [], dinner_type: null, justification: null, hotel_name: null, room_type: null, hotel_standard: null, attachment_key: null })
   }
-  if (!mealAtCost() && mealPerMealValue.value != null) { virtualFixed('breakfast', mealPerMealValue.value); virtualFixed('lunch', mealPerMealValue.value); virtualFixed('dinner', mealPerMealValue.value) }
+  if (!mealAtCost() && mealPerMealValue.value != null) {
+    // SK: breakfast tidak eligible saat hari Stay (disediakan hotel) & Return dengan jam >= 09:00
+    const breakfastExcluded = !!day && (day.type === 'Stay' || (day.type === 'Return' && day.effective && Number(String(day.effective).split(':')[0]) >= 9))
+    if (!breakfastExcluded) virtualFixed('breakfast', mealPerMealValue.value)
+    virtualFixed('lunch', mealPerMealValue.value)
+    virtualFixed('dinner', mealPerMealValue.value)
+  }
   if ((pocketDailyValue.value ?? 0) > 0) virtualFixed('pocket_money', pocketDailyValue.value)
   virtualFixed('telephone', telephoneBudget.value)
   return list
@@ -224,7 +235,7 @@ const buildDayExpenses = (dayKey, entry, files) => {
 const buildTerPayload = files => days.value.map(day => {
   const entry = expenses.value[day.key]
   if (!entry) return null
-  const dayExpenses = buildDayExpenses(day.key, entry, files)
+  const dayExpenses = buildDayExpenses(day.key, entry, files, day)
   if (!dayExpenses.length) return null
   return { day_number: day.key, date: day.iso, type: String(day.type ?? 'stay').toLowerCase(), effective_time: day.effective ?? null, different_countries: !!entry.different_countries, expenses: dayExpenses }
 }).filter(Boolean)
@@ -292,12 +303,12 @@ const hydrateDraft = () => {
       entry.meals[row.category] = item
     } else if (row.category === 'pocket_money') entry.pocket_money = item
     else if (row.category === 'ticket') { item.ticket_type = row.kind ?? ''; entry.ticket = item }
-    else if (row.category === 'accommodation') { item.hotel_name = row.hotel_name ?? ''; item.room_type = row.room_type ?? ''; item.hotel_standard = row.hotel_standard ?? ''; entry.accommodation = item }
+    else if (row.category === 'accommodation') { item.stay_type = row.kind === 'friend_house' ? 'friend_house' : 'hotel'; item.hotel_name = row.hotel_name ?? ''; item.room_type = row.room_type ?? ''; item.hotel_standard = row.hotel_standard ?? ''; entry.accommodation = item }
     else if (row.category === 'laundry') entry.laundry = item
     else if (row.category === 'tips') entry.tips = item
     else if (row.category === 'telephone') entry.telephone = item
     else if (row.category === 'office_telephone') entry.office_telephone = item
-    else if (row.category === 'transport') entry.transports.push({ ...item, kind: row.kind ?? 'travel' })
+    else if (row.category === 'transport') entry.transports.push({ ...item, kind: row.kind === 'others' ? 'travel' : (row.kind ?? 'travel') })
     else if (row.category === 'other') entry.others.push(item)
   })
   Object.entries(byDay).forEach(([key, entry]) => { expenses.value[key] = entry })

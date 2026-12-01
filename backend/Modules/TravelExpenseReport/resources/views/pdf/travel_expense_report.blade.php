@@ -52,10 +52,179 @@
         : ($dates->count() > 1 ? $dates->first()->format('d M Y') . ' - ' . $dates->last()->format('d M Y') : $dates->first()->format('d M Y'));
 
     $sourceLabel = $report->source_type === 'travel_order' ? 'Travel Order' : 'Annual Ticket';
-    $tripTypeLabel = $report->source_type === 'travel_order' ? 'Travel Order' : 'Annual Ticket';
+    $isTravelOrder = $report->source_type === 'travel_order';
+    $order = $isTravelOrder ? $report->travelOrder : null;
+    $tripTypeLabel = $isTravelOrder
+        ? (strtolower(trim($order?->trip_type ?? '')) === 'group' ? 'Group Trip' : 'Individual Trip')
+        : 'Annual Ticket';
 
-    // Transfer purpose mengikuti jenis claim - reimbursement & excess beda keterangan
-    $transferPurpose = $isReimbursement ? 'Travel expense reimbursement' : 'Travel expense excess settlement';
+    // ===== Travel order TER: expense summary, settlement, daily detail (mengikuti UI TravelExpenseSummary) =====
+    $categoryLabels = [
+        'breakfast' => 'Meals', 'lunch' => 'Meals', 'dinner' => 'Meals',
+        'pocket_money' => 'Pocket Money', 'telephone' => 'Personal Telephone', 'office_telephone' => 'Office Telephone',
+        'ticket' => 'Ticket', 'accommodation' => 'Accommodation', 'laundry' => 'Laundry',
+        'tips' => 'Tips', 'transport' => 'Transport', 'other' => 'Other',
+    ];
+    $fixedCategories = ['breakfast', 'lunch', 'dinner', 'pocket_money', 'telephone', 'office_telephone'];
+    $baseCategoryLabel = fn ($row) => $categoryLabels[$row->category] ?? $row->category;
+    // Label spesifik untuk Daily Expense Detail - breakfast/lunch/dinner tidak di-merge jadi Meals,
+    // tanpa nomor urut (Other 1/Other 2 hanya saat input di form)
+    $detailCategoryLabels = ['breakfast' => 'Breakfast', 'lunch' => 'Lunch', 'dinner' => 'Dinner'] + $categoryLabels;
+    $detailCategoryLabel = fn ($row) => $detailCategoryLabels[$row->category];
+
+    // Urutan kategori mengikuti urutan form input, bukan alfabet
+    $categoryOrder = [
+        'breakfast' => 0, 'lunch' => 1, 'dinner' => 2, 'pocket_money' => 3, 'ticket' => 4, 'accommodation' => 5,
+        'laundry' => 6, 'telephone' => 7, 'office_telephone' => 8, 'tips' => 9, 'transport' => 10, 'other' => 11,
+    ];
+
+    $expenses = $isTravelOrder
+        ? $report->expenses->sort(function ($a, $b) use ($categoryOrder) {
+            if ((int) $a->day_number !== (int) $b->day_number) {
+                return (int) $a->day_number <=> (int) $b->day_number;
+            }
+            $oa = $categoryOrder[$a->category] ?? 99;
+            $ob = $categoryOrder[$b->category] ?? 99;
+            if ($oa !== $ob) {
+                return $oa <=> $ob;
+            }
+            return ((int) ($a->item_index ?? 1)) <=> ((int) ($b->item_index ?? 1));
+        })->values()
+        : collect();
+    $terDays = collect($report->days)->keyBy(fn ($day) => (int) $day->day_number);
+
+    // SK: breakfast tidak eligible saat hari Stay (disediakan hotel) & hari Return dengan jam >= 09:00
+    $breakfastExcludedDay = function ($day) {
+        $type = strtolower(trim($day->type ?? ''));
+        if ($type === 'stay') {
+            return true;
+        }
+        if ($type === 'return' && filled($day->effective_time) && (int) substr((string) $day->effective_time, 0, 2) >= 9) {
+            return true;
+        }
+        return false;
+    };
+    $isExcludedBreakfastRow = function ($row) use ($terDays, $breakfastExcludedDay) {
+        if ($row->category !== 'breakfast') {
+            return false;
+        }
+        $day = $terDays->get((int) $row->day_number);
+
+        return $day !== null ? $breakfastExcludedDay($day) : false;
+    };
+
+    // Nilai klaim per baris = eligible_amount (entitlement tetap / estimasi), fallback ke actual.
+    // Baris entitlement yang tidak dibelanjakan (actual 0) tetap masuk sebagai nilai klaimnya,
+    // sehingga Total Expense = Total Eligible Expense (Estimated) seperti referensi.
+    $claimableOf = fn ($row) => $isExcludedBreakfastRow($row) ? 0.0 : (float) ($row->eligible_amount ?? $row->actual_amount);
+
+    // Daily allowance (pocket money) memakai nominal yang sama dengan FE: pocket_money_limit dari master rate
+    // (= daily allowance x hari, sudah di-cap daily_allowance_max_days) - bukan jumlah baris per hari
+    $entitlementCurrency = $entitlements['currency'] ?? 'IDR';
+    $pocketLimit = (float) ($entitlements['pocket_money_limit'] ?? 0);
+
+    // Expense Summary: kategori x currency berdasarkan nilai klaim, total expense di bawah
+    $expenseSummaryGroups = $expenses
+        ->filter(fn ($row) => $claimableOf($row) > 0)
+        ->groupBy(fn ($row) => $row->currency ?? 'IDR')
+        ->map(function ($rows, $currency) use ($baseCategoryLabel, $claimableOf, $entitlementCurrency, $pocketLimit) {
+            $categories = [];
+            foreach ($rows as $row) {
+                $name = $baseCategoryLabel($row);
+                $categories[$name] = ($categories[$name] ?? 0) + $claimableOf($row);
+            }
+            // Pocket money di currency entitlement = limit trip, bukan jumlah baris (konsisten dengan FE)
+            if ($currency === $entitlementCurrency && $pocketLimit > 0) {
+                $categories['Pocket Money'] = $pocketLimit;
+            }
+            arsort($categories);
+            return ['currency' => $currency, 'rows' => $categories, 'total' => array_sum($categories)];
+        })
+        ->sortByDesc(fn ($group) => $group['currency'] === 'IDR')
+        ->values();
+
+    // Settlement per currency: Total Eligible Expense (Estimated) = Total Expense (nilai klaim).
+    // A. Fixed Entitlement = kategori entitlement tetap, B. sisanya receipt-based.
+    // Paid by other tidak diklaim oleh employee -> eligible 0 (actual tetap tampil di kolom Actual).
+    $claimedExpenses = $expenses->filter(fn ($row) => $claimableOf($row) > 0 || ($row->payment_mode ?? 'myself') === 'paid_by_other');
+
+    $settlementGroups = $claimedExpenses
+        ->groupBy(fn ($row) => $row->currency ?? 'IDR')
+        ->map(function ($rows, $currency) use ($report, $baseCategoryLabel, $claimableOf, $entitlementCurrency, $pocketLimit) {
+            // Bucket pakai array keyed by name agar akumulasi baris bernama sama (mis. Other 1, Other 2) benar
+            $fixedBuckets = [];
+            $receiptBuckets = [];
+
+            foreach ($rows as $row) {
+                $name = $baseCategoryLabel($row);
+                $isFixed = in_array($name, ['Meals', 'Pocket Money', 'Personal Telephone', 'Office Telephone'], true);
+
+                $bucket = &$fixedBuckets;
+                if (! $isFixed) {
+                    $bucket = &$receiptBuckets;
+                }
+
+                $eligible = ($row->payment_mode ?? 'myself') === 'paid_by_other' ? 0.0 : $claimableOf($row);
+                if (isset($bucket[$name])) {
+                    $bucket[$name]['actual'] += (float) $row->actual_amount;
+                    $bucket[$name]['eligible'] += $eligible;
+                } else {
+                    $bucket[$name] = ['name' => $name, 'actual' => (float) $row->actual_amount, 'eligible' => $eligible];
+                }
+                unset($bucket);
+            }
+
+            // Pocket money di currency entitlement = limit trip (konsisten dengan FE), bukan jumlah baris
+            if ($currency === $entitlementCurrency && $pocketLimit > 0) {
+                if (isset($fixedBuckets['Pocket Money'])) {
+                    $fixedBuckets['Pocket Money']['eligible'] = $pocketLimit;
+                } else {
+                    $fixedBuckets['Pocket Money'] = ['name' => 'Pocket Money', 'actual' => 0.0, 'eligible' => $pocketLimit];
+                }
+            }
+
+            $fixedRows = collect($fixedBuckets)->values();
+            $receiptRows = collect($receiptBuckets)->values();
+            $fixedTotal = (float) $fixedRows->sum('eligible');
+            $receiptTotal = (float) $receiptRows->sum('eligible');
+            $totalEligible = $fixedTotal + $receiptTotal;
+            $advance = $currency === 'IDR' ? (float) ($report->advance_meal_allowance ?? 0) + (float) ($report->advance_pocket_money ?? 0) : 0.0;
+            $balance = $advance - $totalEligible;
+
+            $settlement = $balance > 0
+                ? ['title' => 'Return to Company', 'chip' => 'Employee - Company', 'amount' => $balance]
+                : ($balance < 0
+                    ? ['title' => 'Reimburse to Employee', 'chip' => 'Company - Employee', 'amount' => abs($balance)]
+                    : ['title' => 'No Settlement Required', 'chip' => 'Balanced', 'amount' => 0.0]);
+
+            return compact('currency', 'fixedRows', 'receiptRows', 'fixedTotal', 'receiptTotal', 'totalEligible', 'advance', 'settlement');
+        })
+        ->sortByDesc(fn ($group) => $group['currency'] === 'IDR')
+        ->values();
+
+    // Daily Expense Detail: date, category, description, currency, amount, review.
+    // Breakfast yang tidak eligible (hari Stay / Return >= 09:00) tidak ditampilkan, sesuai referensi.
+    $dailyRows = $expenses
+        ->reject(fn ($row) => $isExcludedBreakfastRow($row))
+        ->map(fn ($row) => [
+            'date' => $terDays->get((int) $row->day_number)?->date,
+            'category' => $detailCategoryLabel($row),
+            'description' => $row->description ?: (in_array($row->category, $fixedCategories, true) ? 'Fixed Entitlement' : '-'),
+            'currency' => $row->currency ?? 'IDR',
+            'amount' => $claimableOf($row),
+            'review' => $row->manual_review ? 'Manual Review' : '-',
+        ])->values();
+
+    // Info perjalanan mengikuti Travel Order (bukan annual ticket legs)
+    if ($isTravelOrder) {
+        $travelPeriod = $order ? trim($date($order->departure_date) . ' - ' . $date($order->return_date), ' -') : '-';
+        $route = $order ? trim(($order->travel_from ?? '') . ' - ' . ($order->travel_to ?? ''), ' -') : '-';
+        $region = $order?->travel_region ?? null;
+        $purpose = $order?->purpose ?? null;
+    }
+
+    // Transfer purpose mengikuti jenis claim - reimbursement (annual & travel order) & excess beda keterangan
+    $transferPurpose = ($isReimbursement || $isTravelOrder) ? 'Travel expense reimbursement' : 'Travel expense excess settlement';
 
     // Approval: rantai dari putaran terakhir (requested + semua tahap matrix) - dikirim dari service
     $approvals = $approvals ?? collect();
@@ -122,7 +291,7 @@
             </tr>
             <tr>
                 <td class="lbl">{{ $sourceLabel }}</td>
-                <td style="font-weight: bold;">{{ $val($ticket?->document_number) }}</td>
+                <td style="font-weight: bold;">{{ $val($isTravelOrder ? $order?->order_number : $ticket?->document_number) }}</td>
                 <td class="lbl">Department</td>
                 <td style="font-weight: bold;">{{ $val($department?->name) }}</td>
             </tr>
@@ -165,8 +334,29 @@
 
     <div class="section">
         <div class="section-title">Expense Summary - Category x Currency</div>
-        <table class="grid">
-            @if ($isReimbursement)
+        @if ($isTravelOrder)
+            @forelse ($expenseSummaryGroups as $group)
+                <table class="grid" style="margin-bottom: 12px;">
+                    <tr>
+                        <th style="width: 50%; text-align: left;">Category</th>
+                        <th style="text-align: right;">{{ $group['currency'] }}</th>
+                    </tr>
+                    @foreach ($group['rows'] as $name => $amount)
+                        <tr>
+                            <td>{{ $name }}</td>
+                            <td class="right">{{ number_format($amount, 0, ',', '.') }}</td>
+                        </tr>
+                    @endforeach
+                    <tr>
+                        <td style="font-weight: bold;">Total Expense</td>
+                        <td class="right" style="font-weight: bold;">{{ number_format($group['total'], 0, ',', '.') }}</td>
+                    </tr>
+                </table>
+            @empty
+                <table class="grid"><tr><td class="center">-</td></tr></table>
+            @endforelse
+        @elseif ($isReimbursement)
+            <table class="grid">
                 <tr>
                     <td style="width: 50%">Actual Ticket Amount</td>
                     <td>{{ $money($report->total_actual_amount) }}</td>
@@ -179,17 +369,108 @@
                     <td style="font-weight: bold;">Eligible Reimbursement</td>
                     <td style="font-weight: bold;">{{ $money(min((float) ($report->total_actual_amount ?? 0), (float) ($report->total_fare_reference ?? 0))) }}</td>
                 </tr>
-            @else
+            </table>
+        @else
+            <table class="grid">
                 <tr>
                     <td style="width: 50%">Annual Ticket Settlement</td>
                     <td>{{ $money($report->employee_excess) . ' Excess' }}</td>
                 </tr>
-            @endif
-        </table>
+            </table>
+        @endif
     </div>
 
+    @if ($isTravelOrder)
+        <div class="section">
+            <div class="section-title">Travel Expense Settlement</div>
+            @forelse ($settlementGroups as $group)
+                <table class="grid" style="margin-bottom: 12px;">
+                    <tr><th colspan="3" style="text-align: left;">Travel Expense Settlement - {{ $group['currency'] }}</th></tr>
+                    <tr>
+                        <td colspan="2" style="font-weight: bold;">Total Eligible Expense (Estimated)</td>
+                        <td class="right" style="font-weight: bold;">{{ $group['currency'] . ' ' . number_format($group['totalEligible'], 0, ',', '.') }}</td>
+                    </tr>
+                    <tr><th colspan="3" style="text-align: left;">A. Fixed Entitlement</th></tr>
+                    @forelse ($group['fixedRows'] as $row)
+                        <tr>
+                            <td style="width: 50%">{{ $row['name'] }}</td>
+                            <td class="right" style="width: 25%">{{ number_format($row['actual'], 0, ',', '.') }}</td>
+                            <td class="right" style="width: 25%">{{ number_format($row['eligible'], 0, ',', '.') }}</td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="3" class="center">No fixed entitlement claimed.</td></tr>
+                    @endforelse
+                    <tr>
+                        <td colspan="2" style="font-weight: bold; background: #f2f2f2;">Eligible Fixed Entitlement</td>
+                        <td class="right" style="font-weight: bold; background: #f2f2f2;">{{ number_format($group['fixedTotal'], 0, ',', '.') }}</td>
+                    </tr>
+                    <tr><th colspan="3" style="text-align: left;">B. Receipt-Based Expenses</th></tr>
+                    @forelse ($group['receiptRows'] as $row)
+                        <tr>
+                            <td>{{ $row['name'] }}</td>
+                            <td class="right">{{ number_format($row['actual'], 0, ',', '.') }}</td>
+                            <td class="right">{{ number_format($row['eligible'], 0, ',', '.') }}</td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="3" class="center">No receipt-based expense claimed.</td></tr>
+                    @endforelse
+                    <tr>
+                        <td colspan="2" style="font-weight: bold; background: #f2f2f2;">Eligible Receipt-Based Expenses</td>
+                        <td class="right" style="font-weight: bold; background: #f2f2f2;">{{ number_format($group['receiptTotal'], 0, ',', '.') }}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="2">Travel Advance Received</td>
+                        <td class="right">{{ $group['currency'] . ' ' . number_format($group['advance'], 0, ',', '.') }}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" style="font-weight: bold;">{{ $group['settlement']['title'] }} ({{ $group['settlement']['chip'] }})</td>
+                        <td class="right" style="font-weight: bold;">{{ $group['settlement']['amount'] > 0 ? $group['currency'] . ' ' . number_format($group['settlement']['amount'], 0, ',', '.') : '-' }}</td>
+                    </tr>
+                </table>
+            @empty
+                <div style="font-style: italic;">No settlement data.</div>
+            @endforelse
+        </div>
+
+        <div class="section">
+            <div class="section-title">Daily Expense Detail</div>
+            <table class="grid">
+                <thead>
+                    <tr>
+                        <th style="width: 14%">Date</th>
+                        <th style="width: 16%">Category</th>
+                        <th style="width: 32%">Description</th>
+                        <th class="center" style="width: 10%">Currency</th>
+                        <th class="right" style="width: 14%">Amount</th>
+                        <th class="center" style="width: 14%">Review</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($dailyRows as $row)
+                        <tr>
+                            <td>{{ $date($row['date']) }}</td>
+                            <td>{{ $row['category'] }}</td>
+                            <td>{{ $val($row['description']) }}</td>
+                            <td class="center">{{ $row['currency'] }}</td>
+                            <td class="right">{{ number_format($row['amount'], 0, ',', '.') }}</td>
+                            <td class="center">
+                                @if ($row['review'] === 'Manual Review')
+                                    <span style="display: inline; padding: 3px 6px; border-radius: 4px; font-weight: bold; background-color: #FEF3C7; color: #B45309;">Manual Review</span>
+                                @else
+                                    -
+                                @endif
+                            </td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="6" class="center">-</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    @endif
+
     <div class="section">
-        <div class="section-title">Reviewed &amp; Approved By</div>
+        <div class="section-title">{{ $isTravelOrder ? 'Approval & Processing' : 'Reviewed & Approved By' }}</div>
         <table class="grid">
             <thead>
                 <tr>
@@ -246,14 +527,19 @@
     </div>
 
     @php
-        // Halaman lampiran per jenis claim:
-        // - Reimbursement: file yang di-upload employee (e-ticket + boarding pass + invoice)
-        // - Excess: e-ticket dari GMO (booking) + bukti pembayaran excess ke Finance
+        // Halaman lampiran per jenis report:
+        // - Travel order: semua bukti struk yang di-upload employee (1 halaman per bukti)
+        // - Annual ticket reimbursement: file yang di-upload employee (e-ticket + boarding pass + invoice)
+        // - Annual ticket excess: e-ticket dari GMO (booking) + bukti pembayaran excess ke Finance
         $excessProof = (! $isReimbursement && $report->proof_of_payment_path) ? $report->proof_of_payment_path : null;
         $gmoETicket = (! $isReimbursement && $ticket?->booking?->e_ticket_path) ? $ticket?->booking?->e_ticket_path : null;
 
         $attachmentPages = collect();
-        if ($isReimbursement) {
+        if ($isTravelOrder) {
+            foreach ($expenses->filter(fn ($row) => $row->attachment_path)->values() as $row) {
+                $attachmentPages->push(['label' => 'Day ' . $row->day_number . ' - ' . $detailCategoryLabel($row), 'path' => $row->attachment_path]);
+            }
+        } elseif ($isReimbursement) {
             foreach ($attachments as $attachment) {
                 $attachmentPages->push(['label' => 'E-Ticket + Boarding Pass + Invoice', 'path' => $attachment->file_path]);
             }
