@@ -8,6 +8,8 @@ const props = defineProps({
   days: { type: Array, default: () => [] },
   advanceMeal: { type: Number, default: 0 },
   advancePocket: { type: Number, default: 0 },
+  // Currency travel advance dari Travel Order (IDR domestic, bisa SGD/USD untuk LN)
+  advanceCurrency: { type: String, default: 'IDR' },
   totalDays: { type: Number, default: 0 },
   entitlements: { type: Object, default: null },
   terConfig: { type: Object, default: null },
@@ -22,7 +24,8 @@ const expandedDays = ref([])
 const expandedItems = ref([])
 
 const num = value => Number(value) || 0
-const formatMoney = (value, currency = 'IDR') => `${currency ?? 'IDR'} ${new Intl.NumberFormat('id-ID').format(num(value))}`
+// IDR tanpa desimal; currency lain (SGD/USD/dll) selalu 2 desimal
+const formatMoney = (value, currency = 'IDR') => `${currency ?? 'IDR'} ${(currency === 'IDR' ? new Intl.NumberFormat('id-ID') : new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })).format(num(value))}`
 const MEALS = ['Breakfast', 'Lunch', 'Dinner']
 const FIXED_CATEGORIES = ['Meals', 'Pocket Money', 'Personal Telephone', 'Telephone', 'Office Telephone']
 const categoryName = title => { const name = title.replace(/\s\d+$/, ''); return MEALS.includes(name) ? 'Meals' : name }
@@ -50,7 +53,7 @@ const fixedAllowanceRows = computed(() => {
   const rows = []
   if (!mealAtCost.value && mealPerMeal.value != null) rows.push({ name: 'Meals', actual: claimedActualOf('Meals'), eligible: mealPerMeal.value * (3 * days - excludedBreakfasts.value) })
   if ((pocketBudget.value ?? 0) > 0) rows.push({ name: 'Pocket Money', actual: claimedActualOf('Pocket Money'), eligible: pocketBudget.value })
-  rows.push({ name: 'Personal Telephone', actual: claimedActualOf('Telephone'), eligible: telephoneBudget.value * days, currency: telephoneCurrency.value })
+  rows.push({ name: 'Personal Telephone', actual: claimedActualOf('Personal Telephone'), eligible: telephoneBudget.value * days, currency: telephoneCurrency.value })
   return rows
 })
 
@@ -98,19 +101,22 @@ const settlementGroups = computed(() => {
     .map(group => {
       // Baris claimed fixed yang sudah tercakup baris virtual (Meals/Pocket/Telephone dengan currency entitlement) tidak dijumlah dua kali
       const usesEntitlementCurrency = group.currency === entitlementCurrency.value
-      const matchedFixedItems = group.items.filter(item => !(usesEntitlementCurrency && ['Meals', 'Pocket Money', 'Telephone'].includes(categoryName(item.title)) && String(item.currency ?? 'IDR') === entitlementCurrency.value))
+      const matchedFixedItems = group.items.filter(item => !(usesEntitlementCurrency && ['Meals', 'Pocket Money', 'Personal Telephone'].includes(categoryName(item.title)) && String(item.currency ?? 'IDR') === entitlementCurrency.value))
       const fixedRows = [...(usesEntitlementCurrency ? fixedAllowanceRows.value : []), ...groupDetailsFor(matchedFixedItems, 'fixed')]
       const receiptRows = groupDetailsFor(group.items, 'receipt')
       const fixedTotal = fixedRows.reduce((sum, row) => sum + row.eligible, 0)
       const receiptTotal = receiptRows.reduce((sum, row) => sum + row.eligible, 0)
       const totalEligible = fixedTotal + receiptTotal
-      const isIdr = group.currency === 'IDR'
-      const advance = isIdr ? advanceTotal.value : 0
-      return { currency: group.currency, fixedRows, receiptRows, fixedTotal, receiptTotal, totalEligible, isIdr, advanceMeal: isIdr ? num(props.advanceMeal) : 0, advancePocket: isIdr ? num(props.advancePocket) : 0, advance, settlement: settlementOf(advance, totalEligible) }
+      // Advance mengikuti currency advance di Travel Order (bukan selalu IDR)
+      const hasAdvance = group.currency === (props.advanceCurrency ?? 'IDR')
+      const advance = hasAdvance ? advanceTotal.value : 0
+      return { currency: group.currency, fixedRows, receiptRows, fixedTotal, receiptTotal, totalEligible, hasAdvance, advanceMeal: hasAdvance ? num(props.advanceMeal) : 0, advancePocket: hasAdvance ? num(props.advancePocket) : 0, advance, settlement: settlementOf(advance, totalEligible) }
     })
 })
 
 const dayTotal = day => day.items.reduce((sum, item) => sum + eligibleOf(item), 0)
+// Currency total per hari mengikuti currency item hari tsb (entitlement currency)
+const dayCurrency = day => day.items[0]?.currency ?? entitlementCurrency.value
 
 // Konfirmasi sebelum submit - sama seperti konfirmasi Draft per hari
 const onSubmitReport = async () => {
@@ -213,11 +219,11 @@ const closePreview = () => { if (previewUrl.value.startsWith('blob:')) URL.revok
                 </template>
                 <VDivider />
                 <div class="d-flex align-center justify-space-between px-4 py-3">
-                  <div><div class="text-body-2 font-weight-bold">Travel Advance Received</div><div class="text-caption text-medium-emphasis">{{ group.isIdr ? 'Previously paid by the company via Travel Order' : 'No travel advance in this currency' }}</div></div>
+                  <div><div class="text-body-2 font-weight-bold">Travel Advance Received</div><div class="text-caption text-medium-emphasis">{{ group.hasAdvance ? 'Previously paid by the company via Travel Order' : 'No travel advance in this currency' }}</div></div>
                   <span class="text-h5 font-weight-bold">{{ formatMoney(group.advance, group.currency) }}</span>
                 </div>
-                <div v-if="group.isIdr" class="d-flex justify-end px-4 py-1"><VBtn variant="text" size="small" color="primary" class="text-none font-weight-bold" :append-icon="isOpen('advance', group.currency) ? 'ri-arrow-up-s-line' : 'ri-arrow-down-s-line'" @click="toggleOpen('advance', group.currency)">{{ isOpen('advance', group.currency) ? 'Hide detail' : 'View detail' }}</VBtn></div>
-                <div v-if="group.isIdr && isOpen('advance', group.currency)" class="border-s ms-4 mb-3 ps-3 me-4">
+                <div v-if="group.hasAdvance" class="d-flex justify-end px-4 py-1"><VBtn variant="text" size="small" color="primary" class="text-none font-weight-bold" :append-icon="isOpen('advance', group.currency) ? 'ri-arrow-up-s-line' : 'ri-arrow-down-s-line'" @click="toggleOpen('advance', group.currency)">{{ isOpen('advance', group.currency) ? 'Hide detail' : 'View detail' }}</VBtn></div>
+                <div v-if="group.hasAdvance && isOpen('advance', group.currency)" class="border-s ms-4 mb-3 ps-3 me-4">
                   <div class="d-flex justify-space-between text-body-2 py-1"><span>Meals Advance</span><span class="font-weight-bold">{{ formatMoney(group.advanceMeal, group.currency) }}</span></div>
                   <div class="d-flex justify-space-between text-body-2 py-1"><span>Pocket Money Advance</span><span class="font-weight-bold">{{ formatMoney(group.advancePocket, group.currency) }}</span></div>
                 </div>
@@ -251,7 +257,7 @@ const closePreview = () => { if (previewUrl.value.startsWith('blob:')) URL.revok
                   <div class="text-caption text-medium-emphasis">{{ day.date }} · {{ day.items.length }} expense entries<span v-if="day.effective"> · Effective {{ day.effective }}</span></div>
                 </div>
                 <div class="d-flex align-center ga-3">
-                  <div class="text-end"><div class="text-body-1 font-weight-bold text-primary">{{ formatMoney(dayTotal(day)) }}</div><div class="text-caption" :class="dayStatusColor(day)">{{ dayStatus(day) }}</div></div>
+                  <div class="text-end"><div class="text-body-1 font-weight-bold text-primary">{{ formatMoney(dayTotal(day), dayCurrency(day)) }}</div><div class="text-caption" :class="dayStatusColor(day)">{{ dayStatus(day) }}</div></div>
                   <VIcon :icon="expandedDays.includes(day.key) ? 'ri-arrow-up-s-line' : 'ri-arrow-down-s-line'" />
                 </div>
               </div>

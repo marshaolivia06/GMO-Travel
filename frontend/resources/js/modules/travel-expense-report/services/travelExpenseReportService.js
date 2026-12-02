@@ -67,7 +67,7 @@ export const createTravelOrderExpenseReport = (travelOrderId, action, days, file
 export const deleteTravelExpenseReportDraft = id => http.delete(`/v1/travel-expense-reports/${id}`).then(res => res.data)
 
 // Aksi approver sesuai tahap matrix: check (review) / approve / kembalikan untuk revisi
-export const checkTravelExpenseReport = (id, note = null) => http.post(`/v1/travel-expense-reports/${id}/check`, { note }).then(res => res.data)
+export const checkTravelExpenseReport = (id, note = null, rates = null) => http.post(`/v1/travel-expense-reports/${id}/check`, { note, rates }).then(res => res.data)
 
 export const approveTravelExpenseReport = (id, note = null) => http.post(`/v1/travel-expense-reports/${id}/approve`, { note }).then(res => res.data)
 

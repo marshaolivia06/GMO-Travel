@@ -131,7 +131,7 @@ class TravelExpenseReportController extends Controller
 
     public function check(Request $request, int $id): JsonResponse
     {
-        $this->service->check($request->user(), $id, $request->input('note'));
+        $this->service->check($request->user(), $id, $request->input('note'), $request->input('rates'));
 
         return response()->json([
             'message' => 'Travel Expense Report has been checked successfully.',

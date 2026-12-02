@@ -50,10 +50,17 @@ class TravelExpenseReportService
         $report->setAttribute('is_owner', $report->employee_id === $user->id);
         $report->setAttribute('stage_action', $stage?->action_type);
         $report->setAttribute('stage_role', $stage?->role?->name);
-        // Tahap Finance (unit step milik department Finance & Accounting: area/section/dept tsb)
-        // - dipakai frontend untuk membuka PDF langsung saat klik View
-        $unitDepartment = $step?->section?->department ?? $step?->department;
-        $report->setAttribute('stage_finance', $unitDepartment && $unitDepartment->name === 'Finance & Accounting');
+        // Flag tahap hanya berlaku untuk user yang BERTUGAS di tahap tsb (can_process) -
+        // pengaju & approver lain tetap melihat layout normal
+        // Hanya tahap Account Payable (unit step area/section Account Payable) yang PDF-only -
+        // tahap Finance & Treasury (Supervisor/Sect Head) tetap dapat tab View + Document
+        $area = strtolower(trim($step?->area ?? ''));
+        $sectionName = strtolower(trim($step?->section?->name ?? ''));
+        $isAccountPayable = $area === 'account payable' || $sectionName === 'account payable';
+        $isTreasury = $area === 'finance & treasury' || $sectionName === 'finance & treasury';
+        $report->setAttribute('stage_ap_only', $report->getAttribute('can_process') && $isAccountPayable);
+        // Tahap Finance & Treasury - layout khusus (tanpa distribution, ada bank account & consolidated settlement)
+        $report->setAttribute('stage_treasury', $report->getAttribute('can_process') && $isTreasury);
 
         return $report;
     }
@@ -194,9 +201,21 @@ class TravelExpenseReportService
         }
     }
 
-    public function check(User $user, int $id, ?string $note = null): void
+    public function check(User $user, int $id, ?string $note = null, ?array $rates = null): void
     {
-        $this->approvalService->check($this->reportForAction($user, $id), $user, $note);
+        $report = $this->reportForAction($user, $id);
+
+        // Rate IDR per currency divalidasi Treasury Reviewer saat check - disimpan sebagai snapshot
+        if ($rates !== null) {
+            $validatedRates = collect($rates)
+                ->map(fn ($value) => (float) $value)
+                ->filter(fn ($value) => $value >= 0)
+                ->all();
+
+            $report->update(['treasury_rates' => $validatedRates]);
+        }
+
+        $this->approvalService->check($report, $user, $note);
     }
 
     public function approve(User $user, int $id, ?string $note = null): void

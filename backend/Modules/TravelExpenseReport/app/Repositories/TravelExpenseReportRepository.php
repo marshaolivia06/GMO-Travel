@@ -20,6 +20,7 @@ class TravelExpenseReportRepository
     public const EAGER_LOAD = [
         'attachments',
         'employee',
+        'employee.employee',
         'annualTicket.legs',
         'annualTicket.fareReferences',
         'annualTicket.booking',

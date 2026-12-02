@@ -15,23 +15,38 @@ const telephoneBudget = computed(() => Number(props.terConfig?.personal_phone?.p
 const telephoneCurrency = computed(() => props.terConfig?.personal_phone?.currency ?? 'IDR')
 const laundryFromDay = computed(() => Number(props.terConfig?.laundry_start_day ?? 6))
 const formatIDR = value => `IDR ${new Intl.NumberFormat('id-ID').format(value)}`
-const formatMoney = (value, currency = 'IDR') => (value == null ? '—' : `${currency ?? 'IDR'} ${new Intl.NumberFormat('id-ID').format(Number(value))}`)
+// IDR tanpa desimal pakai locale id-ID; currency lain (SGD/USD/dll) selalu 2 desimal
+const formatNumber = (value, currency) => (currency === 'IDR' ? new Intl.NumberFormat('id-ID') : new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })).format(Number(value))
+const formatMoney = (value, currency = 'IDR') => (value == null ? '—' : `${currency ?? 'IDR'} ${formatNumber(value, currency)}`)
 
-const createItem = (amount = '', description = '') => ({ currency: 'IDR', amount: String(amount), description, paid_by_others: false, attachment: null, payment_mode: 'myself', paid_by: null, paid_by_name: '', pay_for: [] })
+// Currency dasar klaim mengikuti currency entitlement (IDR untuk domestic, SGD untuk Singapore, dst)
+const baseCurrency = () => props.entitlements?.currency ?? 'IDR'
+const createItem = (amount = '', description = '') => ({ currency: baseCurrency(), amount: String(amount), description, paid_by_others: false, attachment: null, payment_mode: 'myself', paid_by: null, paid_by_name: '', pay_for: [] })
 const cloneItem = item => ({ payment_mode: 'myself', paid_by: null, paid_by_name: '', pay_for: [], ...item, attachment: item?.attachment ?? null })
-const cloneForm = value => ({
-  different_countries: !!value?.different_countries,
-  meals: { breakfast: cloneItem(value?.meals?.breakfast ?? createItem()), lunch: cloneItem(value?.meals?.lunch ?? createItem()), dinner: value?.meals?.dinner ? { ...cloneItem(value.meals.dinner), dinner_type: value.meals.dinner.dinner_type ?? DINNER_TYPES[0], justification: value.meals.dinner.justification ?? '' } : { ...createItem(), dinner_type: DINNER_TYPES[0], justification: '' } },
-  pocket_money: value?.pocket_money ? cloneItem(value.pocket_money) : createItem(),
-  ticket: value?.ticket ? { ...cloneItem(value.ticket), ticket_type: value.ticket.ticket_type ?? '', ticket_class: value.ticket.ticket_class ?? '', eligible_estimate: value.ticket.eligible_estimate ?? '' } : { ...createItem(), ticket_type: '', ticket_class: '', eligible_estimate: '' },
-  accommodation: value?.accommodation ? { ...cloneItem(value.accommodation), stay_type: value.accommodation.stay_type ?? 'hotel', hotel_name: value.accommodation.hotel_name ?? '', room_type: value.accommodation.room_type ?? '', hotel_standard: value.accommodation.hotel_standard ?? '', eligible_estimate: value.accommodation.eligible_estimate ?? '' } : { ...createItem(), stay_type: 'hotel', hotel_name: '', room_type: '', hotel_standard: '', eligible_estimate: '' },
-  laundry: value?.laundry ? { ...cloneItem(value.laundry), eligible_estimate: value.laundry.eligible_estimate ?? '' } : { ...createItem(), eligible_estimate: '' },
-  tips: value?.tips ? { ...cloneItem(value.tips), eligible_estimate: value.tips.eligible_estimate ?? '' } : { ...createItem(), eligible_estimate: '' },
-   telephone: value?.telephone ? cloneItem(value.telephone) : { ...createItem(), currency: telephoneCurrency.value },
-  office_telephone: value?.office_telephone ? { ...cloneItem(value.office_telephone), eligible_estimate: value.office_telephone.eligible_estimate ?? '' } : { ...createItem(), eligible_estimate: '' },
-  transports: (value?.transports ?? []).map(transport => ({ ...cloneItem(transport), eligible_estimate: transport?.eligible_estimate ?? '' })),
-  others: (value?.others ?? []).map(other => ({ ...cloneItem(other), eligible_estimate: other?.eligible_estimate ?? '' })),
-})
+const cloneForm = value => {
+  const form = {
+    different_countries: !!value?.different_countries,
+    meals: { breakfast: cloneItem(value?.meals?.breakfast ?? createItem()), lunch: cloneItem(value?.meals?.lunch ?? createItem()), dinner: value?.meals?.dinner ? { ...cloneItem(value.meals.dinner), dinner_type: value.meals.dinner.dinner_type ?? DINNER_TYPES[0], justification: value.meals.dinner.justification ?? '' } : { ...createItem(), dinner_type: DINNER_TYPES[0], justification: '' } },
+    pocket_money: value?.pocket_money ? cloneItem(value.pocket_money) : createItem(),
+    ticket: value?.ticket ? { ...cloneItem(value.ticket), ticket_type: value.ticket.ticket_type ?? '', ticket_class: value.ticket.ticket_class ?? '', eligible_estimate: value.ticket.eligible_estimate ?? '' } : { ...createItem(), ticket_type: '', ticket_class: '', eligible_estimate: '' },
+    accommodation: value?.accommodation ? { ...cloneItem(value.accommodation), stay_type: value.accommodation.stay_type ?? 'hotel', hotel_name: value.accommodation.hotel_name ?? '', room_type: value.accommodation.room_type ?? '', hotel_standard: value.accommodation.hotel_standard ?? '', eligible_estimate: value.accommodation.eligible_estimate ?? '' } : { ...createItem(), stay_type: 'hotel', hotel_name: '', room_type: '', hotel_standard: '', eligible_estimate: '' },
+    laundry: value?.laundry ? { ...cloneItem(value.laundry), eligible_estimate: value.laundry.eligible_estimate ?? '' } : { ...createItem(), eligible_estimate: '' },
+    tips: value?.tips ? { ...cloneItem(value.tips), eligible_estimate: value.tips.eligible_estimate ?? '' } : { ...createItem(), eligible_estimate: '' },
+    telephone: value?.telephone ? cloneItem(value.telephone) : { ...createItem(), currency: telephoneCurrency.value },
+    office_telephone: value?.office_telephone ? { ...cloneItem(value.office_telephone), eligible_estimate: value.office_telephone.eligible_estimate ?? '' } : { ...createItem(), eligible_estimate: '' },
+    transports: (value?.transports ?? []).map(transport => ({ ...cloneItem(transport), eligible_estimate: transport?.eligible_estimate ?? '' })),
+    others: (value?.others ?? []).map(other => ({ ...cloneItem(other), eligible_estimate: other?.eligible_estimate ?? '' })),
+  }
+
+  // Normalisasi draft lama: currency dulu terkunci IDR walau entitlement SGD/USD - normalkan ke currency entitlement
+  const target = baseCurrency()
+  if (!form.different_countries && target !== 'IDR') {
+    const items = [form.meals.breakfast, form.meals.lunch, form.meals.dinner, form.pocket_money, form.ticket, form.accommodation, form.laundry, form.tips, form.telephone, form.office_telephone, ...form.transports, ...form.others]
+    items.forEach(item => { if (item && item.currency === 'IDR') item.currency = target })
+  }
+
+  return form
+}
 const form = ref(cloneForm(null))
 watch(() => props.initial, value => { form.value = cloneForm(value) }, { immediate: true })
 
@@ -119,11 +134,12 @@ const usedPocket = computed(() => Number(props.usedElsewhere?.pocket_money) || 0
 const moneyCurrency = computed(() => props.entitlements?.currency ?? 'IDR')
 const isManualReview = item => !!item && String(item.currency ?? 'IDR') !== moneyCurrency.value
 const currencyLocked = computed(() => !form.value.different_countries)
-const currencyItems = computed(() => (currencyLocked.value ? ['IDR'] : CURRENCIES))
+// Tanpa "different countries": currency terkunci ke currency entitlement (bukan selalu IDR)
+const currencyItems = computed(() => (currencyLocked.value ? [baseCurrency()] : CURRENCIES))
 watch(() => form.value.different_countries, enabled => {
   if (enabled) return
   const items = [form.value.meals.breakfast, form.value.meals.lunch, form.value.meals.dinner, form.value.pocket_money, form.value.ticket, form.value.accommodation, form.value.laundry, form.value.tips, form.value.telephone, form.value.office_telephone, ...form.value.transports, ...form.value.others]
-  items.forEach(item => { item.currency = 'IDR' })
+  items.forEach(item => { item.currency = baseCurrency() })
 })
 const mealPerMeal = computed(() => { const value = props.entitlements?.meal_limit_per_meal; return value == null ? null : Number(value) })
 const pocketBudget = computed(() => { const value = props.entitlements?.pocket_money_limit; return value == null ? null : Number(value) })
@@ -162,8 +178,8 @@ const errors = computed(() => {
 const attachmentViolations = computed(() => {
   const map = {}
   const requireAttach = (key, item) => { if (!claimed(item) || hasAttachment(item)) return; map[key] ??= 'Attachment is required.' }
-  // SK: kuitansi makan wajib (kecuali hari terkunci breakfast)
-  Object.entries(form.value.meals).forEach(([key, item]) => { if (key === 'breakfast' && breakfastLocked.value) return; requireAttach(`meals.${key}`, item) })
+  // Fixed basis (meal, pocket money, telephone) -> struk opsional;
+  // receipt-based (ticket, accommodation, laundry, transport, other) -> struk wajib
   if (ticketClaimable.value && !isFerryBatamSg.value) requireAttach('ticket', form.value.ticket)
   if (accommodationClaimable.value && !accommodationNotEligible.value && !isFriendHouse.value) requireAttach('accommodation', form.value.accommodation)
   if (showLaundry.value && !laundryLocked.value) requireAttach('laundry', form.value.laundry)
@@ -233,6 +249,7 @@ const transportAttachError = index => (submitAttempted.value && attachmentViolat
 const otherErr = index => errorOf(`others.${index}`)
 const otherDescError = index => showAfterAttempt(otherErr(index) === 'Description is required.' ? otherErr(index) : '')
 const otherAttachError = index => (submitAttempted.value && attachmentViolations.value[`others.${index}`] ? 'Attachment is required.' : '')
+// Field input tampil apa adanya sesuai ketikan (3 tetap 3) - format 2 desimal hanya di kolom actual/eligible list
 const amountDisplayFor = item => { const value = item.amount; if (value === '' || value == null || Number.isNaN(Number(value))) return ''; return new Intl.NumberFormat(item.currency === 'IDR' ? 'id-ID' : 'en-US', { maximumFractionDigits: 2 }).format(Number(value)) }
 const onAmountInputFor = (item, value) => { item.amount = item.currency === 'IDR' ? String(value).replace(/[^0-9]/g, '') : String(value).replace(/[^0-9.]/g, '') }
 const onAmountInputWithEstimate = (item, value) => { onAmountInputFor(item, value); item.eligible_estimate = item.amount === '' ? '' : item.amount }
@@ -257,18 +274,20 @@ const listPaymentFlagsOf = list => {
   const claimedEntries = entries.filter(entry => entry.payment_mode !== 'paid_by_other')
   return { paidByOther: entries.length > 0 && entries.every(entry => entry.payment_mode === 'paid_by_other'), payForCount: claimedEntries.length ? Math.max(...claimedEntries.map(entry => payForCountOf(entry))) : 0 }
 }
+// Total eligible estimate list (transport/other) - hanya item yang diklaim
+const sumEstimates = list => { const total = (list ?? []).filter(item => claimed(item)).reduce((sum, item) => sum + (Number(item.eligible_estimate) || 0), 0); return total || null }
 const categories = computed(() => [
   { key: 'breakfast', label: 'Breakfast', actual: sumItem(form.value.meals.breakfast), eligible: breakfastLocked.value ? null : mealPerMeal.value, atCost: mealAtCost.value, currency: moneyCurrency.value, manualReview: isManualReview(form.value.meals.breakfast), ...paymentFlagsOf(form.value.meals.breakfast) },
   { key: 'lunch', label: 'Lunch', actual: sumItem(form.value.meals.lunch), eligible: mealPerMeal.value, atCost: mealAtCost.value, currency: moneyCurrency.value, manualReview: isManualReview(form.value.meals.lunch), ...paymentFlagsOf(form.value.meals.lunch) },
   { key: 'dinner', label: 'Dinner', actual: sumItem(form.value.meals.dinner), eligible: isHotelDinner.value ? hotelDinnerLimit.value : mealPerMeal.value, atCost: mealAtCost.value, currency: isHotelDinner.value ? hotelDinnerCurrency.value : moneyCurrency.value, manualReview: isManualReview(form.value.meals.dinner), ...paymentFlagsOf(form.value.meals.dinner) },
   { key: 'pocket_money', label: 'Pocket Money', actual: sumItem(form.value.pocket_money), eligible: pocketNotEligible.value ? null : pocketDaily.value ?? pocketBudget.value, currency: moneyCurrency.value, manualReview: isManualReview(form.value.pocket_money), notEligible: pocketNotEligible.value },
-  { key: 'ticket', label: 'Ticket', actual: sumItem(form.value.ticket), eligible: Number(form.value.ticket.eligible_estimate) || null, hasData: touched(form.value.ticket), manualReview: isManualReview(form.value.ticket), ...paymentFlagsOf(form.value.ticket) },
-  { key: 'accommodation', label: 'Accommodation', actual: sumItem(form.value.accommodation), eligible: Number(form.value.accommodation.eligible_estimate) || null, hasData: touched(form.value.accommodation), manualReview: isManualReview(form.value.accommodation), ...paymentFlagsOf(form.value.accommodation) },
-  ...(showLaundry.value ? [{ key: 'laundry', label: 'Laundry', actual: sumItem(form.value.laundry), eligible: Number(form.value.laundry.eligible_estimate) || null, availableFromDay: laundryFromDay.value, hasData: touched(form.value.laundry), manualReview: isManualReview(form.value.laundry), ...paymentFlagsOf(form.value.laundry) }] : []),
-  { key: 'telephone', label: 'Telephone', actual: sumItem(form.value.telephone) + sumItem(form.value.office_telephone), eligible: telephoneBudget.value, hasData: touched(form.value.telephone) || touched(form.value.office_telephone), manualReview: isManualReview(form.value.telephone) || isManualReview(form.value.office_telephone), ...paymentFlagsOf(form.value.office_telephone) },
-  { key: 'tips', label: 'Tips', actual: sumItem(form.value.tips), eligible: Number(form.value.tips.eligible_estimate) || null, hasData: touched(form.value.tips), manualReview: isManualReview(form.value.tips), ...paymentFlagsOf(form.value.tips) },
-  { key: 'transports', label: 'Transport', actual: sumList(form.value.transports), eligible: null, hasData: form.value.transports.some(touched), manualReview: form.value.transports.some(isManualReview), ...listPaymentFlagsOf(form.value.transports) },
-  { key: 'others', label: 'Other', actual: sumList(form.value.others), eligible: null, hasData: form.value.others.some(touched), manualReview: form.value.others.some(isManualReview), ...listPaymentFlagsOf(form.value.others) },
+  { key: 'ticket', label: 'Ticket', actual: sumItem(form.value.ticket), eligible: Number(form.value.ticket.eligible_estimate) || null, currency: form.value.ticket.currency, hasData: touched(form.value.ticket), manualReview: isManualReview(form.value.ticket), ...paymentFlagsOf(form.value.ticket) },
+  { key: 'accommodation', label: 'Accommodation', actual: sumItem(form.value.accommodation), eligible: Number(form.value.accommodation.eligible_estimate) || null, currency: form.value.accommodation.currency, hasData: touched(form.value.accommodation), manualReview: isManualReview(form.value.accommodation), ...paymentFlagsOf(form.value.accommodation) },
+  ...(showLaundry.value ? [{ key: 'laundry', label: 'Laundry', actual: sumItem(form.value.laundry), eligible: Number(form.value.laundry.eligible_estimate) || null, currency: form.value.laundry.currency, availableFromDay: laundryFromDay.value, hasData: touched(form.value.laundry), manualReview: isManualReview(form.value.laundry), ...paymentFlagsOf(form.value.laundry) }] : []),
+  { key: 'telephone', label: 'Telephone', actual: sumItem(form.value.telephone) + sumItem(form.value.office_telephone), eligible: telephoneBudget.value, currency: telephoneCurrency.value, hasData: touched(form.value.telephone) || touched(form.value.office_telephone), manualReview: isManualReview(form.value.telephone) || isManualReview(form.value.office_telephone), ...paymentFlagsOf(form.value.office_telephone) },
+  { key: 'tips', label: 'Tips', actual: sumItem(form.value.tips), eligible: Number(form.value.tips.eligible_estimate) || null, currency: form.value.tips.currency, hasData: touched(form.value.tips), manualReview: isManualReview(form.value.tips), ...paymentFlagsOf(form.value.tips) },
+  { key: 'transports', label: 'Transport', actual: sumList(form.value.transports), eligible: sumEstimates(form.value.transports), currency: moneyCurrency.value, hasData: form.value.transports.some(touched), manualReview: form.value.transports.some(isManualReview), ...listPaymentFlagsOf(form.value.transports) },
+  { key: 'others', label: 'Other', actual: sumList(form.value.others), eligible: sumEstimates(form.value.others), currency: moneyCurrency.value, hasData: form.value.others.some(touched), manualReview: form.value.others.some(isManualReview), ...listPaymentFlagsOf(form.value.others) },
 ])
 // Tombol aksi: baris terbuka = Close; terkunci/tidak claimable = Show; ada isi = Edit; kosong = Show
 const actionOf = c => {
@@ -399,7 +418,7 @@ const onSelectDayCard = target => { if (target !== dayNumber.value) emit('select
                                 <VCol cols="12" md="4"><div class="text-caption font-weight-bold mb-1">Actual Amount</div><VTextField :model-value="amountDisplayFor(transport)" type="text" inputmode="decimal" placeholder="0" :disabled="lockedOf(transport)" variant="outlined" density="comfortable" hide-details="auto" class="text-right-input" @update:model-value="v => onAmountInputWithEstimate(transport, v)" /></VCol>
                                 <VCol cols="12" md="4"><div class="text-caption font-weight-bold mb-1">Eligible Estimate</div><VTextField :model-value="estimateDisplayFor(transport)" type="text" inputmode="numeric" placeholder="0" variant="outlined" density="comfortable" hide-details :readonly="lockedOf(transport) || isManualReview(transport)" class="text-right-input" @update:model-value="v => onEstimateInputFor(transport, v)" /></VCol>
                               </VRow>
-                              <div class="mt-3"><div class="text-caption font-weight-bold mb-1">Supporting Document{{ transportAttachmentExempt(transport.kind) ? '' : ' *' }}</div><label class="d-inline-flex align-center ga-2 cursor-pointer" :style="lockedOf(transport) ? 'pointer-events: none; opacity: 0.6' : ''"><input type="file" class="d-none" @change="e => { transport.attachment = Array.from(e.target.files) }"><span class="file-btn">Choose File</span><span class="file-name">{{ displayNameOf(transport) }}</span></label><div v-if="transportAttachmentExempt(transport.kind)" class="text-caption text-primary mt-1">No official receipt available - attachment is optional (SK).</div><div v-if="transportAttachError(index)" class="text-caption text-error mt-1">{{ transportAttachError(index) }}</div></div>
+                              <div class="mt-3"><div class="text-caption font-weight-bold mb-1">Supporting Document{{ transportAttachmentExempt(transport.kind) ? '' : ' *' }}</div><label class="d-inline-flex align-center ga-2 cursor-pointer" :style="lockedOf(transport) ? 'pointer-events: none; opacity: 0.6' : ''"><input type="file" class="d-none" @change="e => { transport.attachment = Array.from(e.target.files) }"><span class="file-btn">Choose File</span><span class="file-name">{{ displayNameOf(transport) }}</span></label><div v-if="transportAttachError(index)" class="text-caption text-error mt-1">{{ transportAttachError(index) }}</div></div>
                             </div>
                           </VCard>
                           <div class="d-flex justify-end"><VBtn variant="outlined" size="small" class="text-none" @click="addTransport()">+ Add Transport</VBtn></div>
@@ -549,8 +568,10 @@ const onSelectDayCard = target => { if (target !== dayNumber.value) emit('select
                                 </VCard>
                                 <div v-if="payErrorOf('ticket')" class="text-caption text-error mt-1 mb-3">{{ payErrorOf('ticket') }}</div>
                               </template>
-                              <div class="mb-3"><div class="text-caption font-weight-bold mb-1">Ticket Type</div><VSelect v-model="form.ticket.ticket_type" :items="TICKET_TYPES" :disabled="lockedOf(form.ticket)" variant="outlined" density="comfortable" hide-details @update:model-value="type => { if (type !== 'Airplane') form.ticket.ticket_class = '' }" /></div>
-                              <div v-if="form.ticket.ticket_type === 'Airplane'" class="mb-3"><div class="text-caption font-weight-bold mb-1">Ticket Class</div><VSelect v-model="form.ticket.ticket_class" :items="ticketClassItems" :disabled="lockedOf(form.ticket)" variant="outlined" density="comfortable" hide-details placeholder="Select class" /><div v-if="form.ticket.ticket_class === 'Business'" class="text-caption text-primary mt-1">Business Class requires flight time of at least {{ businessClassMinHours }} hours (SK rule).</div></div>
+                              <div class="d-flex align-start ga-3 mb-3">
+                                <div class="flex-grow-1"><div class="text-caption font-weight-bold mb-1">Ticket Type</div><VSelect v-model="form.ticket.ticket_type" :items="TICKET_TYPES" :disabled="lockedOf(form.ticket)" variant="outlined" density="comfortable" hide-details @update:model-value="type => { if (type !== 'Airplane') form.ticket.ticket_class = '' }" /></div>
+                                <div v-if="form.ticket.ticket_type === 'Airplane'" class="flex-grow-1"><div class="text-caption font-weight-bold mb-1">Ticket Class</div><VSelect v-model="form.ticket.ticket_class" :items="ticketClassItems" :disabled="lockedOf(form.ticket)" variant="outlined" density="comfortable" hide-details placeholder="Select class" /><div v-if="form.ticket.ticket_class === 'Business'" class="text-caption text-primary mt-1">Business Class requires flight time of at least {{ businessClassMinHours }} hours (SK rule).</div></div>
+                              </div>
                               <div class="text-caption font-weight-bold mb-1 mt-3">Description *</div>
                               <VTextField v-model="form.ticket.description" :disabled="lockedOf(form.ticket)" variant="outlined" density="comfortable" hide-details="auto" :error-messages="ticketDescError()" />
                               <VRow dense class="mt-3">
@@ -558,7 +579,7 @@ const onSelectDayCard = target => { if (target !== dayNumber.value) emit('select
                                 <VCol cols="12" md="4"><div class="text-caption font-weight-bold mb-1">Actual Amount</div><VTextField :model-value="amountDisplayFor(form.ticket)" type="text" inputmode="decimal" placeholder="0" :disabled="lockedOf(form.ticket)" variant="outlined" density="comfortable" hide-details="auto" class="text-right-input" @update:model-value="v => onAmountInputWithEstimate(form.ticket, v)" /></VCol>
                                 <VCol cols="12" md="4"><div class="text-caption font-weight-bold mb-1">Eligible Estimate</div><VTextField :model-value="estimateDisplayFor(form.ticket)" type="text" inputmode="numeric" placeholder="0" variant="outlined" density="comfortable" hide-details :readonly="lockedOf(form.ticket) || isManualReview(form.ticket)" class="text-right-input" @update:model-value="v => onEstimateInputFor(form.ticket, v)" /></VCol>
                               </VRow>
-                              <div class="mt-3"><div class="text-caption font-weight-bold mb-1">Supporting Document{{ isFerryBatamSg ? '' : ' *' }}</div><label class="d-inline-flex align-center ga-2 cursor-pointer" :style="lockedOf(form.ticket) ? 'pointer-events: none; opacity: 0.6' : ''"><input type="file" class="d-none" @change="e => { form.ticket.attachment = Array.from(e.target.files) }"><span class="file-btn">Choose File</span><span class="file-name">{{ displayNameOf(form.ticket) }}</span></label><div v-if="isFerryBatamSg" class="text-caption text-primary mt-1">Ferry Batam - Singapore: receipt is not required (SK exception).</div><div v-if="ticketAttachError()" class="text-caption text-error mt-1">{{ ticketAttachError() }}</div></div>
+                              <div class="mt-3"><div class="text-caption font-weight-bold mb-1">Supporting Document{{ isFerryBatamSg ? '' : ' *' }}</div><label class="d-inline-flex align-center ga-2 cursor-pointer" :style="lockedOf(form.ticket) ? 'pointer-events: none; opacity: 0.6' : ''"><input type="file" class="d-none" @change="e => { form.ticket.attachment = Array.from(e.target.files) }"><span class="file-btn">Choose File</span><span class="file-name">{{ displayNameOf(form.ticket) }}</span></label><div v-if="ticketAttachError()" class="text-caption text-error mt-1">{{ ticketAttachError() }}</div></div>
                             </div>
                           </VCard>
                         </template>
@@ -604,7 +625,7 @@ const onSelectDayCard = target => { if (target !== dayNumber.value) emit('select
                                 <VCol cols="12" md="4"><div class="text-caption font-weight-bold mb-1">Actual Amount</div><VTextField :model-value="amountDisplayFor(itemOf(c))" type="text" inputmode="numeric" placeholder="0" :disabled="lockedOf(itemOf(c))" variant="outlined" density="comfortable" hide-details="auto" :error-messages="amountError(c)" class="text-right-input" @keydown="e => blockAtMaxKeydown(e, itemOf(c).amount, simpleMaxOf(c))" @update:model-value="v => onAmountInput(c, v)" /></VCol>
                                 <VCol cols="12" md="4"><div class="text-caption font-weight-bold mb-1">Eligible Entitlement</div><VTextField :model-value="lockedOf(itemOf(c)) ? '' : itemOf(c).payment_mode === 'pay_for_others' ? 'Manual Review' : isManualReview(itemOf(c)) ? 'Manual Review' : c.atCost ? 'At Cost' : formatMoney(c.eligible, c.currency)" variant="outlined" density="comfortable" hide-details readonly /></VCol>
                               </VRow>
-                              <div class="mt-3"><div class="text-caption font-weight-bold mb-1">Supporting Document{{ c.key !== 'pocket_money' ? ' *' : '' }}</div><label class="d-inline-flex align-center ga-2 cursor-pointer" :style="lockedOf(itemOf(c)) ? 'pointer-events: none; opacity: 0.6' : ''"><input type="file" class="d-none" @change="e => onAttachment(c, e)"><span class="file-btn">Choose File</span><span class="file-name">{{ displayNameOf(itemOf(c)) }}</span></label><div v-if="attachError(c)" class="text-caption text-error mt-1">{{ attachError(c) }}</div></div>
+                              <div class="mt-3"><div class="text-caption font-weight-bold mb-1">Supporting Document</div><label class="d-inline-flex align-center ga-2 cursor-pointer" :style="lockedOf(itemOf(c)) ? 'pointer-events: none; opacity: 0.6' : ''"><input type="file" class="d-none" @change="e => onAttachment(c, e)"><span class="file-btn">Choose File</span><span class="file-name">{{ displayNameOf(itemOf(c)) }}</span></label><div v-if="attachError(c)" class="text-caption text-error mt-1">{{ attachError(c) }}</div></div>
                             </div>
                           </VCard>
                         </template>

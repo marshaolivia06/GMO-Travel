@@ -9,7 +9,11 @@
     $date = fn ($v) => $v ? \Carbon\Carbon::parse($v)->format('d M Y') : '-';
     $dateTime = fn ($v) => $v ? \Carbon\Carbon::parse($v)->format('d M Y H:i') : '-';
     $currency = $report->currency ?? 'IDR';
-    $money = fn ($v) => $currency . ' ' . number_format((float) ($v ?? 0), 0, ',', '.');
+    // IDR tanpa desimal (format Indonesia); currency lain (SGD/USD/dll) selalu 2 desimal
+    $formatAmount = fn ($v, ?string $currencyCode = 'IDR') => strtoupper($currencyCode ?? 'IDR') === 'IDR'
+        ? number_format((float) ($v ?? 0), 0, ',', '.')
+        : number_format((float) ($v ?? 0), 2, '.', ',');
+    $money = fn ($v) => $currency . ' ' . $formatAmount($v, $currency);
 
     $ticket = $report->annualTicket;
     $employeeId = $report->employee_id;
@@ -150,7 +154,7 @@
 
     $settlementGroups = $claimedExpenses
         ->groupBy(fn ($row) => $row->currency ?? 'IDR')
-        ->map(function ($rows, $currency) use ($report, $baseCategoryLabel, $claimableOf, $entitlementCurrency, $pocketLimit) {
+        ->map(function ($rows, $currency) use ($report, $order, $baseCategoryLabel, $claimableOf, $entitlementCurrency, $pocketLimit) {
             // Bucket pakai array keyed by name agar akumulasi baris bernama sama (mis. Other 1, Other 2) benar
             $fixedBuckets = [];
             $receiptBuckets = [];
@@ -188,16 +192,20 @@
             $fixedTotal = (float) $fixedRows->sum('eligible');
             $receiptTotal = (float) $receiptRows->sum('eligible');
             $totalEligible = $fixedTotal + $receiptTotal;
-            $advance = $currency === 'IDR' ? (float) ($report->advance_meal_allowance ?? 0) + (float) ($report->advance_pocket_money ?? 0) : 0.0;
+            // Advance mengikuti currency travel advance di Travel Order (IDR domestic, SGD/USD untuk LN)
+            $advanceCurrency = strtoupper(trim($order?->advance?->currency ?? 'IDR'));
+            $advanceMeal = $currency === $advanceCurrency ? (float) ($report->advance_meal_allowance ?? 0) : 0.0;
+            $advancePocket = $currency === $advanceCurrency ? (float) ($report->advance_pocket_money ?? 0) : 0.0;
+            $advance = $advanceMeal + $advancePocket;
             $balance = $advance - $totalEligible;
 
             $settlement = $balance > 0
-                ? ['title' => 'Return to Company', 'chip' => 'Employee - Company', 'amount' => $balance]
+                ? ['title' => 'Return to Company', 'chip' => 'Employee → Company', 'amount' => $balance]
                 : ($balance < 0
-                    ? ['title' => 'Reimburse to Employee', 'chip' => 'Company - Employee', 'amount' => abs($balance)]
+                    ? ['title' => 'Reimburse to Employee', 'chip' => 'Company → Employee', 'amount' => abs($balance)]
                     : ['title' => 'No Settlement Required', 'chip' => 'Balanced', 'amount' => 0.0]);
 
-            return compact('currency', 'fixedRows', 'receiptRows', 'fixedTotal', 'receiptTotal', 'totalEligible', 'advance', 'settlement');
+            return compact('currency', 'fixedRows', 'receiptRows', 'fixedTotal', 'receiptTotal', 'totalEligible', 'advance', 'advanceMeal', 'advancePocket', 'settlement');
         })
         ->sortByDesc(fn ($group) => $group['currency'] === 'IDR')
         ->values();
@@ -344,12 +352,12 @@
                     @foreach ($group['rows'] as $name => $amount)
                         <tr>
                             <td>{{ $name }}</td>
-                            <td class="right">{{ number_format($amount, 0, ',', '.') }}</td>
+                            <td class="right">{{ $group['currency'] . ' ' . $formatAmount($amount, $group['currency']) }}</td>
                         </tr>
                     @endforeach
                     <tr>
                         <td style="font-weight: bold;">Total Expense</td>
-                        <td class="right" style="font-weight: bold;">{{ number_format($group['total'], 0, ',', '.') }}</td>
+                        <td class="right" style="font-weight: bold;">{{ $group['currency'] . ' ' . $formatAmount($group['total'], $group['currency']) }}</td>
                     </tr>
                 </table>
             @empty
@@ -388,43 +396,61 @@
                     <tr><th colspan="3" style="text-align: left;">Travel Expense Settlement - {{ $group['currency'] }}</th></tr>
                     <tr>
                         <td colspan="2" style="font-weight: bold;">Total Eligible Expense (Estimated)</td>
-                        <td class="right" style="font-weight: bold;">{{ $group['currency'] . ' ' . number_format($group['totalEligible'], 0, ',', '.') }}</td>
+                        <td class="right" style="font-weight: bold;">{{ $group['currency'] . ' ' . $formatAmount($group['totalEligible'], $group['currency']) }}</td>
                     </tr>
                     <tr><th colspan="3" style="text-align: left;">A. Fixed Entitlement</th></tr>
+                    <tr>
+                        <th style="width: 50%; text-align: left;">Category</th>
+                        <th style="width: 25%; text-align: right;">Actual</th>
+                        <th style="width: 25%; text-align: right;">Eligible</th>
+                    </tr>
                     @forelse ($group['fixedRows'] as $row)
                         <tr>
                             <td style="width: 50%">{{ $row['name'] }}</td>
-                            <td class="right" style="width: 25%">{{ number_format($row['actual'], 0, ',', '.') }}</td>
-                            <td class="right" style="width: 25%">{{ number_format($row['eligible'], 0, ',', '.') }}</td>
+                            <td class="right" style="width: 25%">{{ $group['currency'] . ' ' . $formatAmount($row['actual'], $group['currency']) }}</td>
+                            <td class="right" style="width: 25%">{{ $group['currency'] . ' ' . $formatAmount($row['eligible'], $group['currency']) }}</td>
                         </tr>
                     @empty
                         <tr><td colspan="3" class="center">No fixed entitlement claimed.</td></tr>
                     @endforelse
                     <tr>
                         <td colspan="2" style="font-weight: bold; background: #f2f2f2;">Eligible Fixed Entitlement</td>
-                        <td class="right" style="font-weight: bold; background: #f2f2f2;">{{ number_format($group['fixedTotal'], 0, ',', '.') }}</td>
+                        <td class="right" style="font-weight: bold; background: #f2f2f2;">{{ $group['currency'] . ' ' . $formatAmount($group['fixedTotal'], $group['currency']) }}</td>
                     </tr>
                     <tr><th colspan="3" style="text-align: left;">B. Receipt-Based Expenses</th></tr>
+                    <tr>
+                        <th style="width: 50%; text-align: left;">Category</th>
+                        <th style="width: 25%; text-align: right;">Actual</th>
+                        <th style="width: 25%; text-align: right;">Eligible</th>
+                    </tr>
                     @forelse ($group['receiptRows'] as $row)
                         <tr>
                             <td>{{ $row['name'] }}</td>
-                            <td class="right">{{ number_format($row['actual'], 0, ',', '.') }}</td>
-                            <td class="right">{{ number_format($row['eligible'], 0, ',', '.') }}</td>
+                            <td class="right">{{ $group['currency'] . ' ' . $formatAmount($row['actual'], $group['currency']) }}</td>
+                            <td class="right">{{ $group['currency'] . ' ' . $formatAmount($row['eligible'], $group['currency']) }}</td>
                         </tr>
                     @empty
                         <tr><td colspan="3" class="center">No receipt-based expense claimed.</td></tr>
                     @endforelse
                     <tr>
                         <td colspan="2" style="font-weight: bold; background: #f2f2f2;">Eligible Receipt-Based Expenses</td>
-                        <td class="right" style="font-weight: bold; background: #f2f2f2;">{{ number_format($group['receiptTotal'], 0, ',', '.') }}</td>
+                        <td class="right" style="font-weight: bold; background: #f2f2f2;">{{ $group['currency'] . ' ' . $formatAmount($group['receiptTotal'], $group['currency']) }}</td>
                     </tr>
                     <tr>
-                        <td colspan="2">Travel Advance Received</td>
-                        <td class="right">{{ $group['currency'] . ' ' . number_format($group['advance'], 0, ',', '.') }}</td>
+                        <td colspan="2" style="font-weight: bold;">Travel Advance Received</td>
+                        <td class="right" style="font-weight: bold;">{{ $group['currency'] . ' ' . $formatAmount($group['advance'], $group['currency']) }}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" style="font-size: 10px; padding-left: 12px;">Meals Advance</td>
+                        <td class="right" style="font-size: 10px;">{{ $group['currency'] . ' ' . $formatAmount($group['advanceMeal'], $group['currency']) }}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" style="font-size: 10px; padding-left: 12px;">Pocket Money Advance</td>
+                        <td class="right" style="font-size: 10px;">{{ $group['advancePocket'] > 0 ? $group['currency'] . ' ' . $formatAmount($group['advancePocket'], $group['currency']) : '-' }}</td>
                     </tr>
                     <tr>
                         <td colspan="2" style="font-weight: bold;">{{ $group['settlement']['title'] }} ({{ $group['settlement']['chip'] }})</td>
-                        <td class="right" style="font-weight: bold;">{{ $group['settlement']['amount'] > 0 ? $group['currency'] . ' ' . number_format($group['settlement']['amount'], 0, ',', '.') : '-' }}</td>
+                        <td class="right" style="font-weight: bold;">{{ $group['settlement']['amount'] > 0 ? $group['currency'] . ' ' . $formatAmount($group['settlement']['amount'], $group['currency']) : '-' }}</td>
                     </tr>
                 </table>
             @empty
@@ -439,9 +465,9 @@
                     <tr>
                         <th style="width: 14%">Date</th>
                         <th style="width: 16%">Category</th>
-                        <th style="width: 32%">Description</th>
+                        <th style="width: 24%">Description</th>
                         <th class="center" style="width: 10%">Currency</th>
-                        <th class="right" style="width: 14%">Amount</th>
+                        <th class="right" style="width: 22%">Amount</th>
                         <th class="center" style="width: 14%">Review</th>
                     </tr>
                 </thead>
@@ -452,7 +478,7 @@
                             <td>{{ $row['category'] }}</td>
                             <td>{{ $val($row['description']) }}</td>
                             <td class="center">{{ $row['currency'] }}</td>
-                            <td class="right">{{ number_format($row['amount'], 0, ',', '.') }}</td>
+                            <td class="right">{{ $row['currency'] . ' ' . $formatAmount($row['amount'], $row['currency']) }}</td>
                             <td class="center">
                                 @if ($row['review'] === 'Manual Review')
                                     <span style="display: inline; padding: 3px 6px; border-radius: 4px; font-weight: bold; background-color: #FEF3C7; color: #B45309;">Manual Review</span>

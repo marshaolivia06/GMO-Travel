@@ -19,7 +19,8 @@ class TravelExpenseReportExpense extends Model
     // Kategori berbasis struk - attachment wajib saat ada amount (tips: nilai wajar tanpa bukti resmi)
     public const RECEIPT_CATEGORIES = ['ticket', 'accommodation', 'laundry', 'transport', 'other'];
 
-    // Fixed basis - entitlement per hari yang tetap direkam walaupun tanpa aktual
+    // Fixed basis - entitlement per hari yang tetap direkam walaupun tanpa aktual.
+    // Meal, pocket money, telephone -> supporting document opsional (prototype); accommodation tetap wajib
     public const FIXED_CATEGORIES = ['breakfast', 'lunch', 'dinner', 'pocket_money', 'telephone'];
 
     public const PAYMENT_MYSELF = 'myself';
