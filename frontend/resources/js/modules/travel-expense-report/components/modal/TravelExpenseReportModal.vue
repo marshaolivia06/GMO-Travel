@@ -114,6 +114,14 @@ const toItem = (title, item, extra = {}) => {
   return { title, amount: num(item.amount), currency: item.currency, manualReview: String(item?.currency ?? 'IDR') !== (entitlements.value?.currency ?? 'IDR'), note: item.description, attachment: fileName(item.attachment) ?? item.existing_attachment_name ?? '', file: Array.isArray(item.attachment) ? (item.attachment[0] ?? null) : (item.attachment ?? null), attachmentUrl: item.attachment_url ?? item.existing_attachment_url ?? null, paymentMode: item.payment_mode ?? 'myself', notClaimedByMe: item.payment_mode === 'paid_by_other', paidByName: item.paid_by_name ?? '', payForCount: payFor.length, eligible: item.payment_mode === 'paid_by_other' ? 0 : undefined, ...extra }
 }
 
+// Urutan kategori per hari - sama seperti view detail setelah submit (TerClaimDetailModal)
+const DAY_ITEM_ORDER = ['Breakfast', 'Lunch', 'Dinner', 'Pocket Money', 'Ticket', 'Accommodation', 'Laundry', 'Personal Telephone', 'Office Telephone', 'Tips', 'Transport', 'Other']
+
+// Baris entitlement tetap yang tidak diinput user tetap tampil per hari (actual 0, eligible sesuai entitlement)
+// agar Expense by Day sebelum submit sama seperti view setelah submit.
+// different countries -> eligible manual review (null), sama seperti aturan payload submit
+const virtualDayItem = (title, eligible, differentCountries = false) => ({ title, amount: 0, currency: entitlements.value?.currency ?? 'IDR', manualReview: differentCountries, note: '', attachment: '', file: null, attachmentUrl: null, paymentMode: 'myself', notClaimedByMe: false, paidByName: '', payForCount: 0, eligible: differentCountries ? null : eligible })
+
 const summaryDays = computed(() => days.value.map(day => {
   const entry = expenses.value[day.key]
   if (!entry) return null
@@ -123,13 +131,30 @@ const summaryDays = computed(() => days.value.map(day => {
     showOf(entry.ticket) && toItem('Ticket', entry.ticket),
     showOf(entry.accommodation) && toItem('Accommodation', entry.accommodation, { note: accommodationNoteOf(entry.accommodation) }),
     showOf(entry.laundry) && toItem('Laundry', entry.laundry),
-    showOf(entry.telephone) && toItem('Telephone', entry.telephone),
+    showOf(entry.telephone) && toItem('Personal Telephone', entry.telephone),
     showOf(entry.office_telephone) && toItem('Office Telephone', entry.office_telephone),
     showOf(entry.tips) && toItem('Tips', entry.tips),
     ...(entry.transports ?? []).filter(item => showOf(item)).map(item => toItem('Transport', item)),
     ...(entry.others ?? []).filter(item => showOf(item)).map(item => toItem('Other', item)),
   ].filter(Boolean)
-  return items.length ? { key: day.key, title: `Day ${day.key}`, date: day.date, effective: day.effective, type: day.type, items } : null
+
+  // Entitlement tetap per hari: breakfast (kecuali hari Stay / Return >= 09:00), lunch, dinner,
+  // pocket money & personal telephone - hanya bila belum diinput user
+  const existing = new Set(items.map(item => item.title))
+  const manualFixed = !!entry.different_countries
+  const breakfastExcluded = day.type === 'Stay' || (day.type === 'Return' && day.effective && Number(String(day.effective).split(':')[0]) >= 9)
+  const virtual = []
+  if (!mealAtCost() && mealPerMealValue.value != null) {
+    if (!breakfastExcluded && !existing.has('Breakfast')) virtual.push(virtualDayItem('Breakfast', mealPerMealValue.value, manualFixed))
+    if (!existing.has('Lunch')) virtual.push(virtualDayItem('Lunch', mealPerMealValue.value, manualFixed))
+    if (!existing.has('Dinner')) virtual.push(virtualDayItem('Dinner', mealPerMealValue.value, manualFixed))
+  }
+  if ((pocketDailyValue.value ?? 0) > 0 && !existing.has('Pocket Money')) virtual.push(virtualDayItem('Pocket Money', pocketDailyValue.value, manualFixed))
+  if (!existing.has('Personal Telephone')) virtual.push(virtualDayItem('Personal Telephone', telephoneBudget.value, manualFixed))
+
+  items.push(...virtual)
+  items.sort((a, b) => DAY_ITEM_ORDER.indexOf(a.title) - DAY_ITEM_ORDER.indexOf(b.title))
+  return { key: day.key, title: `Day ${day.key}`, date: day.date, effective: day.effective, type: day.type, items }
 }).filter(Boolean))
 
 const closeEntry = () => { expenseEntryOpen.value = false; selectedDay.value = null }
@@ -415,7 +440,7 @@ watch(() => props.modelValue, open => { if (open) { selectedDay.value = null; ex
       </VCardText>
       <ExpenseEntryDialog v-model="expenseEntryOpen" :day="activeDay" :total-days="days.length" :initial="expenses[activeDay?.key]" :is-last="isLastDay" :used-elsewhere="usedElsewhere" :entitlements="entitlements" :ter-config="terConfig" :ticket-arrangement="item?.ticket_arrangement" :accommodation-arrangement="item?.accommodation_arrangement" :group-members="groupMembers" :is-group="isGroupTrip" :travel-from="item?.travel_from ?? ''" :travel-to="item?.travel_to ?? ''" @save="onSaveExpense" @draft="onSaveDraft" @select-day="onSelectDayFromEntry" />
       <VDialog v-model="summaryOpen" max-width="1280" width="90%">
-        <TravelExpenseSummary :days="summaryDays" :total-days="days.length" :entitlements="entitlements" :ter-config="terConfig" :advance-meal="item?.advance_meal_allowance ?? 0" :advance-pocket="item?.advance_pocket_money ?? 0" @back="summaryOpen = false" @submit="onSubmitExpense" />
+          <TravelExpenseSummary :days="summaryDays" :total-days="days.length" :entitlements="entitlements" :ter-config="terConfig" :advance-meal="item?.advance_meal_allowance ?? 0" :advance-pocket="item?.advance_pocket_money ?? 0" :advance-currency="item?.advance_currency ?? 'IDR'" @back="summaryOpen = false" @submit="onSubmitExpense" />
       </VDialog>
     </VCard>
   </VDialog>

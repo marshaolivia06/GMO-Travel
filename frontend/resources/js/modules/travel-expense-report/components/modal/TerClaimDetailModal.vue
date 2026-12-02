@@ -12,8 +12,25 @@ const props = defineProps({
 })
 const emit = defineEmits(['update:modelValue', 'process', 'revision'])
 
-// Tahap Finance (unit step milik department Finance & Accounting) -> hanya PDF, tanpa tab data
-const pdfOnly = computed(() => !!props.report?.stage_finance)
+// Tahap Account Payable -> PDF-only; tahap lain (termasuk Supervisor/Sect Head Finance & Treasury) dapat tab View + Document
+const pdfOnly = computed(() => !!props.report?.stage_ap_only)
+// Tahap Finance & Treasury (Supervisor check / Sect Head approve) -> layout khusus:
+// tanpa distribution, ada Employee Bank Account & Consolidated Settlement Calculation
+const stageTreasury = computed(() => !!props.report?.stage_treasury)
+
+// Rate (IDR per 1 unit currency) hasil validasi Treasury Reviewer - IDR selalu fix 1
+const rates = ref({})
+const consolidatedRows = computed(() => settlementGroups.value.map(group => {
+  const net = Math.round((group.totalEligible - group.advance) * 100) / 100
+  const isIdr = group.currency === 'IDR'
+  const rate = isIdr ? 1 : Number(rates.value[group.currency] ?? 0) || 0
+  const amount = Math.round(net * rate * 100) / 100
+  return { currency: group.currency, isIdr, net, type: net > 0 ? 'reimburse' : net < 0 ? 'return' : 'balanced', rate, amount }
+}))
+const consolidatedTotal = computed(() => consolidatedRows.value.reduce((sum, row) => sum + row.amount, 0))
+// Reviewer (tahap check) boleh mengisi rate; approver hanya melihat; IDR fix 1 tidak bisa diubah
+const rateEditable = currency => canProcess.value && r.value.stage_action === 'check' && currency !== 'IDR'
+const setRate = (currency, value) => { rates.value = { ...rates.value, [currency]: value } }
 
 const toast = useToastStore()
 const r = computed(() => props.report ?? {})
@@ -33,7 +50,7 @@ const normalizeValue = value => String(value ?? '').trim().toLowerCase()
 const tripTypeLabel = type => ({ group: 'Group Trip', individual: 'Individual Trip', annual_ticket: 'Annual Ticket' })[normalizeValue(type)] ?? type ?? '-'
 const tripTypeColor = type => { const key = normalizeValue(type); return key === 'group' ? 'info' : key === 'annual_ticket' ? 'success' : 'primary' }
 
-const CATEGORY_LABELS = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', pocket_money: 'Pocket Money', ticket: 'Ticket', accommodation: 'Accommodation', laundry: 'Laundry', telephone: 'Telephone', office_telephone: 'Office Telephone', tips: 'Tips', transport: 'Transport', other: 'Other' }
+const CATEGORY_LABELS = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', pocket_money: 'Pocket Money', ticket: 'Ticket', accommodation: 'Accommodation', laundry: 'Laundry', telephone: 'Personal Telephone', office_telephone: 'Office Telephone', tips: 'Tips', transport: 'Transport', other: 'Other' }
 const MEAL_LABELS = ['Breakfast', 'Lunch', 'Dinner']
 const categoryName = key => { const name = CATEGORY_LABELS[key] ?? key; return MEAL_LABELS.includes(name) ? 'Meals' : name }
 const itemTitle = row => { const base = CATEGORY_LABELS[row.category] ?? row.category; return row.item_index > 1 ? `${base} ${row.item_index}` : base }
@@ -87,6 +104,57 @@ const toggleDay = key => { const index = expandedDays.value.indexOf(key); if (in
 const toggleItem = key => { const index = expandedItems.value.indexOf(key); if (index >= 0) expandedItems.value.splice(index, 1); else expandedItems.value.push(key) }
 const dayEligibleTotal = day => day.items.reduce((sum, item) => sum + (item.notClaimedByMe ? 0 : (item.eligible ?? item.amount)), 0)
 
+// Travel Expense Settlement per currency - sama seperti summary sebelum submit & PDF:
+// A. Fixed Entitlement (kategori entitlement tetap), B. Receipt-Based Expenses (sisanya)
+const SETTLEMENT_FIXED_NAMES = ['Meals', 'Pocket Money', 'Personal Telephone', 'Office Telephone']
+const settlementCategoryName = item => { const name = CATEGORY_LABELS[item.category] ?? item.category; return MEAL_LABELS.includes(name) ? 'Meals' : name }
+
+const settlementGroups = computed(() => {
+  const groups = {}
+  claimedItems.value.forEach(item => { (groups[item.currency ?? 'IDR'] ??= []).push(item) })
+
+  // Currency advance mengikuti Travel Order (IDR domestic, SGD/USD untuk LN)
+  const advanceCurrency = order.value.advance?.currency ?? 'IDR'
+  const advanceMeal = Number(order.value.advance?.meal_allowance ?? 0) || 0
+  const advancePocket = Number(order.value.advance?.pocket_money ?? 0) || 0
+
+  return Object.entries(groups)
+    .map(([currency, items]) => {
+      const hasAdvance = currency === advanceCurrency
+      const fixedMap = {}
+      const receiptMap = {}
+
+      items.forEach(item => {
+        const name = settlementCategoryName(item)
+        const bucket = SETTLEMENT_FIXED_NAMES.includes(name) ? fixedMap : receiptMap
+        const eligible = item.notClaimedByMe ? 0 : (item.eligible ?? item.amount)
+        if (bucket[name]) { bucket[name].actual += item.amount; bucket[name].eligible += eligible } else bucket[name] = { name, actual: item.amount, eligible }
+      })
+
+      const fixedRows = Object.values(fixedMap)
+      const receiptRows = Object.values(receiptMap)
+      const fixedTotal = fixedRows.reduce((sum, row) => sum + row.eligible, 0)
+      const receiptTotal = receiptRows.reduce((sum, row) => sum + row.eligible, 0)
+      const totalEligible = fixedTotal + receiptTotal
+      const advance = hasAdvance ? advanceMeal + advancePocket : 0
+      const balance = advance - totalEligible
+
+      const settlement = balance > 0
+        ? { title: 'Return to Company', chip: 'Employee → Company', note: 'The employee must return the unused Travel Advance to the company.', amount: balance, tone: 'warning' }
+        : balance < 0
+          ? { title: 'Reimburse to Employee', chip: 'Company → Employee', note: 'The company will reimburse the remaining eligible expense to the employee.', amount: Math.abs(balance), tone: 'success' }
+          : { title: 'No Settlement Required', chip: 'Balanced', note: 'The Travel Advance received matches the total eligible expense.', amount: 0, tone: 'success' }
+
+      return { currency, hasAdvance, fixedRows, receiptRows, fixedTotal, receiptTotal, totalEligible, advanceMeal: hasAdvance ? advanceMeal : 0, advancePocket: hasAdvance ? advancePocket : 0, advance, settlement }
+    })
+    .sort((a, b) => (a.currency === 'IDR' ? -1 : b.currency === 'IDR' ? 1 : a.currency.localeCompare(b.currency)))
+})
+
+const openSettlementDetails = ref([])
+const toggleSettlementDetail = currency => { const index = openSettlementDetails.value.indexOf(currency); if (index >= 0) openSettlementDetails.value.splice(index, 1); else openSettlementDetails.value.push(currency) }
+const openAdvanceDetails = ref([])
+const toggleAdvanceDetail = currency => { const index = openAdvanceDetails.value.indexOf(currency); if (index >= 0) openAdvanceDetails.value.splice(index, 1); else openAdvanceDetails.value.push(currency) }
+
 // Preview lampiran dalam modal - image ditampilkan langsung, PDF via iframe, jenis lain hanya info
 const previewOpen = ref(false)
 const previewName = ref('')
@@ -105,7 +173,9 @@ const closePreview = () => { previewUrl.value = ''; previewName.value = ''; prev
 
 const close = () => emit('update:modelValue', false)
 
-const formatMoney = value => new Intl.NumberFormat('id-ID').format(Number(value || 0))
+// IDR tanpa desimal; currency lain (SGD/USD/dll) selalu 2 desimal
+const formatMoney = (value, currency = 'IDR') => `${(currency === 'IDR' || !currency ? new Intl.NumberFormat('id-ID') : new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })).format(Number(value || 0))}`
+const formatMoneyWithCurrency = (value, currency) => `${currency ?? 'IDR'} ${formatMoney(value, currency)}`
 const formatDate = date => {
   if (!date) return '-'
   const parsed = new Date(date)
@@ -160,7 +230,11 @@ const canProcess = computed(() => !!props.report?.can_process)
 const revisionMeta = { action: 'revision', title: 'Return for Revision', label: 'Remark', button: 'Revision', color: 'warning', requireEvidence: false }
 const noteDialog = ref(false)
 
-const requestProcess = () => emit('process', r.value.stage_action === 'check' ? 'check' : 'approve')
+const requestProcess = () => {
+  const action = r.value.stage_action === 'check' ? 'check' : 'approve'
+  // Treasury Reviewer mengirim rate yang sudah divalidasi bersama aksi check
+  emit('process', action, action === 'check' && stageTreasury.value ? { ...rates.value } : null)
+}
 
 const handleNoteSubmit = ({ text }) => emit('revision', text)
 
@@ -176,6 +250,9 @@ watch(() => [props.modelValue, props.report?.id], ([open]) => {
     noteDialog.value = false
     expandedDays.value = []
     expandedItems.value = []
+    rates.value = { ...(props.report?.treasury_rates ?? {}) }
+    // Tab bisa saja sudah 'pdf' dari sesi sebelumnya sehingga watch(tab) tidak terpicu - fetch langsung
+    if (pdfOnly.value) loadPdf()
     return
   }
 
@@ -328,9 +405,9 @@ onBeforeUnmount(() => {
                 <tr v-for="row in fareRows" :key="row.direction">
                   <td class="text-body-2">{{ row.direction }}</td>
                   <td class="text-body-2">{{ row.route }}</td>
-                  <td class="text-body-2">{{ row.currency }} {{ formatMoney(row.fare) }}</td>
+                  <td class="text-body-2">{{ row.currency }} {{ formatMoney(row.fare, row.currency) }}</td>
                   <td class="text-body-2">{{ row.legs }}</td>
-                  <td class="text-body-2 font-weight-bold">{{ row.currency }} {{ formatMoney(row.subtotal) }}</td>
+                  <td class="text-body-2 font-weight-bold">{{ row.currency }} {{ formatMoney(row.subtotal, row.currency) }}</td>
                   <td class="text-body-2">{{ row.operator }}</td>
                 </tr>
                 <tr v-if="!fareRows.length">
@@ -340,7 +417,7 @@ onBeforeUnmount(() => {
               <tfoot v-if="fareRows.length">
                 <tr class="bg-grey-lighten-4">
                   <td colspan="4" class="text-subtitle-2 font-weight-bold">Total Maximum Ticket Fare Reference</td>
-                  <td class="text-subtitle-2 font-weight-bold">{{ fareRows[0].currency }} {{ formatMoney(totalMaxFare) }}</td>
+                  <td class="text-subtitle-2 font-weight-bold">{{ fareRows[0].currency }} {{ formatMoney(totalMaxFare, fareRows[0].currency) }}</td>
                   <td />
                 </tr>
               </tfoot>
@@ -354,10 +431,10 @@ onBeforeUnmount(() => {
             <span class="text-subtitle-2 font-weight-bold">Claimed Expense</span>
           </div>
           <VDivider />
-          <VCardText class="pa-4">
-            <VCard rounded="lg" border elevation="0" class="mb-4">
-              <div class="d-flex align-center justify-space-between px-4 py-3">
-                <span class="text-subtitle-2 font-weight-bold">Actual Expense Category Distribution</span>
+            <VCardText class="pa-4 d-flex flex-column">
+              <VCard v-if="!stageTreasury" rounded="lg" border elevation="0" class="mb-4" style="order: 1">
+                <div class="d-flex align-center justify-space-between px-4 py-3">
+                  <span class="text-subtitle-2 font-weight-bold">Actual Expense Category Distribution</span>
                 <span class="text-caption text-medium-emphasis">One bar chart for each currency.</span>
               </div>
               <VDivider />
@@ -380,7 +457,76 @@ onBeforeUnmount(() => {
               <div v-if="!distribution.length" class="pa-4 text-body-2 text-medium-emphasis">No expense claimed.</div>
             </VCard>
 
-            <VCard rounded="lg" border elevation="0">
+            <VCard v-if="canProcess" rounded="lg" border elevation="0" class="mb-4" style="order: 2">
+              <div class="px-4 py-3">
+                <span class="text-subtitle-2 font-weight-bold">Travel Expense Settlement</span>
+              </div>
+              <VDivider />
+              <VCardText class="pa-4 d-flex flex-column ga-4">
+                <VCard v-for="group in settlementGroups" :key="group.currency" rounded="lg" border elevation="0">
+                  <div class="px-4 py-3">
+                    <div class="text-subtitle-1 font-weight-bold">Travel Expense Settlement</div>
+                    <div class="text-caption text-medium-emphasis">{{ group.currency }}</div>
+                  </div>
+                  <div class="d-flex align-center justify-space-between px-4 py-3 bg-blue-lighten-5">
+                    <span class="text-body-2 font-weight-bold">Total Eligible Expense (Estimated)</span>
+                    <span class="text-h5 font-weight-bold">{{ formatMoneyWithCurrency(group.totalEligible, group.currency) }}</span>
+                  </div>
+                  <div class="d-flex justify-end px-4 py-1"><VBtn variant="text" size="small" color="primary" class="text-none font-weight-bold" :append-icon="openSettlementDetails.includes(group.currency) ? 'ri-arrow-up-s-line' : 'ri-arrow-down-s-line'" @click="toggleSettlementDetail(group.currency)">{{ openSettlementDetails.includes(group.currency) ? 'Hide detail' : 'View detail' }}</VBtn></div>
+                  <template v-if="openSettlementDetails.includes(group.currency)">
+                    <VDivider />
+                    <div class="px-4 pt-3 pb-1 text-body-2 font-weight-bold">A. Fixed Entitlement</div>
+                    <VTable density="compact" class="text-body-2 px-2">
+                      <thead><tr><th class="text-caption">Category</th><th class="text-caption text-end">Actual</th><th class="text-caption text-end">Eligible</th></tr></thead>
+                      <tbody>
+                        <tr v-for="row in group.fixedRows" :key="row.name"><td>{{ row.name }}</td><td class="text-end">{{ formatMoneyWithCurrency(row.actual, group.currency) }}</td><td class="text-end">{{ formatMoneyWithCurrency(row.eligible, group.currency) }}</td></tr>
+                        <tr v-if="!group.fixedRows.length"><td colspan="3" class="text-caption text-medium-emphasis">No fixed entitlement claimed.</td></tr>
+                        <tr class="bg-blue-lighten-5 font-weight-bold text-primary"><td>Eligible Fixed Entitlement</td><td /><td class="text-end">{{ formatMoneyWithCurrency(group.fixedTotal, group.currency) }}</td></tr>
+                      </tbody>
+                    </VTable>
+                    <VDivider class="mt-3" />
+                    <div class="px-4 pt-3 pb-1 text-body-2 font-weight-bold">B. Receipt-Based Expenses</div>
+                    <VTable density="compact" class="text-body-2 px-2">
+                      <thead><tr><th class="text-caption">Category</th><th class="text-caption text-end">Actual</th><th class="text-caption text-end">Eligible</th></tr></thead>
+                      <tbody>
+                        <tr v-for="row in group.receiptRows" :key="row.name"><td>{{ row.name }}</td><td class="text-end">{{ formatMoneyWithCurrency(row.actual, group.currency) }}</td><td class="text-end">{{ formatMoneyWithCurrency(row.eligible, group.currency) }}</td></tr>
+                        <tr v-if="!group.receiptRows.length"><td colspan="3" class="text-caption text-medium-emphasis">No receipt-based expense claimed.</td></tr>
+                        <tr class="bg-blue-lighten-5 font-weight-bold text-primary"><td>Eligible Receipt-Based Expenses</td><td /><td class="text-end">{{ formatMoneyWithCurrency(group.receiptTotal, group.currency) }}</td></tr>
+                      </tbody>
+                    </VTable>
+                    <div class="px-4 py-2 text-caption bg-grey-lighten-5">Eligible Fixed Entitlement ({{ formatMoneyWithCurrency(group.fixedTotal, group.currency) }}) + Eligible Receipt-Based Expenses ({{ formatMoneyWithCurrency(group.receiptTotal, group.currency) }}) = <span class="font-weight-bold text-primary">{{ formatMoneyWithCurrency(group.totalEligible, group.currency) }}</span></div>
+                  </template>
+                  <VDivider />
+                  <div class="d-flex align-center justify-space-between px-4 py-3">
+                    <div>
+                      <div class="text-body-2 font-weight-bold">Travel Advance Received</div>
+                      <div class="text-caption text-medium-emphasis">{{ group.hasAdvance ? 'Previously paid by the company via Travel Order' : 'No travel advance in this currency' }}</div>
+                    </div>
+                    <span class="text-h5 font-weight-bold">{{ formatMoneyWithCurrency(group.advance, group.currency) }}</span>
+                  </div>
+                  <div v-if="group.hasAdvance" class="d-flex justify-end px-4 py-1"><VBtn variant="text" size="small" color="primary" class="text-none font-weight-bold" :append-icon="openAdvanceDetails.includes(group.currency) ? 'ri-arrow-up-s-line' : 'ri-arrow-down-s-line'" @click="toggleAdvanceDetail(group.currency)">{{ openAdvanceDetails.includes(group.currency) ? 'Hide detail' : 'View detail' }}</VBtn></div>
+                  <div v-if="group.hasAdvance && openAdvanceDetails.includes(group.currency)" class="border-s ms-4 mb-3 ps-3 me-4">
+                    <div class="d-flex justify-space-between text-body-2 py-1"><span>Meals Advance</span><span class="font-weight-bold">{{ formatMoneyWithCurrency(group.advanceMeal, group.currency) }}</span></div>
+                    <div class="d-flex justify-space-between text-body-2 py-1"><span>Pocket Money Advance</span><span class="font-weight-bold">{{ group.advancePocket > 0 ? formatMoneyWithCurrency(group.advancePocket, group.currency) : '-' }}</span></div>
+                  </div>
+                  <VDivider />
+                  <div class="d-flex align-center justify-space-between pa-4" :class="group.settlement.tone === 'warning' ? 'bg-amber-lighten-5' : 'bg-green-lighten-5'">
+                    <div>
+                      <div class="text-subtitle-1 font-weight-bold">{{ group.settlement.title }}</div>
+                      <div class="text-caption font-weight-bold" :class="group.settlement.tone === 'warning' ? 'text-warning' : 'text-success'">{{ group.settlement.chip }}</div>
+                      <div class="text-caption text-medium-emphasis mt-1">{{ group.settlement.note }}</div>
+                    </div>
+                    <div class="text-end">
+                      <div class="text-caption text-medium-emphasis">{{ group.currency }}</div>
+                      <div class="text-h5 font-weight-bold" :class="group.settlement.tone === 'warning' ? 'text-warning' : 'text-success'">{{ group.settlement.amount > 0 ? formatMoneyWithCurrency(group.settlement.amount, group.currency) : '—' }}</div>
+                    </div>
+                  </div>
+                </VCard>
+                <div v-if="!settlementGroups.length" class="text-body-2 text-medium-emphasis">No settlement data.</div>
+              </VCardText>
+            </VCard>
+
+            <VCard rounded="lg" border elevation="0" :style="{ order: stageTreasury ? 1 : 3 }">
               <div class="d-flex align-center justify-space-between px-4 py-3">
                 <span class="text-subtitle-2 font-weight-bold">Daily Expense</span>
               </div>
@@ -393,7 +539,7 @@ onBeforeUnmount(() => {
                       <div class="text-caption text-medium-emphasis">{{ day.date }} · {{ day.items.length }} expense entries<template v-if="day.type"> · <span class="text-capitalize">{{ day.type }}</span></template><span v-if="day.effective"> · Effective {{ day.effective }}</span></div>
                     </div>
                     <div class="d-flex align-center ga-3">
-                      <div class="text-end"><div class="text-body-1 font-weight-bold text-primary">{{ formatMoney(dayEligibleTotal(day)) }}</div><div class="text-caption" :class="day.items.some(item => item.manualReview) ? 'text-warning' : 'text-primary'">{{ day.items.some(item => item.manualReview) ? 'Manual Review*' : 'Eligible' }}</div></div>
+                      <div class="text-end"><div class="text-body-1 font-weight-bold text-primary">{{ formatMoney(dayEligibleTotal(day), day.items[0]?.currency) }}</div><div class="text-caption" :class="day.items.some(item => item.manualReview) ? 'text-warning' : 'text-primary'">{{ day.items.some(item => item.manualReview) ? 'Manual Review*' : 'Eligible' }}</div></div>
                       <VIcon :icon="expandedDays.includes(day.key) ? 'ri-arrow-up-s-line' : 'ri-arrow-down-s-line'" />
                     </div>
                   </div>
@@ -424,6 +570,73 @@ onBeforeUnmount(() => {
                 </VCard>
                 <div v-if="!expenseDays.length" class="text-body-2 text-medium-emphasis">No expense claimed yet.</div>
               </div>
+            </VCard>
+
+            <VCard v-if="stageTreasury" rounded="lg" border elevation="0" class="mb-4" style="order: 3">
+              <div class="px-4 py-3">
+                <span class="text-subtitle-2 font-weight-bold">Employee Bank Account</span>
+              </div>
+              <VDivider />
+              <VCardText class="pa-4">
+                <VRow no-gutters class="border rounded-lg overflow-hidden">
+                  <VCol cols="4" class="px-4 py-3 border-e">
+                    <div class="text-caption text-medium-emphasis">Bank</div>
+                    <div class="text-body-2 font-weight-bold">{{ r.employee?.employee?.bank_name || '-' }}</div>
+                  </VCol>
+                  <VCol cols="4" class="px-4 py-3 border-e">
+                    <div class="text-caption text-medium-emphasis">Account Holder</div>
+                    <div class="text-body-2 font-weight-bold">{{ r.employee?.name || '-' }}</div>
+                  </VCol>
+                  <VCol cols="4" class="px-4 py-3">
+                    <div class="text-caption text-medium-emphasis">Account Number</div>
+                    <div class="text-body-2 font-weight-bold">{{ r.employee?.employee?.bank_account_number || '-' }}</div>
+                  </VCol>
+                </VRow>
+              </VCardText>
+            </VCard>
+
+            <VCard v-if="stageTreasury" rounded="lg" border elevation="0" style="order: 4">
+              <div class="px-4 py-3">
+                <span class="text-subtitle-2 font-weight-bold">Consolidated Settlement Calculation</span>
+              </div>
+              <VDivider />
+              <VCardText class="pa-4">
+                <VTable density="compact" class="text-body-2">
+                  <thead>
+                    <tr>
+                      <th class="text-caption" style="width: 12%">Currency</th>
+                      <th class="text-caption" style="width: 15%">Type</th>
+                      <th class="text-caption text-end">Net Amount</th>
+                      <th class="text-caption text-end" style="width: 150px">Rate (IDR)</th>
+                      <th class="text-caption text-end">Amount (IDR)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="row in consolidatedRows" :key="row.currency">
+                      <td class="font-weight-bold">{{ row.currency }}</td>
+                      <td>
+                        <VChip v-if="row.type === 'reimburse'" size="x-small" color="success" variant="tonal" class="font-weight-bold">Reimburse</VChip>
+                        <VChip v-else-if="row.type === 'return'" size="x-small" color="warning" variant="tonal" class="font-weight-bold">&minus; Return</VChip>
+                        <span v-else class="text-medium-emphasis">&mdash;</span>
+                      </td>
+                      <td class="text-end">{{ formatMoneyWithCurrency(row.net, row.currency) }}</td>
+                      <td class="text-end">
+                        <VTextField v-if="rateEditable(row.currency)" :model-value="rates[row.currency] ?? ''" type="number" min="0" step="0.01" density="compact" variant="outlined" hide-details placeholder="Rate" style="max-width: 120px; margin-left: auto" @update:model-value="value => setRate(row.currency, value)" />
+                        <span v-else>{{ row.isIdr ? '1' : (row.rate > 0 ? formatMoney(row.rate) : '-') }}</span>
+                      </td>
+                      <td class="text-end font-weight-bold">{{ formatMoneyWithCurrency(row.amount, 'IDR') }}</td>
+                    </tr>
+                    <tr v-if="!consolidatedRows.length"><td colspan="5" class="text-caption text-medium-emphasis">No settlement data.</td></tr>
+                  </tbody>
+                  <tfoot v-if="consolidatedRows.length">
+                    <tr class="bg-blue-lighten-5">
+                      <td colspan="4" class="text-subtitle-1 font-weight-bold text-primary">Net Settlement (IDR)</td>
+                      <td class="text-end text-h5 font-weight-bold text-primary">{{ formatMoneyWithCurrency(consolidatedTotal, 'IDR') }}</td>
+                    </tr>
+                  </tfoot>
+                </VTable>
+                <div class="text-caption text-medium-emphasis mt-3">Net Amount = Eligible &minus; Travel Advance per currency. Rate (IDR) is the rupiah value of 1 currency unit; IDR rate is fixed at 1. Treasury Reviewer validates the rates and confirms this settlement before sending it to Treasury Approver.</div>
+              </VCardText>
             </VCard>
           </VCardText>
         </VCard>

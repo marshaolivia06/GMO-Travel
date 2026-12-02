@@ -46,8 +46,13 @@ class TravelExpenseReport extends Model
         'advance_pocket_money',
         'company_booking_amount',
         'employee_excess',
+        'treasury_rates',
         'proof_of_payment_path',
         'submitted_at',
+    ];
+
+    protected $casts = [
+        'treasury_rates' => 'array',
     ];
 
     // Supaya frontend langsung dapat URL file proof of payment di JSON

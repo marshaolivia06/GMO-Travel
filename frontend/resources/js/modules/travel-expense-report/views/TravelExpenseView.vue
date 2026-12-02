@@ -130,6 +130,7 @@ async function load() {
       travel_order_group_id: to.travel_order_group_id,
       advance_meal_allowance: Number(to.advance?.meal_allowance ?? to.meal_allowance ?? 0) || 0,
       advance_pocket_money: Number(to.advance?.pocket_money ?? to.pocket_money ?? 0) || 0,
+      advance_currency: to.advance?.currency ?? 'IDR',
       status: 'new',
       category: 'new',
       trip_type: to.trip_type,
@@ -160,6 +161,7 @@ async function load() {
           accommodation_arrangement: to.accommodation_arrangement,
           advance_meal_allowance: Number(to.advance?.meal_allowance ?? 0) || 0,
           advance_pocket_money: Number(to.advance?.pocket_money ?? 0) || 0,
+          advance_currency: to.advance?.currency ?? 'IDR',
           status: ter.status,
           category: ter.status,
           employee_id: ter.employee_id,
@@ -361,7 +363,7 @@ const firstError = err => {
 // Aksi approver dipicu dari dalam modal view: review/approval atau kembalikan untuk revisi
 const processing = ref(false)
 
-async function onProcess(action) {
+async function onProcess(action, rates = null) {
   if (processing.value) return
   const isCheck = action === 'check'
   const confirmed = await confirm({
@@ -372,7 +374,7 @@ async function onProcess(action) {
 
   processing.value = true
   try {
-    if (isCheck) await checkTravelExpenseReport(claimDetail.value.id)
+    if (isCheck) await checkTravelExpenseReport(claimDetail.value.id, null, rates)
     else await approveTravelExpenseReport(claimDetail.value.id)
     toast.success(`Travel Expense Report has been ${isCheck ? 'checked' : 'approved'} successfully.`)
     showClaimDetail.value = false
