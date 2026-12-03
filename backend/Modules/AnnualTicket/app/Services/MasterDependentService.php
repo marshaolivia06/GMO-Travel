@@ -16,7 +16,7 @@ class MasterDependentService
 
     public function travelersFor($user): array
 {
-    $user->load('eligibleDestination');
+    $user->load('employee');
 
     $dependents = $this->repository->forEmployee($user->id)->map(function ($dependent) {
         // Umur eligibility dihitung dari TANGGAL PENGAJUAN (hari ini) dikurangi tanggal lahir - bukan tanggal keberangkatan
@@ -25,7 +25,7 @@ class MasterDependentService
         return ['id' => $dependent->id, 'name' => $dependent->name, 'relationship' => $dependent->relationship, 'dob' => $dependent->date_of_birth->format('Y-m-d'), 'age' => $age, 'eligible' => $dependent->relationship === 'Spouse' || $age < self::MAX_ELIGIBLE_AGE];
     });
 
-    return ['employee' => ['id' => $user->id, 'name' => $user->name], 'eligible_destination' => $user->eligibleDestination?->city_name, 'office_location' => $user->employee?->office_location, 'dependents' => $dependents->values()];
+    return ['employee' => ['id' => $user->id, 'name' => $user->name], 'point_of_hire' => $user->employee?->point_of_hire, 'office_location' => $user->employee?->office_location, 'dependents' => $dependents->values()];
 }
 
     public function createForEmployee(array $data): void

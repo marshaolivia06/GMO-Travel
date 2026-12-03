@@ -3,7 +3,6 @@
 use Illuminate\Support\Facades\Route;
 use Modules\AnnualTicket\Http\Controllers\AnnualTicketController;
 use Modules\AnnualTicket\Http\Controllers\MasterDependentController;
-use Modules\AnnualTicket\Http\Controllers\MasterDestinationController;
 
 Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
 // Aksi pemohon (requester): lihat daftar, kuota, dokumen & buat/edit/batalkan pengajuan sendiri
@@ -39,8 +38,6 @@ Route::middleware('permission:annual-ticket.approve')->group(function () {
 Route::get('annualtickets', [AnnualTicketController::class, 'index'])
     ->middleware('permission:annual-ticket.view');
 
-// Master dependent & destination - dikelola Admin saja
-// (my-dependents untuk pemohon sudah digate annual-ticket.view di group atas)
 Route::middleware('permission:master-dependent.view')->group(function () {
     Route::get('master-dependents/employee-options', [MasterDependentController::class, 'employeeOptions']);
     Route::get('master-dependents', [MasterDependentController::class, 'index']);
@@ -56,21 +53,5 @@ Route::middleware('permission:master-dependent.update')->group(function () {
 
 Route::middleware('permission:master-dependent.delete')->group(function () {
     Route::delete('master-dependents/{employeeId}', [MasterDependentController::class, 'destroy']);
-});
-
-Route::middleware('permission:master-destination.view')->group(function () {
-    Route::get('master-destinations', [MasterDestinationController::class, 'index']);
-});
-
-Route::middleware('permission:master-destination.create')->group(function () {
-    Route::post('master-destinations', [MasterDestinationController::class, 'store']);
-});
-
-Route::middleware('permission:master-destination.update')->group(function () {
-    Route::put('master-destinations/{id}', [MasterDestinationController::class, 'update']);
-});
-
-Route::middleware('permission:master-destination.delete')->group(function () {
-    Route::delete('master-destinations/{id}', [MasterDestinationController::class, 'destroy']);
 });
 });

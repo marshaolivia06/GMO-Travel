@@ -419,14 +419,13 @@ async function handleFareProcess(payload) {
       </template>
       <template #action>
         <div class="d-flex flex-wrap align-center" style="gap: 8px">
-          <VTooltip :disabled="quota?.has_quota" location="top">
+          <VTooltip :disabled="!quota || quota.has_quota" location="top">
             <template #activator="{ props: activatorProps }">
               <span v-bind="activatorProps" class="d-inline-block">
                 <VBtn variant="flat" color="primary" prepend-icon="ri-add-line" :disabled="!!quota && !quota.has_quota || !auth.can('annual-ticket.create') || !canSeeAnnualTicket(auth)" @click="openCreate">Create Annual Ticket</VBtn>
               </span>
             </template>
-            <span v-if="!quota?.date_of_join">Your date of join has not been set. Please contact HR Admin.</span>
-            <span v-else-if="!quota?.has_quota">The annual ticket quota for {{ quota?.quota_year }} has already been used or a request is still in progress.</span>
+            <span>The annual ticket quota for {{ quota?.quota_year }} has already been used or a request is still in progress.</span>
           </VTooltip>
           <VSelect v-model="yearFilter" :items="yearFilters" item-title="title" item-value="value" placeholder="All Years" clearable density="comfortable" hide-details min-width="180" />
         </div>

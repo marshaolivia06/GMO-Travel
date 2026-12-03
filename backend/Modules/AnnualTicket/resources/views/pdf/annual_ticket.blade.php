@@ -20,7 +20,8 @@
 
     $employee = User::find($employeeId);
 
-    $eligibleDestination = $employee?->eligibleDestination?->city_name;
+    // Point of Hire tersimpan sebagai teks di master_employees (relasi employee dari User)
+    $eligibleDestination = $employee?->employee?->point_of_hire;
 
     // office_location tersimpan di master_employees (relasi employee dari User)
     $officeLocation = $employee?->employee?->office_location;
