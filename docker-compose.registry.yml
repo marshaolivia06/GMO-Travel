@@ -1,0 +1,97 @@
+x-backend: &backend
+  image: ${IMAGE_PREFIX}-app:latest
+  user: www-data
+  restart: unless-stopped
+  working_dir: /var/www/html/backend
+  env_file: ./backend/.env
+  environment: &backend-environment
+    DB_CONNECTION: pgsql
+    DB_HOST: db
+    DB_PORT: "5432"
+    REDIS_HOST: redis
+    REDIS_PORT: "6379"
+  volumes:
+    - storage:/var/www/html/backend/storage
+
+services:
+  db:
+    image: ${IMAGE_PREFIX}-db:latest
+    restart: unless-stopped
+    labels:
+      ad.deploy.role: stateful
+    env_file: ./backend/.env
+    volumes:
+      - db_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  redis:
+    image: redis:8.10.3-alpine
+    restart: unless-stopped
+    labels:
+      ad.deploy.role: stateful
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  app:
+    <<: *backend
+    labels:
+      ad.deploy.role: app
+    environment:
+      <<: *backend-environment
+      RUN_BOOTSTRAP: "true"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "php -r \"exit(@fsockopen('127.0.0.1', 9000) ? 0 : 1);\""]
+      interval: 5s
+      timeout: 3s
+      retries: 60
+      start_period: 10s
+
+  web:
+    image: ${IMAGE_PREFIX}-web:latest
+    restart: unless-stopped
+    labels:
+      ad.deploy.role: web
+    ports:
+      - "${DEPLOY_PORT}:80"
+    depends_on:
+      app:
+        condition: service_healthy
+
+  queue:
+    <<: *backend
+    labels:
+      ad.deploy.role: worker
+    command: ["php", "artisan", "queue:work", "redis", "--queue=default", "--sleep=3", "--tries=3", "--max-time=3600"]
+    depends_on:
+      app:
+        condition: service_healthy
+
+  scheduler:
+    <<: *backend
+    labels:
+      ad.deploy.role: singleton
+    command: ["php", "artisan", "schedule:work"]
+    depends_on:
+      app:
+        condition: service_healthy
+
+volumes:
+  storage:
+  db_data:
+  redis_data:
