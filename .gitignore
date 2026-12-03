@@ -1,0 +1,9 @@
+.idea
+.vscode
+.DS_Store
+*.log
+/tools/qa-guardian
+/arch_rules/policies
+/arch_rules/semgrep
+/arch_rules/VERSION
+/.semgrep
