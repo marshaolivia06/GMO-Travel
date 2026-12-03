@@ -27,7 +27,7 @@ const headers = [
   { title: 'ID', key: 'id', width: 80 },
   { title: 'Employee', key: 'name' },
   { title: 'Grade', key: 'grade' },
-  { title: 'Point of Hire', key: 'eligible_destination' },
+  { title: 'Point of Hire', key: 'point_of_hire' },
   { title: 'Date of Join', key: 'date_of_join' },
   { title: 'Office Location', key: 'office_location' },
   { title: 'Bank Name', key: 'bank_name' },
@@ -130,7 +130,7 @@ onMounted(loadEmployees)
 
       <template #item.grade="{ item }">{{ item.grade ?? '-' }}</template>
 
-      <template #item.eligible_destination="{ item }">{{ item.eligible_destination?.city_name || '-' }}</template>
+      <template #item.point_of_hire="{ item }">{{ item.point_of_hire || '-' }}</template>
 
       <template #item.date_of_join="{ item }">{{ formatDate(item.date_of_join) }}</template>
 

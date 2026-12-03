@@ -6,13 +6,11 @@ namespace Modules\UserManagement\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasOne;
-use Illuminate\Database\Eloquent\Relations\HasOneThrough;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 use Modules\MasterManagement\Models\MasterEmployee;
 use Spatie\Permission\Traits\HasRoles;
-use Modules\AnnualTicket\Models\MasterDestination;
 
 class User extends Authenticatable
 {
@@ -23,6 +21,12 @@ class User extends Authenticatable
         'email',
         'password',
         'status',
+    ];
+
+    protected $appends = [
+        'point_of_hire',
+        'hire_region',
+        'office_location',
     ];
 
     protected $hidden = [
@@ -59,15 +63,20 @@ class User extends Authenticatable
         return $this->hasOne(MasterEmployee::class);
     }
 
-    public function eligibleDestination(): HasOneThrough
+    // Point of Hire & wilayah entitlement tersimpan di master_employees (relasi employee)
+    // - hire_region: null = Domestic, selain itu singapore / overseas
+    public function getPointOfHireAttribute(): ?string
     {
-        return $this->hasOneThrough(
-            MasterDestination::class,
-            MasterEmployee::class,
-            'user_id',
-            'id',
-            'id',
-            'eligible_destination_id',
-        );
+        return $this->employee?->point_of_hire;
+    }
+
+    public function getHireRegionAttribute(): ?string
+    {
+        return $this->employee?->hire_region;
+    }
+
+    public function getOfficeLocationAttribute(): ?string
+    {
+        return $this->employee?->office_location;
     }
 }

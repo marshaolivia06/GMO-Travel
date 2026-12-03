@@ -29,7 +29,7 @@ class ExternalFormRequestRepository
     public function allFor(User $user): Collection
     {
         return ExternalFormRequest::query()
-            ->with(['employee.eligibleDestination', 'travelers', 'approvals', 'emails'])
+            ->with(['employee', 'travelers', 'approvals', 'emails'])
             ->when(! $user->hasRole('Admin'), fn ($query) => $query->where(function ($query) use ($user) {
                 $query->where('employee_id', $user->id)
                     ->orWhereHas('approvals', fn ($approvals) => $approvals->where('user_id', $user->id)->where('status', 'pending')->whereNotExists(function ($sub) {

@@ -14,7 +14,6 @@ const NAV_ITEMS = [
       { title: 'Master SK Rules', to: 'master-sk-rules', permission: 'master-sk-rules.view' },
       { title: 'Master Other Limit', to: 'master-other-limit', permission: 'master-other-limit.view' },
       { title: 'Master Dependent', to: 'master-dependent', permission: 'master-dependent.view' },
-      { title: 'Master Destination', to: 'master-destination', permission: 'master-destination.view' },
       { title: 'Master Employee', to: 'master-employee', permission: 'master-employee.view' },
     ],
   },

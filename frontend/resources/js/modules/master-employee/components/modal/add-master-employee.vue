@@ -1,6 +1,6 @@
 <script setup>
-import { computed, reactive, ref } from 'vue'
-import { createMasterEmployee, getEmployeeDestinationOptions } from '../../services/masterEmployeeService'
+import { computed, reactive, ref, watch } from 'vue'
+import { createMasterEmployee } from '../../services/masterEmployeeService'
 import { useConfirm } from '../../../../composables/useConfirm'
 import { useToastStore } from '../../../../stores/toast'
 
@@ -14,14 +14,14 @@ const toast = useToastStore()
 
 const loading = ref(false)
 const generalError = ref('')
-const destinationOptions = ref([])
 
 const errors = reactive({ user: '', grade: '', dateOfJoin: '' })
 
 const form = reactive({
   userId: null,
   grade: null,
-  eligibleDestinationId: null,
+  pointOfHire: '',
+  hireRegion: null,
   dateOfJoin: '',
   officeLocation: '',
   bankName: '',
@@ -46,11 +46,17 @@ function clearErrors() {
   generalError.value = ''
 }
 
+// Error date of join hilang segera setelah field terisi atau entitlement dimatikan
+watch(() => [form.annualTicketEligible, form.dateOfJoin], () => {
+  if (errors.dateOfJoin && (form.dateOfJoin || !form.annualTicketEligible)) errors.dateOfJoin = ''
+})
+
 function validate() {
   clearErrors()
   let valid = true
   if (!form.userId) { errors.user = 'Select an employee.'; valid = false }
   if (form.grade !== null && form.grade !== '' && (Number(form.grade) < 1 || Number(form.grade) > 255 || isNaN(Number(form.grade)))) { errors.grade = 'Grade must be between 1 and 255.'; valid = false }
+  if (form.annualTicketEligible && !form.dateOfJoin) { errors.dateOfJoin = 'Date of join is required for Annual Ticket entitlement.'; valid = false }
   if (form.dateOfJoin && !normalizeDate(form.dateOfJoin)) { errors.dateOfJoin = 'Invalid date.'; valid = false }
   return valid
 }
@@ -67,7 +73,8 @@ async function submitAddEmployee() {
     await createMasterEmployee({
       user_id: form.userId,
       grade: form.grade === '' ? null : form.grade,
-      eligible_destination_id: form.eligibleDestinationId || null,
+      point_of_hire: form.pointOfHire || null,
+      hire_region: form.hireRegion || null,
       date_of_join: form.dateOfJoin || null,
       office_location: form.officeLocation || null,
       bank_name: form.bankName || null,
@@ -87,13 +94,6 @@ async function submitAddEmployee() {
 function close() {
   if (!loading.value) emit('close')
 }
-
-getEmployeeDestinationOptions()
-  .then(response => {
-    const data = response?.data ?? response
-    destinationOptions.value = Array.isArray(data) ? data : data?.data ?? []
-  })
-  .catch(() => { destinationOptions.value = [] })
 </script>
 
 <template>
@@ -128,16 +128,12 @@ getEmployeeDestinationOptions()
             </VCol>
             <VCol cols="12">
               <label class="text-body-medium font-weight-600 d-block mb-1">Point of Hire</label>
-              <VAutocomplete
-                v-model="form.eligibleDestinationId"
-                :items="destinationOptions"
-                item-title="city_name"
-                item-value="id"
-                placeholder="Select destination"
-                hide-details="auto"
-                clearable
-                :disabled="loading"
-              />
+              <VTextField v-model="form.pointOfHire" placeholder="Enter city name" hide-details="auto" :disabled="loading" />
+              <div class="d-flex align-center ga-6">
+                <VCheckbox :model-value="form.hireRegion === 'singapore'" label="Singapore" hide-details density="comfortable" :disabled="loading" @update:model-value="value => (form.hireRegion = value ? 'singapore' : null)" />
+                <VCheckbox :model-value="form.hireRegion === 'overseas'" label="Overseas" hide-details density="comfortable" :disabled="loading" @update:model-value="value => (form.hireRegion = value ? 'overseas' : null)" />
+                <span class="text-caption text-medium-emphasis">Leave blank if Domestic</span>
+              </div>
             </VCol>
             <VCol cols="12">
               <label class="text-body-medium font-weight-600 d-block mb-1">Date of Join</label>
