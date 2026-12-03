@@ -1,0 +1,9 @@
+name: QA Baseline Refresh
+on:
+  workflow_dispatch:
+jobs:
+  refresh:
+    uses: AD/ci-cd/.gitea/workflows/qa-baseline-refresh.yml@master
+    with:
+      backend: ${{ vars.BACKEND_PATH }}
+    secrets: inherit
