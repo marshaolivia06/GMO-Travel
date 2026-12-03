@@ -31,7 +31,7 @@ export const useAuthStore = defineStore('auth', {
         useToastStore().info('Logout Successfully')
       } finally {
         this.clearSession()
-        router.push('/login')
+        router.push({ name: 'login' })
       }
     },
 

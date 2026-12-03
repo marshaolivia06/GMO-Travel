@@ -9,7 +9,7 @@ const emit = defineEmits(['update:modelValue'])
 
 function openEvidence(path) {
   if (!path) return
-  const baseUrl = import.meta.env.VITE_API_BASE_URL.replace(/\/+$/, '')
+  const baseUrl = String(import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '')
   const filePath = String(path).replace(/^\/?storage\//, '').replace(/^\/+/, '')
   window.open(`${baseUrl}/storage/${filePath}`, '_blank', 'noopener,noreferrer')
 }

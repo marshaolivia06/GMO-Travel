@@ -23,7 +23,7 @@ async function handleSubmit() {
 
   try {
     await auth.login(email.value, password.value)
-    router.push('/')
+    router.push({ name: 'home' })
   } catch (e) {
     error.value = e.response?.data?.message
       || (e.response ? e.message : 'Unable to connect to the server.')

@@ -163,7 +163,10 @@ const accommodationCancellation = computed(() => cancellationInfo('accommodation
 const cancellationFiles = computed(() => [...new Set(cancellations.value.flatMap(item => [item.confirmation_file, ...(Array.isArray(item.confirmation_files) ? item.confirmation_files : [])]).filter(Boolean))])
 
 function fileUrl(path) {
-  return `${import.meta.env.VITE_STORAGE_URL}/${path}`
+  const baseUrl = String(import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '')
+  const filePath = String(path).replace(/^\/?storage\//, '').replace(/^\/+/, '')
+
+  return `${baseUrl}/storage/${filePath}`
 }
 
 const previewDialog = ref(false)
@@ -173,7 +176,6 @@ const isPreviewImage = computed(() => /\.(jpe?g|png)$/i.test(previewUrl.value))
 
 function openRefundFile(path) {
   previewUrl.value = fileUrl(path)
-  console.log('REFUND FILE URL:', previewUrl.value)
   previewDialog.value = true
 }
 

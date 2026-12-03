@@ -282,7 +282,7 @@ const deleteSelectedUser = async user => {
     toast.success(`"${user.name}" has been deleted successfully.`)
   } catch (err) {
     if (err.response?.status === 403) {
-      router.push('/error/403')
+      router.push({ name: 'Forbidden' })
       return
     }
 
@@ -307,7 +307,7 @@ const deleteSelectedRole = async role => {
     toast.success(`"${role.name}" has been deleted successfully.`)
   } catch (err) {
     if (err.response?.status === 403) {
-      router.push('/error/403')
+      router.push({ name: 'Forbidden' })
       return
     }
 
@@ -337,7 +337,7 @@ const deleteSelectedPermission = async permission => {
     )
   } catch (err) {
     if (err.response?.status === 403) {
-      router.push('/error/403')
+      router.push({ name: 'Forbidden' })
       return
     }
 

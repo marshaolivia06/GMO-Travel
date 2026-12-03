@@ -25,7 +25,7 @@ export default function (app) {
         return { name: 'login' }
 
       if (to.meta.guestOnly && auth.isAuthenticated)
-        return '/'
+        return { name: 'home' }
 
       if (to.meta.permission && !auth.can(to.meta.permission))
         return { name: 'Forbidden' }
