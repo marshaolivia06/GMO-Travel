@@ -11,7 +11,6 @@ import AirplaneFerryFormModal from '../components/modal/AirplaneFerryFormModal.v
 import HotelReservationFormModal from '../components/modal/HotelReservationFormModal.vue'
 import HistoryLogModal from '../components/modal/HistoryLogModal.vue'
 import GmoReviewModal from '../components/modal/GmoReviewModal.vue'
-import AttachmentModal from '../components/modal/AttachmentModal.vue'
 
 const toast = useToastStore()
 const auth = useAuthStore()
@@ -165,13 +164,6 @@ async function handleResendEmail() {
 
 const showGmoRelease = ref(false)
 const releasing = ref(false)
-const attachmentDialog = ref(false)
-const attachmentUrl = ref(null)
-
-function openAttachment(item) {
-  attachmentUrl.value = item.raw.attachment_url
-  attachmentDialog.value = true
-}
 
 const releasePrefill = computed(() => {
   const raw = pdfRow.value?.raw
@@ -182,6 +174,7 @@ const releasePrefill = computed(() => {
     return: { operator: raw.return_operator ?? '', flight_vessel_no: raw.return_flight_vessel_no ?? '', atd: raw.return_atd ?? '', ata: raw.return_ata ?? '' },
     hotel: raw.hotel ?? '',
     room_type: raw.room_type ?? '',
+    email: { to: raw.employee?.email ?? '' },
   }
 })
 
@@ -515,7 +508,7 @@ const statusMeta = {
   rejected: { title: 'Rejected', color: 'error', icon: 'ri-close-circle-line' },
   awaiting_review_gmo: { title: 'Awaiting Review - GMO', color: 'info', icon: 'ri-search-eye-line' },
   awaiting_approval_div_head: { title: 'Awaiting Approval - Div Head', color: 'warning', icon: 'ri-user-star-line' },
-  booking_payment_in_progress: { title: 'Booking & Payment in Progress', color: 'info', icon: 'ri-wallet-3-line' },
+  booking_payment_in_progress: { title: 'Booking & Payment in Progress', color: 'info', icon: 'ri-bank-card-line' },
   released: { title: 'Released', color: 'success', icon: 'ri-checkbox-circle-line' },
 }
 
@@ -524,7 +517,6 @@ const cellClass = 'px-3 py-3'
 const col = (title, key, extra = {}) => ({ title, key, sortable: false, headerProps: { class: headerClass }, cellProps: { class: cellClass }, ...extra })
 
 const headers = [
-  col('ATTACHMENT', 'attachment', { align: 'center', width: 130 }),
   col('ACTION', 'action', { align: 'center', width: 160 }),
   col('STATUS', 'status', { align: 'center' }),
   col('TYPE', 'type', { align: 'center' }),
@@ -583,36 +575,29 @@ const filteredRows = computed(() => {
     </template>
 
     <VDataTable class="orders-table" :headers="headers" :items="filteredRows" :loading="loading" show-current-page item-value="id" hover no-data-text="No external form requests found.">
-      <template #item.attachment="{ item }">
-        <VBtn v-if="item.raw.attachment_url" color="grey-darken-1" variant="tonal" @click="openAttachment(item)">
-          <VIcon icon="ri-attachment-2" />
-          <VTooltip activator="parent" location="top">View Attachment</VTooltip>
-        </VBtn>
-        <span v-else>-</span>
-      </template>
-      <template #item.action="{ item }">
+<template #item.action="{ item }">
         <VBtnGroup density="compact" variant="tonal">
           <VBtn v-if="item.raw.status === 'draft' || item.raw.status === 'revision_required'" color="green-darken-1" @click="editDraft(item)"><VIcon icon="ri-edit-line" /><VTooltip activator="parent" location="top">Edit</VTooltip></VBtn>
           <VBtn v-else-if="item.raw.can_approve" color="grey-darken-1" @click="openPdf(item, 'decide')"><VIcon :icon="item.raw.pending_action === 'Review' ? 'ri-eye-line' : 'ri-checkbox-circle-line'" /><VTooltip activator="parent" location="top">{{ item.raw.pending_action === 'Review' ? 'Review' : 'Approval' }}</VTooltip></VBtn>
-          <VBtn v-else-if="item.raw.can_process" color="orange-darken-3" @click="openPdf(item, 'decide')"><VIcon icon="ri-wallet-3-line" /><VTooltip activator="parent" location="top">Booking & Payment</VTooltip></VBtn>
+          <VBtn v-else-if="item.raw.can_process" color="orange-darken-3" @click="openPdf(item, 'decide')"><VIcon icon="ri-bank-card-line" /><VTooltip activator="parent" location="top">Booking & Payment</VTooltip></VBtn>
           <VBtn v-else color="grey-darken-1" @click="openPdf(item)"><VIcon icon="ri-eye-line" /><VTooltip activator="parent" location="top">View</VTooltip></VBtn>
           <VBtn color="blue-grey-darken-1" @click="openHistory(item)"><VIcon icon="ri-history-line" /><VTooltip activator="parent" location="top">History Log</VTooltip></VBtn>
         </VBtnGroup>
       </template>
       <template #item.status="{ item }">
-        <VChip size="small" variant="tonal" :color="statusMeta[item.status]?.color || 'primary'" class="text-no-wrap">
+        <VChip variant="tonal" :color="statusMeta[item.status]?.color || 'primary'" class="text-no-wrap">
           <VIcon icon="ri-checkbox-blank-circle-fill" size="8" start /> {{ statusMeta[item.status]?.title || item.status }}
         </VChip>
       </template>
       <template #item.type="{ item }">
         <div class="d-flex ga-1 justify-center">
-          <VChip size="small" variant="tonal" :color="item.type_color" class="text-no-wrap">{{ item.type }}</VChip>
-          <VChip v-if="item.trip_label" size="small" variant="tonal" :color="tripColor" class="text-no-wrap">{{ item.trip_label }}</VChip>
+          <VChip variant="tonal" :color="item.type_color" class="text-no-wrap">{{ item.type }}</VChip>
+          <VChip v-if="item.trip_label" variant="tonal" :color="tripColor" class="text-no-wrap">{{ item.trip_label }}</VChip>
         </div>
       </template>
-      <template #item.traveler="{ item }"><span class="text-body-2" style="white-space: pre-line">{{ item.traveler }}</span></template>
-      <template #item.route_hotel="{ item }"><span class="text-body-2">{{ item.route_hotel }}</span></template>
-      <template #item.stay_period="{ item }"><span class="text-body-2 text-no-wrap">{{ item.stay_period }}</span></template>
+      <template #item.traveler="{ item }"><span class="text-body-1" style="white-space: pre-line">{{ item.traveler }}</span></template>
+      <template #item.route_hotel="{ item }"><span class="text-body-1">{{ item.route_hotel }}</span></template>
+      <template #item.stay_period="{ item }"><span class="text-body-1 text-no-wrap">{{ item.stay_period }}</span></template>
     </VDataTable>
   </BrandCard>
 
@@ -658,8 +643,6 @@ const filteredRows = computed(() => {
     @submit="handleGmoReleaseSubmit"
   />
 
-  <AttachmentModal v-model="attachmentDialog" :attachment-url="attachmentUrl" />
-
   <PdfViewerModal
     v-model="pdfDialog"
     title="External Travel Purchase Request"
@@ -668,6 +651,7 @@ const filteredRows = computed(() => {
     :can-decide="pdfCanDecide"
     :hide-back="true"
     :approving="deciding"
+    :attachment-url="pdfRow?.raw?.attachment_url || null"
     confirm-text="I confirm that I have reviewed the External Form Request document and agree to proceed with my decision."
     @approve="handleDecision('approve')"
     @reject="handleDecision('reject')"

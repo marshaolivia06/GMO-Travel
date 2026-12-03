@@ -4,11 +4,14 @@ import DefaultLayoutWithVerticalNav from '../../layouts/components/DefaultLayout
 import LoginView from '../../views/LoginView.vue'
 import { dashboardRoutes } from '../../modules/dashboard/routes'
 import { travelOrderRoutes } from '../../modules/travel-order/routes'
+import { groupTripRoutes } from '../../modules/group-trip/routes'
 import { travelExpenseReportRoutes } from '../../modules/travel-expense-report/routes'
 import { userManagementRoutes } from '../../modules/user-management/routes'
 import { masterManagementRoutes } from '../../modules/master-management/routes'
 import { masterRegionRoutes } from '../../modules/master-region/routes'
 import { masterRateRoutes } from '../../modules/master-rate/routes'
+import { masterSkRulesRoutes } from '../../modules/master-sk-rules/routes'
+import { masterOtherLimitRoutes } from '../../modules/master-other-limit/routes'
 import { authorityMatrixRoutes } from '../../modules/authority-matrix/routes'
 import { annualTicketRoutes } from '../../modules/annual-ticket/routes'
 import { externalFormRequestRoutes } from '../../modules/external-form-request/routes'
@@ -58,11 +61,14 @@ const routes = [
       },
       ...dashboardRoutes,
       ...travelOrderRoutes,
+      ...groupTripRoutes,
       ...travelExpenseReportRoutes,
       ...userManagementRoutes,
       ...masterManagementRoutes,
       ...masterRegionRoutes,
       ...masterRateRoutes,
+      ...masterSkRulesRoutes,
+      ...masterOtherLimitRoutes,
       ...masterDependentRoutes,
       ...masterDestinationRoutes,
       ...masterEmployeeRoutes,

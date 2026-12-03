@@ -5,13 +5,11 @@ declare(strict_types=1);
 namespace Modules\UserManagement\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasOneThrough;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
-use Modules\MasterManagement\Models\Department;
 use Modules\MasterManagement\Models\MasterEmployee;
 use Spatie\Permission\Traits\HasRoles;
 use Modules\AnnualTicket\Models\MasterDestination;
@@ -41,9 +39,14 @@ class User extends Authenticatable
         ];
     }
 
-    public function department(): BelongsTo
+    protected static function booted(): void
     {
-        return $this->belongsTo(Department::class);
+        // User dinonaktifkan -> cabut semua token agar sesi yang sedang aktif langsung putus
+        static::updated(function (User $user) {
+            if ($user->wasChanged('status') && ! $user->status) {
+                $user->tokens()->delete();
+            }
+        });
     }
 
     public function getDefaultGuardName(): string
