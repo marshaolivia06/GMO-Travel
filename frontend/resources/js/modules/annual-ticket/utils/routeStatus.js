@@ -19,7 +19,7 @@ export function legRouteStatus(ticket, leg, allLegs) {
   if (norm(ticket?.route_condition) === 'same route') return 'Same Route'
 
   const origin = norm(ticket?.employee?.office_location) || dominantOrigin(legs)
-  const destination = norm(ticket?.employee?.eligible_destination?.city_name)
+  const destination = norm(ticket?.employee?.point_of_hire)
   const expectedFrom = leg.direction === 'departure' ? origin : destination
   const expectedTo = leg.direction === 'departure' ? destination : origin
 

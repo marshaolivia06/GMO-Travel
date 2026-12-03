@@ -37,7 +37,7 @@ class AnnualTicketRepository
 
     public function allForEmployee(User $user): Collection
     {
-        return AnnualTicket::with(['legs', 'employee.eligibleDestination', 'fareReferences', 'fareReferenceAttachments', 'booking', 'bookingDocuments', 'legCancellations', 'emails'])
+        return AnnualTicket::with(['legs', 'employee.employee', 'fareReferences', 'fareReferenceAttachments', 'booking', 'bookingDocuments', 'legCancellations', 'emails'])
             ->where('employee_id', $user->id)
             ->latest()
             ->get();
@@ -45,7 +45,7 @@ class AnnualTicketRepository
 
     public function allVisibleFor(User $user): Collection
     {
-        return AnnualTicket::with(['legs', 'employee.eligibleDestination', 'fareReferences', 'fareReferenceAttachments', 'booking', 'bookingDocuments', 'legCancellations', 'emails'])
+        return AnnualTicket::with(['legs', 'employee.employee', 'fareReferences', 'fareReferenceAttachments', 'booking', 'bookingDocuments', 'legCancellations', 'emails'])
             ->when(! $user->hasRole('Admin'), fn ($query) => $query->where($this->visibilityScope($user)))
             ->latest()
             ->get();
@@ -53,7 +53,7 @@ class AnnualTicketRepository
 
     public function findByIdFor(User $user, int $id): AnnualTicket
     {
-        return AnnualTicket::with(['legs', 'employee.eligibleDestination', 'fareReferences', 'fareReferenceAttachments', 'booking', 'bookingDocuments', 'legCancellations', 'emails'])
+        return AnnualTicket::with(['legs', 'employee.employee', 'fareReferences', 'fareReferenceAttachments', 'booking', 'bookingDocuments', 'legCancellations', 'emails'])
             ->when(! $user->hasRole('Admin'), fn ($query) => $query->where($this->visibilityScope($user)))
             ->findOrFail($id);
     }
@@ -85,7 +85,7 @@ class AnnualTicketRepository
 
     public function findByIdForEmployee(User $user, int $id): AnnualTicket
     {
-        return AnnualTicket::with(['legs', 'employee.eligibleDestination', 'fareReferences', 'fareReferenceAttachments', 'booking', 'bookingDocuments', 'legCancellations', 'emails'])
+        return AnnualTicket::with(['legs', 'employee.employee', 'fareReferences', 'fareReferenceAttachments', 'booking', 'bookingDocuments', 'legCancellations', 'emails'])
             ->where('employee_id', $user->id)
             ->findOrFail($id);
     }
