@@ -16,7 +16,7 @@ class MasterEmployeeController extends Controller
     public function index(): JsonResponse
     {
         $rows = User::query()
-            ->with(['employee.eligibleDestination:id,city_name,country', 'roles:id,name'])
+            ->with(['employee', 'roles:id,name'])
             ->where('status', 1)
             ->whereDoesntHave('roles', fn ($query) => $query->whereIn('name', ['admin', 'super-admin']))
             ->orderBy('name')
@@ -29,8 +29,8 @@ class MasterEmployeeController extends Controller
             'email' => $user->email,
             'roles' => $user->roles->pluck('name'),
             'grade' => $user->employee?->grade,
-            'eligible_destination_id' => $user->employee?->eligible_destination_id,
-            'eligible_destination' => $user->employee?->eligibleDestination?->only(['id', 'city_name', 'country']),
+            'point_of_hire' => $user->employee?->point_of_hire,
+            'hire_region' => $user->employee?->hire_region,
             'date_of_join' => $user->employee?->date_of_join,
             'office_location' => $user->employee?->office_location,
             'bank_name' => $user->employee?->bank_name,
@@ -78,12 +78,17 @@ class MasterEmployeeController extends Controller
                     : Rule::unique('master_employees', 'user_id'),
             ],
             'grade' => ['nullable', 'integer', 'min:1', 'max:255'],
-            'eligible_destination_id' => ['nullable', 'integer', 'exists:master_destinations,id'],
-            'date_of_join' => ['nullable', 'date', 'before_or_equal:today'],
+            // Point of Hire bebas diisi kota; hire_region null = Domestic, selain itu singapore / overseas
+            'point_of_hire' => ['nullable', 'string', 'max:100'],
+            'hire_region' => ['nullable', 'string', 'in:singapore,overseas'],
+            // Date of join wajib ketika karyawan di-set entitled annual ticket - dasar perhitungan periode kuota
+            'date_of_join' => ['nullable', 'date', 'before_or_equal:today', 'required_if:annual_ticket_eligible,true'],
             'office_location' => ['nullable', 'string', 'max:100'],
             'bank_name' => ['nullable', 'string', 'max:100'],
             'bank_account_number' => ['nullable', 'string', 'max:50'],
             'annual_ticket_eligible' => ['nullable', 'boolean'],
+        ], [
+            'date_of_join.required_if' => 'Date of join is required when the employee is entitled to the Annual Ticket.',
         ]);
     }
 }
