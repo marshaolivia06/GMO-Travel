@@ -5,6 +5,7 @@ import { getDepartmentLock, getMasterRateLimits, getMasterRegions } from '../../
 import { getDepartmentOptions } from '../../../master-management/services/departmentService'
 import { useConfirm } from '../../../../composables/useConfirm'
 import { getMySection } from '../../../master-management/services/sectionService'
+import NoteModal from './NoteModal.vue'
 
 const emit = defineEmits(['cancel', 'submit', 'summary-change', 'approve', 'reject'])
 const props = defineProps({ loading: { type: Boolean, default: false }, initialData: { type: Object, default: null }, viewOnly: { type: Boolean, default: false }, canDecideAdvance: { type: Boolean, default: false } })
@@ -16,6 +17,15 @@ const generalError = ref('')
 const reviewDialog = ref(false)
 const confirmInfo = ref(false)
 const acknowledgeTer = ref(false)
+const advanceNoteDialog = ref(false)
+const advanceNoteMeta = {
+  action: 'advance_request',
+  title: 'Request Travel Advance',
+  label: 'Request Remarks',
+  placeholder: 'Why is a travel advance needed for this trip?',
+  button: 'Request Travel Advance',
+  color: 'primary',
+}
 const departmentLocked = ref(false)
 const departmentOptions = ref([])
 const regionOptions = ref([])
@@ -252,11 +262,12 @@ function saveDraft() {
   emit('submit', buildPayload('draft'))
 }
 
-async function requestOpenAdvance() {
+async function handleAdvanceRequestSubmit({ text }) {
+  advanceNoteDialog.value = false
   if (props.loading) return
-  const confirmed = await confirm({ title: 'Request Open Travel Advance?', text: 'This Travel Order will be sent to GMO to review your Travel Advance request and cannot be edited until it is reviewed.', color: 'primary' })
+  const confirmed = await confirm({ title: 'Request Travel Advance?', text: 'Are you sure you want to request a Travel Advance for this trip?', color: 'primary' })
   if (!confirmed) return
-  emit('submit', buildPayload('awaiting_gmo_open_travel_advance'))
+  emit('submit', { ...buildPayload('awaiting_gmo_open_travel_advance'), advance_open_remarks: text })
 }
 
 function submitForm() {
@@ -331,9 +342,9 @@ onMounted(() => {
             <VCol cols="12" md="4"><div class="text-caption mb-1">1. Travel From</div><VTextField v-model="form.travelFrom" placeholder="Enter Travel From" variant="outlined" density="comfortable" hide-details="auto" :disabled="isDisabled" :error-messages="errors.travelFrom ? [errors.travelFrom] : []" /></VCol>
             <VCol cols="12" md="4"><div class="text-caption mb-1">2. Travel To</div><VTextField v-model="form.travelTo" placeholder="Enter Travel To" variant="outlined" density="comfortable" hide-details="auto" :disabled="isDisabled" :error-messages="errors.travelTo ? [errors.travelTo] : []" /></VCol>
             <VCol cols="12" md="4"><div class="text-caption mb-1">3. Departure Date</div><VTextField v-model="form.departureDate" type="date" variant="outlined" density="comfortable" prepend-inner-icon="mdi-calendar" hide-details="auto" :disabled="isDisabled" :error-messages="errors.departureDate ? [errors.departureDate] : []" /></VCol>
-            <VCol cols="12" md="4"><div class="text-caption mb-1">4. Departure Time</div><VTextField v-model="form.departureTime" type="time" variant="outlined" density="comfortable" prepend-inner-icon="mdi-clock-outline" hide-details="auto" :disabled="isDisabled" :error-messages="errors.departureTime ? [errors.departureTime] : []" /></VCol>
+            <VCol cols="12" md="4"><div class="text-caption mb-1">4. Estimated Departure Time (ETD)</div><VTextField v-model="form.departureTime" type="time" variant="outlined" density="comfortable" prepend-inner-icon="mdi-clock-outline" hide-details="auto" :disabled="isDisabled" :error-messages="errors.departureTime ? [errors.departureTime] : []" /></VCol>
             <VCol cols="12" md="4"><div class="text-caption mb-1">5. Return Date</div><VTextField v-model="form.returnDate" type="date" variant="outlined" density="comfortable" prepend-inner-icon="mdi-calendar" hide-details="auto" :disabled="isDisabled" :error-messages="errors.returnDate ? [errors.returnDate] : []" /></VCol>
-            <VCol cols="12" md="4"><div class="text-caption mb-1">6. Return Time</div><VTextField v-model="form.returnTime" type="time" variant="outlined" density="comfortable" prepend-inner-icon="mdi-clock-outline" hide-details="auto" :disabled="isDisabled" :error-messages="errors.returnTime ? [errors.returnTime] : []" /></VCol>
+            <VCol cols="12" md="4"><div class="text-caption mb-1">6. Estimated Arrival Time (ETA)</div><VTextField v-model="form.returnTime" type="time" variant="outlined" density="comfortable" prepend-inner-icon="mdi-clock-outline" hide-details="auto" :disabled="isDisabled" :error-messages="errors.returnTime ? [errors.returnTime] : []" /></VCol>
             <VCol cols="12" md="6"><div class="text-caption mb-1">7. Travelling Purpose</div><VTextarea v-model="form.purpose" placeholder="Enter Travelling Purpose" variant="outlined" density="comfortable" rows="3" hide-details="auto" :disabled="isDisabled" :error-messages="errors.purpose ? [errors.purpose] : []" /></VCol>
             <VCol cols="12" md="6"><div class="text-caption mb-1">8. Remarks </div><VTextarea v-model="form.remarks" placeholder="Enter Remarks (Optional)" variant="outlined" density="comfortable" rows="3" hide-details="auto" :disabled="isDisabled" /></VCol>
           </VRow>
@@ -400,11 +411,11 @@ onMounted(() => {
                   <div class="text-caption text-medium-emphasis mt-1">{{ regionGroup === 'Domestic' ? 'Travel Advance for Domestic requires GMO approval.' : 'Optional advance based on travel region.' }}</div>
                 </VCardItem>
                 <VCardText>
-                  <VBtn v-if="showAdvanceRequest" size="small" variant="tonal" color="primary" class="mb-3" :disabled="isDisabled" @click="requestOpenAdvance">Request for Open Travel Advance</VBtn>
+                  <VBtn v-if="showAdvanceRequest" size="small" variant="tonal" color="primary" class="mb-3" :disabled="isDisabled" @click="advanceNoteDialog = true">Request Travel Advance</VBtn>
 
                   <VAlert v-if="isAdvanceDeclined" type="warning" variant="tonal" density="compact" class="mb-4">Your Travel Advance request was <strong>declined by GMO</strong>. Please continue without a Travel Advance.</VAlert>
                   <VAlert v-else-if="isAwaitingAdvanceInput || isAdvanceOpen" type="success" variant="tonal" density="compact" class="mb-4">GMO <strong>approved</strong> your Travel Advance request. Please {{ isAwaitingAdvanceInput ? 'fill in' : 'review or edit' }} the amounts below.</VAlert>
-                  <VAlert v-else-if="showAdvanceRequest" type="info" variant="tonal" density="compact" class="mb-4">Travel Advance is <strong>locked</strong> for Domestic trips. Use <strong>Request for Open Travel Advance</strong> above to ask GMO for access.</VAlert>
+                  <VAlert v-else-if="showAdvanceRequest" type="info" variant="tonal" density="compact" class="mb-4">Travel Advance is <strong>locked</strong> for Domestic trips. Use <strong>Request Travel Advance</strong> above to ask GMO for access.</VAlert>
                   <VAlert v-else type="info" variant="tonal" density="compact" class="mb-4"><strong>{{ selectedRegionLabel }} policy:</strong> Optional Travel Advance, requested in {{ advanceCurrency }} and follows your grade.</VAlert>
 
                   <VProgressLinear v-if="loadingTravelAdvanceLimit" indeterminate color="primary" class="mb-4" />
@@ -454,7 +465,7 @@ onMounted(() => {
             <VCol v-for="i in [
               { l: 'Request Type', chip: 'Business Trip - Individual' }, { l: 'Section', v: sectionName }, { l: 'Department', v: form.department }, { l: 'Travel Region', v: selectedRegionLabel },
               { l: 'Travel From', v: form.travelFrom }, { l: 'Travel To', v: form.travelTo }, { l: 'Country', v: summaryCountry }, { l: 'Departure Date', v: formatReviewDate(form.departureDate) },
-              { l: 'Departure Time', v: form.departureTime }, { l: 'Return Date', v: formatReviewDate(form.returnDate) }, { l: 'Return Time', v: form.returnTime }, { l: 'Travelling Purpose', v: form.purpose },
+              { l: 'Estimated Departure Time (ETD)', v: form.departureTime }, { l: 'Return Date', v: formatReviewDate(form.returnDate) }, { l: 'Estimated Arrival Time (ETA)', v: form.returnTime }, { l: 'Travelling Purpose', v: form.purpose },
               { l: 'Remarks', v: form.remarks, cols: 12 }
             ]" :key="i.l" cols="12" sm="6" :md="i.cols || 3">
               <VCard variant="outlined" border="thin" color="grey-lighten-2" rounded="lg" class="h-100">
@@ -522,6 +533,8 @@ onMounted(() => {
         </VCardActions>
       </VCard>
     </div>
+
+    <NoteModal v-model="advanceNoteDialog" :meta="advanceNoteMeta" @submit="handleAdvanceRequestSubmit" />
   </div>
 </template>
 
