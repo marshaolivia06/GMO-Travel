@@ -78,7 +78,8 @@ function dateError(direction, item) {
 }
 
 const allLegs = computed(() => directions.flatMap(entry => legs[entry.key].map(item => ({ direction: entry.key, item }))))
-const isValid = computed(() => allLegs.value.every(({ direction, item }) => item.date && item.from.trim() && item.to.trim() && !dateError(direction, item)))
+// Array kosong (belum ada traveler/leg) dianggap tidak valid - every() pada array kosong selalu true
+const isValid = computed(() => allLegs.value.length > 0 && allLegs.value.every(({ direction, item }) => item.date && item.from.trim() && item.to.trim() && !dateError(direction, item)))
 
 watch([legs, isValid], () => emit('update', { legs: JSON.parse(JSON.stringify(legs)), valid: isValid.value }), { deep: true, immediate: true })
 

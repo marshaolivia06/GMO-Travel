@@ -24,7 +24,7 @@ class TravelExpenseReportRepository
         'annualTicket.legs',
         'annualTicket.fareReferences',
         'annualTicket.booking',
-        'annualTicket.employee.eligibleDestination',
+        'annualTicket.employee.employee',
         'travelOrder.advance',
         'travelOrder.user:id,name',
         'days',

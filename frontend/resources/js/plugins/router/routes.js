@@ -16,7 +16,6 @@ import { authorityMatrixRoutes } from '../../modules/authority-matrix/routes'
 import { annualTicketRoutes } from '../../modules/annual-ticket/routes'
 import { externalFormRequestRoutes } from '../../modules/external-form-request/routes'
 import { masterDependentRoutes } from '../../modules/master-dependent/routes'
-import { masterDestinationRoutes } from '../../modules/master-destination/routes'
 import { masterEmployeeRoutes } from '../../modules/master-employee/routes'
 import { useAuthStore } from '../../stores/auth'
 import { firstAccessibleNavPath } from '../../utils/navItems'
@@ -70,7 +69,6 @@ const routes = [
       ...masterSkRulesRoutes,
       ...masterOtherLimitRoutes,
       ...masterDependentRoutes,
-      ...masterDestinationRoutes,
       ...masterEmployeeRoutes,
       ...authorityMatrixRoutes,
       ...annualTicketRoutes,

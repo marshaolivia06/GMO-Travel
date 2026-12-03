@@ -9,5 +9,3 @@ export const createMasterEmployee = data => http.post(BASE, data).then(res => re
 export const updateMasterEmployee = (id, data) => http.put(`${BASE}/${id}`, data).then(res => res.data)
 
 export const deleteMasterEmployee = id => http.delete(`${BASE}/${id}`).then(res => res.data)
-
-export const getEmployeeDestinationOptions = () => http.get('/v1/master-destinations').then(res => res.data)

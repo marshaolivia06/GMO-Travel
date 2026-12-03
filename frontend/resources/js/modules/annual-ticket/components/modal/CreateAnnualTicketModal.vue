@@ -49,7 +49,7 @@ if (props.ticket) {
 }
 
 const employeeValid = computed(() => employee.departure || employee.return)
-const defaultRoute = computed(() => ({ origin: props.travelers.office_location || '', destination: props.travelers.eligible_destination || '' }))
+const defaultRoute = computed(() => ({ origin: props.travelers.office_location || '', destination: props.travelers.point_of_hire || '' }))
 const MAX_CHILDREN = 3
 const isSpouseDependent = item => item.relationship === 'Spouse'
 const selectedChildrenCount = computed(() => dependents.filter(item => item.selected && !isSpouseDependent(item)).length)

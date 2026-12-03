@@ -32,9 +32,12 @@
     $claimTypeLabel = $isReimbursement ? 'Ticket Reimbursement (Direct Payment)' : 'Employee Excess Settlement (Booked by Company)';
     $purpose = ($ticket?->route_condition ?? '-') . ' - ' . ($ticket?->ticket_arrangement ?? '-') . ' ' . ($isReimbursement ? 'Reimbursable' : 'Excess Settlement');
 
-    // Region mengikuti negara destinasi eligible - sama dengan logika di frontend
-    $country = strtolower(trim($employee?->eligibleDestination?->country ?? ''));
-    $region = $country === 'indonesia' ? 'Domestic' : ($country === 'singapore' ? 'Singapore' : ($country !== '' ? 'Overseas' : null));
+    // Region mengikuti hire_region karyawan (master employee) - default Domestic bila tidak dipilih
+    $region = match (strtolower(trim($employee?->hire_region ?? ''))) {
+        'singapore' => 'Singapore',
+        'overseas' => 'Overseas',
+        default => 'Domestic',
+    };
 
     // Route: leg departure pertama / rute return yang berbeda dari standar (kebalikan departure)
     // - Semua return sama:          "Batam - Medan / Medan - Batam"
