@@ -15,18 +15,22 @@ return new class extends Migration
             $table->string('hire_region', 20)->nullable()->after('point_of_hire');
         });
 
-        // Salin kota & derivasi region dari master_destinations sebelum FK dibongkar
-        DB::statement(<<<'SQL'
-            UPDATE master_employees me
-            JOIN master_destinations md ON md.id = me.eligible_destination_id
-            SET me.point_of_hire = md.city_name,
-                me.hire_region = CASE
-                    WHEN LOWER(TRIM(md.country)) = 'indonesia' THEN NULL
-                    WHEN LOWER(TRIM(md.country)) = 'singapore' THEN 'singapore'
-                    ELSE 'overseas'
-                END
-            WHERE me.eligible_destination_id IS NOT NULL
-        SQL);
+        // Salin kota & derivasi region dari master_destinations sebelum FK dibongkar.
+        // Pakai query builder, bukan "UPDATE ... JOIN ... SET" (sintaks MySQL saja —
+        // PostgreSQL memakai "UPDATE ... SET ... FROM"), supaya portabel di dua driver.
+        $employees = DB::table('master_employees as me')
+            ->join('master_destinations as md', 'md.id', '=', 'me.eligible_destination_id')
+            ->whereNotNull('me.eligible_destination_id')
+            ->get(['me.id', 'md.city_name', 'md.country']);
+
+        foreach ($employees as $employee) {
+            DB::table('master_employees')
+                ->where('id', $employee->id)
+                ->update([
+                    'point_of_hire' => $employee->city_name,
+                    'hire_region' => $this->resolveHireRegion($employee->country),
+                ]);
+        }
 
         Schema::table('master_employees', function (Blueprint $table) {
             $table->dropForeign(['eligible_destination_id']);
@@ -54,21 +58,39 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        // Rekonstruksi baris destination dari nilai point_of_hire yang unik
-        DB::statement(<<<'SQL'
-            INSERT INTO master_destinations (destination_code, city_name, country, is_active, created_at, updated_at)
-            SELECT CONCAT('POH', LPAD(ROW_NUMBER() OVER (ORDER BY MIN(me.id)), 3, '0')),
-                   me.point_of_hire,
-                   CASE
-                       WHEN me.hire_region IS NULL THEN 'Indonesia'
-                       WHEN me.hire_region = 'singapore' THEN 'Singapore'
-                       ELSE 'Overseas'
-                   END,
-                   1, NOW(), NOW()
-            FROM master_employees me
-            WHERE me.point_of_hire IS NOT NULL
-            GROUP BY me.point_of_hire
-        SQL);
+        // Rekonstruksi baris destination dari nilai point_of_hire yang unik.
+        // Penomoran kode dilakukan di PHP, bukan ROW_NUMBER() + LPAD() di SQL,
+        // karena LPAD PostgreSQL tidak menerima bigint dan GROUP BY longgar ala
+        // MySQL (select kolom non-agregat) ditolak PostgreSQL.
+        $rows = DB::table('master_employees')
+            ->whereNotNull('point_of_hire')
+            ->orderBy('id')
+            ->get(['point_of_hire', 'hire_region']);
+
+        $cities = [];
+        foreach ($rows as $row) {
+            $cities[$row->point_of_hire] ??= $row->hire_region;
+        }
+
+        $now = now();
+        $sequence = 0;
+
+        foreach ($cities as $cityName => $hireRegion) {
+            $sequence++;
+
+            DB::table('master_destinations')->insert([
+                'destination_code' => 'POH'.str_pad((string) $sequence, 3, '0', STR_PAD_LEFT),
+                'city_name' => $cityName,
+                'country' => match ($hireRegion) {
+                    null => 'Indonesia',
+                    'singapore' => 'Singapore',
+                    default => 'Overseas',
+                },
+                'is_active' => true,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
+        }
 
         Schema::table('master_employees', function (Blueprint $table) {
             $table->foreignId('eligible_destination_id')
@@ -78,15 +100,23 @@ return new class extends Migration
                 ->nullOnDelete();
         });
 
-        DB::statement(<<<'SQL'
-            UPDATE master_employees me
-            JOIN master_destinations md ON md.city_name = me.point_of_hire
-            SET me.eligible_destination_id = md.id
-            WHERE me.point_of_hire IS NOT NULL
-        SQL);
+        foreach (DB::table('master_destinations')->get(['id', 'city_name']) as $destination) {
+            DB::table('master_employees')
+                ->where('point_of_hire', $destination->city_name)
+                ->update(['eligible_destination_id' => $destination->id]);
+        }
 
         Schema::table('master_employees', function (Blueprint $table) {
             $table->dropColumn(['point_of_hire', 'hire_region']);
         });
+    }
+
+    private function resolveHireRegion(?string $country): ?string
+    {
+        return match (strtolower(trim((string) $country))) {
+            'indonesia' => null,
+            'singapore' => 'singapore',
+            default => 'overseas',
+        };
     }
 };

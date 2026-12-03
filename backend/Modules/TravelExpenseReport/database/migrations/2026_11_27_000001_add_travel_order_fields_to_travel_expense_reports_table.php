@@ -24,17 +24,41 @@ return new class extends Migration
         });
 
         // claim_type untuk TER travel order (rincian per hari/kategori)
-        DB::statement("ALTER TABLE travel_expense_reports MODIFY claim_type ENUM('ticket_reimbursement', 'excess_settlement', 'expense_claim') NOT NULL");
+        $this->setClaimTypes(['ticket_reimbursement', 'excess_settlement', 'expense_claim']);
     }
 
     public function down(): void
     {
-        DB::statement("ALTER TABLE travel_expense_reports MODIFY claim_type ENUM('ticket_reimbursement', 'excess_settlement') NOT NULL");
+        $this->setClaimTypes(['ticket_reimbursement', 'excess_settlement']);
 
         Schema::table('travel_expense_reports', function (Blueprint $table) {
             $table->dropUnique(['travel_order_id']);
             $table->dropForeign(['travel_order_id']);
             $table->dropColumn(['travel_order_id', 'advance_meal_allowance', 'advance_pocket_money', 'total_eligible']);
         });
+    }
+
+    /**
+     * Set daftar nilai yang diizinkan untuk kolom claim_type.
+     *
+     * MySQL menyimpannya sebagai tipe ENUM native, sedangkan PostgreSQL
+     * (standar AnD) menyimpan enum Laravel sebagai VARCHAR + CHECK constraint.
+     * Keduanya butuh DDL yang berbeda, jadi dipisah per driver.
+     */
+    private function setClaimTypes(array $values): void
+    {
+        $quoted = implode(', ', array_map(
+            static fn (string $value): string => "'".$value."'",
+            $values,
+        ));
+
+        if (Schema::getConnection()->getDriverName() === 'pgsql') {
+            DB::statement('ALTER TABLE travel_expense_reports DROP CONSTRAINT IF EXISTS travel_expense_reports_claim_type_check');
+            DB::statement("ALTER TABLE travel_expense_reports ADD CONSTRAINT travel_expense_reports_claim_type_check CHECK (claim_type IN ({$quoted}))");
+
+            return;
+        }
+
+        DB::statement("ALTER TABLE travel_expense_reports MODIFY claim_type ENUM({$quoted}) NOT NULL");
     }
 };
