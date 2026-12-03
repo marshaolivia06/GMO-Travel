@@ -188,8 +188,7 @@ async function load() {
 
       const ticket = ter.annual_ticket ?? {}
       const dates = (ticket.legs ?? []).map(leg => leg.reschedule_date ?? leg.travel_date).filter(Boolean).sort()
-      const country = String(ticket.employee?.eligible_destination?.country ?? '').trim().toLowerCase()
-      const region = country === 'indonesia' ? 'Domestic' : country === 'singapore' ? 'Singapore' : country ? 'Overseas' : null
+      const region = ticket.employee?.hire_region === 'singapore' ? 'Singapore' : ticket.employee?.hire_region === 'overseas' ? 'Overseas' : 'Domestic'
       return {
         id: ter.id,
         ter_id: ter.id,
@@ -232,8 +231,7 @@ async function load() {
       .filter(ticket => !ters.some(ter => String(ter.annual_ticket_id) === String(ticket.id)))
       .map(ticket => {
         const dates = (ticket.legs ?? []).map(leg => leg.reschedule_date ?? leg.travel_date).filter(Boolean).sort()
-        const country = String(ticket.employee?.eligible_destination?.country ?? '').trim().toLowerCase()
-        const region = country === 'indonesia' ? 'Domestic' : country === 'singapore' ? 'Singapore' : country ? 'Overseas' : null
+        const region = ticket.employee?.hire_region === 'singapore' ? 'Singapore' : ticket.employee?.hire_region === 'overseas' ? 'Overseas' : 'Domestic'
         return {
           id: `annual-ticket-${ticket.id}`,
           status: 'new',
@@ -259,8 +257,7 @@ async function load() {
       .filter(ticket => !ters.some(ter => String(ter.annual_ticket_id) === String(ticket.id)))
       .map(ticket => {
         const dates = (ticket.legs ?? []).map(leg => leg.reschedule_date ?? leg.travel_date).filter(Boolean).sort()
-        const country = String(ticket.employee?.eligible_destination?.country ?? '').trim().toLowerCase()
-        const region = country === 'indonesia' ? 'Domestic' : country === 'singapore' ? 'Singapore' : country ? 'Overseas' : null
+        const region = ticket.employee?.hire_region === 'singapore' ? 'Singapore' : ticket.employee?.hire_region === 'overseas' ? 'Overseas' : 'Domestic'
         return {
           id: `not-eligible-${ticket.id}`,
           status: 'not_eligible',
