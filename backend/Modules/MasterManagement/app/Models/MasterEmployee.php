@@ -7,7 +7,6 @@ namespace Modules\MasterManagement\Models;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Modules\AnnualTicket\Models\MasterDestination;
 use Modules\UserManagement\Models\User as AuthUser;
 
 class MasterEmployee extends Model
@@ -21,7 +20,8 @@ class MasterEmployee extends Model
     protected $fillable = [
         'user_id',
         'grade',
-        'eligible_destination_id',
+        'point_of_hire',
+        'hire_region',
         'date_of_join',
         'office_location',
         'bank_name',
@@ -62,10 +62,5 @@ class MasterEmployee extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
-    }
-
-    public function eligibleDestination(): BelongsTo
-    {
-        return $this->belongsTo(MasterDestination::class, 'eligible_destination_id');
     }
 }
