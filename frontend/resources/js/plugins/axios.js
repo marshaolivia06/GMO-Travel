@@ -1,7 +1,4 @@
 import axiosLib from 'axios'
-import { useAuthStore } from '../stores/auth'
-import { useToastStore } from '../stores/toast'
-import { router } from './router'
 
 export const http = axiosLib.create({
   baseURL: `${import.meta.env.VITE_API_BASE_URL}/api`,
@@ -9,6 +6,25 @@ export const http = axiosLib.create({
     Accept: 'application/json',
   },
 })
+
+/**
+ * Dependensi milik app (auth store, toast store, router) di-inject dari
+ * plugins/http-handlers.js, bukan di-import langsung di sini.
+ *
+ * Alasannya memutus circular import:
+ *   axios -> stores/auth -> axios
+ *   axios -> plugins/router -> stores/auth -> axios
+ *
+ * Modul ini WAJIB tetap leaf (tidak meng-import apa pun dari app), karena
+ * `http` adalah const yang dipakai seluruh service layer — kalau ikut dalam
+ * siklus, satu pemakaian di level module saja akan memunculkan
+ * "Cannot access 'http' before initialization".
+ */
+let deps = null
+
+export function provideHttpDeps(value) {
+  deps = value
+}
 
 http.interceptors.request.use(config => {
   const token = localStorage.getItem('token')
@@ -23,11 +39,11 @@ let handlingExpiry = false
 http.interceptors.response.use(
   response => response,
   error => {
-    if (error.config?.silent)
+    if (error.config?.silent || !deps)
       return Promise.reject(error)
 
-    const toast = useToastStore()
-    const auth = useAuthStore()
+    const toast = deps.toast()
+    const auth = deps.auth()
     const status = error.response?.status
     const serverMessage = error.response?.data?.message
 
@@ -37,7 +53,7 @@ http.interceptors.response.use(
       handlingExpiry = true
       auth.clearSession()
       if (wasAuthenticated) {
-        router.push('/login')
+        deps.router.push({ name: 'login' })
         toast.warning('Session expired. Please log in again.')
       }
       setTimeout(() => { handlingExpiry = false }, 3000)
