@@ -11,6 +11,7 @@ build/
 .idea/
 .claude/settings.local.json
 .claude/*.local.json
+opencode.json
 
 hasil-*.txt
 *.dump.txt
