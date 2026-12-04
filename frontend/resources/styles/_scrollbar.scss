@@ -1,0 +1,5 @@
+@supports (scrollbar-color: auto) {
+  * {
+    scrollbar-color: rgba(var(--v-theme-on-surface), 0.55) transparent;
+  }
+}
