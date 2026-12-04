@@ -40,13 +40,26 @@ return new class extends Migration
         });
 
         // Kembalikan data dari master_employees ke users
-        DB::statement(<<<'SQL'
-            UPDATE users u
-            JOIN master_employees me ON me.user_id = u.id
-            SET u.grade = me.grade,
-                u.eligible_destination_id = me.eligible_destination_id,
-                u.date_of_join = me.date_of_join,
-                u.office_location = me.office_location
-        SQL);
+        // UPDATE-JOIN hanya valid MySQL - PostgreSQL memakai UPDATE ... FROM
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement(<<<'SQL'
+                UPDATE users u
+                SET grade = me.grade,
+                    eligible_destination_id = me.eligible_destination_id,
+                    date_of_join = me.date_of_join,
+                    office_location = me.office_location
+                FROM master_employees me
+                WHERE me.user_id = u.id
+            SQL);
+        } else {
+            DB::statement(<<<'SQL'
+                UPDATE users u
+                JOIN master_employees me ON me.user_id = u.id
+                SET u.grade = me.grade,
+                    u.eligible_destination_id = me.eligible_destination_id,
+                    u.date_of_join = me.date_of_join,
+                    u.office_location = me.office_location
+            SQL);
+        }
     }
 };

@@ -109,6 +109,11 @@ const formatPeriod = item => {
   return sameMonth ? `${day(start)}–${day(end)} ${monthYear(start)}` : `${formatDate(start)} – ${formatDate(end)}`
 }
 
+// IDR tanpa desimal; SGD/USD/dll selalu 2 desimal - konsisten dengan dialog expense entry
+const formatClaimAmount = (value, currency) => (currency ?? 'IDR') === 'IDR'
+  ? new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(Number(value || 0))
+  : new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(value || 0))
+
 async function load() {
   loading.value = true
   try {
@@ -515,7 +520,7 @@ onMounted(load)
         </template>
         <template #item.total_claim="{ item }">
           <span v-if="item.total_claim != null" class="font-weight-semibold text-no-wrap">
-            {{ item.currency ?? 'IDR' }} {{ new Intl.NumberFormat('id-ID').format(item.total_claim) }}{{ item.is_excess ? ' Excess' : '' }}
+            {{ item.currency ?? 'IDR' }} {{ formatClaimAmount(item.total_claim, item.currency) }}{{ item.is_excess ? ' Excess' : '' }}
           </span>
           <span v-else>-</span>
         </template>
