@@ -119,7 +119,7 @@ class SectionRepository
                 ->get(),
 
             'staffs' => User::where('status', 1)
-                ->role('staff')
+                ->role('Staff')
                 ->select(
                     'id',
                     'name'

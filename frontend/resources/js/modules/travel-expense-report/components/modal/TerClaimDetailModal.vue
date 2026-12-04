@@ -31,6 +31,17 @@ const consolidatedTotal = computed(() => consolidatedRows.value.reduce((sum, row
 // Reviewer (tahap check) boleh mengisi rate; approver hanya melihat; IDR fix 1 tidak bisa diubah
 const rateEditable = currency => canProcess.value && r.value.stage_action === 'check' && currency !== 'IDR'
 const setRate = (currency, value) => { rates.value = { ...rates.value, [currency]: value } }
+// Rate ditampilkan dengan pemisah ribuan gaya rupiah (16.500.000); input hanya menerima digit
+const displayRate = currency => {
+  const value = rates.value[currency]
+
+  return value === '' || value == null ? '' : new Intl.NumberFormat('id-ID').format(Number(value))
+}
+const setRateFromInput = (currency, value) => {
+  const digits = String(value ?? '').replace(/\D/g, '')
+
+  setRate(currency, digits === '' ? '' : Number(digits))
+}
 
 const toast = useToastStore()
 const r = computed(() => props.report ?? {})
@@ -175,7 +186,12 @@ const close = () => emit('update:modelValue', false)
 
 // IDR tanpa desimal; currency lain (SGD/USD/dll) selalu 2 desimal
 const formatMoney = (value, currency = 'IDR') => `${(currency === 'IDR' || !currency ? new Intl.NumberFormat('id-ID') : new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })).format(Number(value || 0))}`
-const formatMoneyWithCurrency = (value, currency) => `${currency ?? 'IDR'} ${formatMoney(value, currency)}`
+// Minus ditulis sebelum kode mata uang: - IDR 84.000 (bukan IDR -84.000)
+const formatMoneyWithCurrency = (value, currency) => {
+  const amount = Number(value || 0)
+
+  return `${amount < 0 ? '-' : ''}${currency ?? 'IDR'} ${formatMoney(Math.abs(amount), currency)}`
+}
 const formatDate = date => {
   if (!date) return '-'
   const parsed = new Date(date)
@@ -443,13 +459,13 @@ onBeforeUnmount(() => {
                   <VCard rounded="lg" elevation="0" border class="pa-4">
                     <div class="d-flex align-center justify-space-between mb-3">
                       <span class="text-subtitle-2 font-weight-bold">{{ group.currency }} Expense Distribution</span>
-                      <VChip color="success" variant="outlined" size="small" class="font-weight-bold flex-shrink-0" style="white-space: nowrap">Total&nbsp;{{ formatMoney(group.total, group.currency).replace(' ', '\u00A0') }}</VChip>
+                      <VChip color="success" variant="outlined" size="small" class="font-weight-bold flex-shrink-0" style="white-space: nowrap">Total&nbsp;{{ formatMoneyWithCurrency(group.total, group.currency).replace(' ', '\u00A0') }}</VChip>
                     </div>
                     <VDivider class="mb-3" />
                     <VRow v-for="row in group.rows" :key="row.name" align="center" no-gutters class="mb-2">
                       <VCol cols="4" class="text-caption">{{ row.name }}</VCol>
                       <VCol cols="4" class="px-2"><VProgressLinear :model-value="(row.amount / group.rows[0].amount) * 100" color="primary" bg-color="grey-lighten-3" height="12" rounded /></VCol>
-                      <VCol cols="4" class="text-caption font-weight-bold text-end" style="white-space: nowrap">{{ formatMoney(row.amount, group.currency).replace(' ', '\u00A0') }}</VCol>
+                      <VCol cols="4" class="text-caption font-weight-bold text-end" style="white-space: nowrap">{{ formatMoneyWithCurrency(row.amount, group.currency).replace(' ', '\u00A0') }}</VCol>
                     </VRow>
                   </VCard>
                 </VCol>
@@ -539,7 +555,7 @@ onBeforeUnmount(() => {
                       <div class="text-caption text-medium-emphasis">{{ day.date }} · {{ day.items.length }} expense entries<template v-if="day.type"> · <span class="text-capitalize">{{ day.type }}</span></template><span v-if="day.effective"> · Effective {{ day.effective }}</span></div>
                     </div>
                     <div class="d-flex align-center ga-3">
-                      <div class="text-end"><div class="text-body-1 font-weight-bold text-primary">{{ formatMoney(dayEligibleTotal(day), day.items[0]?.currency) }}</div><div class="text-caption" :class="day.items.some(item => item.manualReview) ? 'text-warning' : 'text-primary'">{{ day.items.some(item => item.manualReview) ? 'Manual Review*' : 'Eligible' }}</div></div>
+                      <div class="text-end"><div class="text-body-1 font-weight-bold text-primary">{{ formatMoneyWithCurrency(dayEligibleTotal(day), day.items[0]?.currency) }}</div><div class="text-caption" :class="day.items.some(item => item.manualReview) ? 'text-warning' : 'text-primary'">{{ day.items.some(item => item.manualReview) ? 'Manual Review*' : 'Eligible' }}</div></div>
                       <VIcon :icon="expandedDays.includes(day.key) ? 'ri-arrow-up-s-line' : 'ri-arrow-down-s-line'" />
                     </div>
                   </div>
@@ -551,8 +567,8 @@ onBeforeUnmount(() => {
                         <template v-for="(item, index) in day.items" :key="index">
                           <tr class="cursor-pointer" @click="toggleItem(`${day.key}-${index}`)">
                             <td class="font-weight-bold"><VIcon :icon="expandedItems.includes(`${day.key}-${index}`) ? 'ri-arrow-down-s-line' : 'ri-arrow-right-s-line'" size="small" class="me-1" />{{ item.title }}<VChip v-if="item.notClaimedByMe" size="x-small" color="warning" variant="tonal" class="ms-2">Paid by {{ item.paidByName || 'Other' }} · Not Claimed by Me</VChip><VChip v-else-if="item.payForCount" size="x-small" color="info" variant="tonal" class="ms-2">Pay for Others ({{ item.payForCount }})</VChip></td>
-                            <td class="text-end text-medium-emphasis">{{ item.amount ? formatMoney(item.amount, item.currency) : '—' }}</td>
-                            <td class="text-end font-weight-bold" :class="item.manualReview ? 'text-warning' : 'text-primary'">{{ item.notClaimedByMe ? '—' : item.manualReview ? 'Manual Review' : formatMoney(item.eligible ?? item.amount, item.currency) }}</td>
+                            <td class="text-end text-medium-emphasis">{{ item.amount ? formatMoneyWithCurrency(item.amount, item.currency) : '—' }}</td>
+                            <td class="text-end font-weight-bold" :class="item.manualReview ? 'text-warning' : 'text-primary'">{{ item.notClaimedByMe ? '—' : item.manualReview ? 'Manual Review' : formatMoneyWithCurrency(item.eligible ?? item.amount, item.currency) }}</td>
                           </tr>
                           <tr v-if="expandedItems.includes(`${day.key}-${index}`)">
                             <td colspan="3" class="bg-grey-lighten-5">
@@ -601,14 +617,14 @@ onBeforeUnmount(() => {
               </div>
               <VDivider />
               <VCardText class="pa-4">
-                <VTable density="compact" class="text-body-2">
+                <VTable density="comfortable" class="text-body-2">
                   <thead>
                     <tr>
-                      <th class="text-caption" style="width: 12%">Currency</th>
-                      <th class="text-caption" style="width: 15%">Type</th>
-                      <th class="text-caption text-end">Net Amount</th>
-                      <th class="text-caption text-end" style="width: 150px">Rate (IDR)</th>
-                      <th class="text-caption text-end">Amount (IDR)</th>
+                      <th class="text-caption" style="width: 20%">Currency</th>
+                      <th class="text-caption" style="width: 20%">Type</th>
+                      <th class="text-caption text-end" style="width: 20%">Net Amount</th>
+                      <th class="text-caption text-end" style="width: 20%">Rate (IDR)</th>
+                      <th class="text-caption text-end" style="width: 20%">Amount (IDR)</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -616,12 +632,12 @@ onBeforeUnmount(() => {
                       <td class="font-weight-bold">{{ row.currency }}</td>
                       <td>
                         <VChip v-if="row.type === 'reimburse'" size="x-small" color="success" variant="tonal" class="font-weight-bold">Reimburse</VChip>
-                        <VChip v-else-if="row.type === 'return'" size="x-small" color="warning" variant="tonal" class="font-weight-bold">&minus; Return</VChip>
-                        <span v-else class="text-medium-emphasis">&mdash;</span>
+                        <VChip v-else-if="row.type === 'return'" size="x-small" color="warning" variant="tonal" class="font-weight-bold">Return</VChip>
+                        <VChip v-else size="x-small" color="info" variant="tonal" class="font-weight-bold">Settled</VChip>
                       </td>
-                      <td class="text-end">{{ formatMoneyWithCurrency(row.net, row.currency) }}</td>
+                      <td class="text-end">{{ formatMoneyWithCurrency(Math.abs(row.net), row.currency) }}</td>
                       <td class="text-end">
-                        <VTextField v-if="rateEditable(row.currency)" :model-value="rates[row.currency] ?? ''" type="number" min="0" step="0.01" density="compact" variant="outlined" hide-details placeholder="Rate" style="max-width: 120px; margin-left: auto" @update:model-value="value => setRate(row.currency, value)" />
+                        <VTextField v-if="rateEditable(row.currency)" class="rate-input" :model-value="displayRate(row.currency)" type="text" inputmode="numeric" density="compact" variant="outlined" hide-details placeholder="Rate" style="max-width: 120px; margin-left: auto" @update:model-value="value => setRateFromInput(row.currency, value)" />
                         <span v-else>{{ row.isIdr ? '1' : (row.rate > 0 ? formatMoney(row.rate) : '-') }}</span>
                       </td>
                       <td class="text-end font-weight-bold">{{ formatMoneyWithCurrency(row.amount, 'IDR') }}</td>
@@ -630,8 +646,11 @@ onBeforeUnmount(() => {
                   </tbody>
                   <tfoot v-if="consolidatedRows.length">
                     <tr class="bg-blue-lighten-5">
-                      <td colspan="4" class="text-subtitle-1 font-weight-bold text-primary">Net Settlement (IDR)</td>
-                      <td class="text-end text-h5 font-weight-bold text-primary">{{ formatMoneyWithCurrency(consolidatedTotal, 'IDR') }}</td>
+                      <td colspan="4" class="py-4 text-subtitle-1 font-weight-bold text-primary">
+                        Net Settlement (IDR)
+                        <div class="text-caption font-weight-regular text-medium-emphasis mt-1">+ Reimburse to Employee &middot; &minus; Return to Company</div>
+                      </td>
+                      <td class="py-4 text-end text-h5 font-weight-bold text-primary">{{ formatMoneyWithCurrency(consolidatedTotal, 'IDR') }}</td>
                     </tr>
                   </tfoot>
                 </VTable>
@@ -678,3 +697,9 @@ onBeforeUnmount(() => {
     </VCard>
   </VDialog>
 </template>
+
+<style scoped>
+.rate-input :deep(input) {
+  text-align: end;
+}
+</style>

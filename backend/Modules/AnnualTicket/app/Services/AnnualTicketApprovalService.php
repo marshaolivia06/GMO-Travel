@@ -300,7 +300,8 @@ class AnnualTicketApprovalService
 
     public function latestRoundApprovals(AnnualTicket $ticket)
     {
-        $approvals = $ticket->approvals()->with('role', 'user')->get();
+        // Urutkan berdasarkan sequence - tanpa ORDER BY urutan baris tidak dijamin, PDF bisa tampil acak
+        $approvals = $ticket->approvals()->with('role', 'user')->orderBy('sequence')->get();
         $lastSubmitted = $approvals->where('status', 'submitted')->max('sequence');
 
         return $lastSubmitted === null ? $approvals : $approvals->where('sequence', '>=', $lastSubmitted)->values();
