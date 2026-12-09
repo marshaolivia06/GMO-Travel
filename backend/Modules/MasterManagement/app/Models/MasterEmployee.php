@@ -7,7 +7,7 @@ namespace Modules\MasterManagement\Models;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Modules\UserManagement\Models\User as AuthUser;
+use Modules\UserManagement\Repositories\UserRepository;
 
 class MasterEmployee extends Model
 {
@@ -46,7 +46,7 @@ class MasterEmployee extends Model
 
     public function syncAnnualTicketPermission(bool $revoke = false): void
     {
-        $user = AuthUser::find($this->user_id);
+        $user = app(UserRepository::class)->findUserById($this->user_id);
 
         if (! $user) {
             return;

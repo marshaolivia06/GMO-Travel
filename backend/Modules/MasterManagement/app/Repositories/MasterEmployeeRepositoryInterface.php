@@ -17,6 +17,4 @@ interface MasterEmployeeRepositoryInterface
     public function update(MasterEmployee $masterEmployee, array $data): MasterEmployee;
 
     public function delete(MasterEmployee $masterEmployee): bool;
-
-    public function findUserEmployee(int $userId): ?MasterEmployee;
 }

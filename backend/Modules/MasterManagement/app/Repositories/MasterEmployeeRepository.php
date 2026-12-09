@@ -36,9 +36,4 @@ class MasterEmployeeRepository implements MasterEmployeeRepositoryInterface
     {
         return $masterEmployee->delete();
     }
-
-    public function findUserEmployee(int $userId): ?MasterEmployee
-    {
-        return MasterEmployee::query()->where('user_id', $userId)->first();
-    }
 }

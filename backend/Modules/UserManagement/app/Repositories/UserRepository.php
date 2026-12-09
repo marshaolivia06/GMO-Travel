@@ -27,6 +27,11 @@ class UserRepository
             ->findOrFail($id);
     }
 
+    public function findUserById(int $id): ?User
+    {
+        return User::query()->find($id);
+    }
+
     public function createUser(array $data): User
     {
         $role = Role::where('name', $data['role'])
