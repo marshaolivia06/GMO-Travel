@@ -59,6 +59,11 @@ return new class extends Migration
             return;
         }
 
+        if (Schema::getConnection()->getDriverName() === 'sqlite') {
+            // SQLite: cukup string biasa, nilai tetap divalidasi di layer aplikasi
+            return;
+        }
+
         DB::statement("ALTER TABLE travel_expense_reports MODIFY claim_type ENUM({$quoted}) NOT NULL");
     }
 };

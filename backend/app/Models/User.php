@@ -2,18 +2,29 @@
 
 namespace App\Models;
 
+use App\Concerns\Blameable;
+use App\Enums\AccountStatus;
+use App\Enums\AuthSource;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
 {
-    use HasFactory, Notifiable;
+    use Blameable, HasFactory, HasRoles, Notifiable;
 
     protected $fillable = [
         'name',
+        'username',
         'email',
         'password',
+        'email_verified_at',
+        'auth_source',
+        'external_id',
+        'directory_department',
+        'title',
+        'is_active',
     ];
 
     protected $hidden = [
@@ -28,6 +39,28 @@ class User extends Authenticatable
             'created_at' => 'datetime:Y-m-d H:i:s',
             'updated_at' => 'datetime:Y-m-d H:i:s',
             'password' => 'hashed',
+            'auth_source' => AuthSource::class,
+            'is_active' => 'boolean',
         ];
+    }
+
+    public function isDirectoryBacked(): bool
+    {
+        return $this->auth_source->isDirectoryBacked();
+    }
+
+    public function status(): AccountStatus
+    {
+        return $this->is_active ? AccountStatus::Active : AccountStatus::Deactivated;
+    }
+
+    public function getDefaultGuardName(): string
+    {
+        return 'web';
+    }
+
+    public function guardName(): string
+    {
+        return 'web';
     }
 }

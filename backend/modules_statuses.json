@@ -4,6 +4,7 @@
     "Roles": false,
     "Permissions": false,
     "UserManagement": true,
+    "Identity": true,
     "MasterManagement": true,
     "TravelOrder": true,
     "AuthorityMatrix": true,

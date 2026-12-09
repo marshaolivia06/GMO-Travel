@@ -15,6 +15,7 @@ return new class extends Migration
             $table->string('name');
             $table->string('username', 64)->unique();
             $table->string('email')->unique();
+            $table->timestamp('email_verified_at')->nullable();
             $table->string('password')->nullable();
 
             $table->string('auth_source', 10)->default('local');

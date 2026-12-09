@@ -14,7 +14,9 @@ final class AuthService
     {
         Auth::guard('web')->login($user);
 
-        $request->session()->regenerate();
+        if ($request->hasSession()) {
+            $request->session()->regenerate();
+        }
     }
 
     public function logout(Request $request): void

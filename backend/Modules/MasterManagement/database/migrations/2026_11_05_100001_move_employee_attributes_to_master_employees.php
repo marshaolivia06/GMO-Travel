@@ -12,7 +12,7 @@ return new class extends Migration
         // Pindahkan data atribut employee dari tabel users ke master_employees
         DB::statement(<<<'SQL'
             INSERT INTO master_employees (user_id, grade, eligible_destination_id, date_of_join, office_location, created_at, updated_at)
-            SELECT id, grade, eligible_destination_id, date_of_join, office_location, NOW(), NOW()
+            SELECT id, grade, eligible_destination_id, date_of_join, office_location, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
             FROM users
             WHERE grade IS NOT NULL
                OR eligible_destination_id IS NOT NULL
