@@ -14,22 +14,22 @@ Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
 
     Route::middleware('permission:annual-ticket.create')->group(function () {
         Route::post('annualtickets', [AnnualTicketController::class, 'store']);
-        Route::post('annualtickets/{id}/resubmit', [AnnualTicketController::class, 'resubmit'])->middleware('can:annual-ticket.create,id');
-        Route::post('annualtickets/{id}/cancel-request', [AnnualTicketController::class, 'cancelRequest'])->middleware('can:annual-ticket.create,id');
+        Route::post('annualtickets/{id}/resubmit', [AnnualTicketController::class, 'resubmit']);
+        Route::post('annualtickets/{id}/cancel-request', [AnnualTicketController::class, 'cancelRequest']);
     });
 
     Route::middleware('permission:annual-ticket.approve')->group(function () {
-        Route::post('annualtickets/{id}/check', [AnnualTicketController::class, 'check'])->middleware('can:annual-ticket.approve,id');
-        Route::post('annualtickets/{id}/approve', [AnnualTicketController::class, 'approve'])->middleware('can:annual-ticket.approve,id');
-        Route::post('annualtickets/{id}/revision', [AnnualTicketController::class, 'revision'])->middleware('can:annual-ticket.approve,id');
-        Route::post('annualtickets/{id}/process', [AnnualTicketController::class, 'process'])->middleware('can:annual-ticket.approve,id');
-        Route::post('annualtickets/{id}/schedule', [AnnualTicketController::class, 'updateSchedule'])->middleware('can:annual-ticket.approve,id');
-        Route::post('annualtickets/{id}/booking-documents', [AnnualTicketController::class, 'updateBookingDocuments'])->middleware('can:annual-ticket.approve,id');
-        Route::post('annualtickets/{id}/legs/{legId}/cancel', [AnnualTicketController::class, 'cancelLeg'])->middleware('can:annual-ticket.approve,id|legId');
-        Route::post('annualtickets/{id}/legs/{legId}/refund', [AnnualTicketController::class, 'updateLegRefund'])->middleware('can:annual-ticket.approve,id|legId');
-        Route::post('annualtickets/{id}/resend-email', [AnnualTicketController::class, 'resendEmail'])->middleware('can:annual-ticket.approve,id');
-        Route::post('annualtickets/{id}/cancel-finalize', [AnnualTicketController::class, 'cancelFinalize'])->middleware('can:annual-ticket.approve,id');
-        Route::post('annualtickets/{id}/cancel-reject', [AnnualTicketController::class, 'cancelReject'])->middleware('can:annual-ticket.approve,id');
+        Route::post('annualtickets/{id}/check', [AnnualTicketController::class, 'check']);
+        Route::post('annualtickets/{id}/approve', [AnnualTicketController::class, 'approve']);
+        Route::post('annualtickets/{id}/revision', [AnnualTicketController::class, 'revision']);
+        Route::post('annualtickets/{id}/process', [AnnualTicketController::class, 'process']);
+        Route::post('annualtickets/{id}/schedule', [AnnualTicketController::class, 'updateSchedule']);
+        Route::post('annualtickets/{id}/booking-documents', [AnnualTicketController::class, 'updateBookingDocuments']);
+        Route::post('annualtickets/{id}/legs/{legId}/cancel', [AnnualTicketController::class, 'cancelLeg']);
+        Route::post('annualtickets/{id}/legs/{legId}/refund', [AnnualTicketController::class, 'updateLegRefund']);
+        Route::post('annualtickets/{id}/resend-email', [AnnualTicketController::class, 'resendEmail']);
+        Route::post('annualtickets/{id}/cancel-finalize', [AnnualTicketController::class, 'cancelFinalize']);
+        Route::post('annualtickets/{id}/cancel-reject', [AnnualTicketController::class, 'cancelReject']);
     });
 
     Route::get('annualtickets', [AnnualTicketController::class, 'index'])
@@ -45,10 +45,10 @@ Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
     });
 
     Route::middleware('permission:master-dependent.update')->group(function () {
-        Route::put('master-dependents/{employeeId}', [MasterDependentController::class, 'update'])->middleware('can:master-dependent.update,employeeId');
+        Route::put('master-dependents/{employeeId}', [MasterDependentController::class, 'update']);
     });
 
     Route::middleware('permission:master-dependent.delete')->group(function () {
-        Route::delete('master-dependents/{employeeId}', [MasterDependentController::class, 'destroy'])->middleware('can:master-dependent.delete,employeeId');
+        Route::delete('master-dependents/{employeeId}', [MasterDependentController::class, 'destroy']);
     });
 });

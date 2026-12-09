@@ -19,19 +19,19 @@ Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
         ->middleware('permission:external-form-request.create');
 
     Route::put('externalformrequests/{id}', [ExternalFormRequestController::class, 'update'])
-        ->middleware(['permission:external-form-request.create', 'can:external-form-request.create,id']);
+        ->middleware('permission:external-form-request.create');
 
     Route::post('externalformrequests/{id}/approve', [ExternalFormRequestController::class, 'approve'])
-        ->middleware(['permission:external-form-request.approve', 'can:external-form-request.approve,id']);
+        ->middleware('permission:external-form-request.approve');
 
     Route::post('externalformrequests/{id}/release', [ExternalFormRequestController::class, 'release'])
-        ->middleware(['permission:external-form-request.approve', 'can:external-form-request.approve,id']);
+        ->middleware('permission:external-form-request.approve');
     Route::post('externalformrequests/{id}/resend', [ExternalFormRequestController::class, 'resend'])
-        ->middleware(['permission:external-form-request.approve', 'can:external-form-request.approve,id']);
+        ->middleware('permission:external-form-request.approve');
 
     Route::post('externalformrequests/{id}/revision', [ExternalFormRequestController::class, 'revision'])
-        ->middleware(['permission:external-form-request.approve', 'can:external-form-request.approve,id']);
+        ->middleware('permission:external-form-request.approve');
 
     Route::post('externalformrequests/{id}/reject', [ExternalFormRequestController::class, 'reject'])
-        ->middleware(['permission:external-form-request.approve', 'can:external-form-request.approve,id']);
+        ->middleware('permission:external-form-request.approve');
 });

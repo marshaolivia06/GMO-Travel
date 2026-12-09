@@ -17,8 +17,8 @@ Route::middleware(['auth:sanctum'])
             CategoryController::class
         )->middlewareFor(['index', 'show'], 'permission:master-management.view')
             ->middlewareFor('store', 'permission:master-management.create')
-            ->middlewareFor('update', ['permission:master-management.update', 'can:master-management.update,category'])
-            ->middlewareFor('destroy', ['permission:master-management.delete', 'can:master-management.delete,category']);
+            ->middlewareFor('update', 'permission:master-management.update')
+            ->middlewareFor('destroy', 'permission:master-management.delete');
 
         Route::get(
             'master-management/departments/options',
@@ -30,8 +30,8 @@ Route::middleware(['auth:sanctum'])
             DepartmentController::class
         )->middlewareFor(['index', 'show'], 'permission:master-management.view')
             ->middlewareFor('store', 'permission:master-management.create')
-            ->middlewareFor('update', ['permission:master-management.update', 'can:master-management.update,department'])
-            ->middlewareFor('destroy', ['permission:master-management.delete', 'can:master-management.delete,department']);
+            ->middlewareFor('update', 'permission:master-management.update')
+            ->middlewareFor('destroy', 'permission:master-management.delete');
 
         Route::get(
             'master-management/sections/my-section',
@@ -48,12 +48,12 @@ Route::middleware(['auth:sanctum'])
             SectionController::class
         )->middlewareFor(['index', 'show'], 'permission:master-management.view')
             ->middlewareFor('store', 'permission:master-management.create')
-            ->middlewareFor('update', ['permission:master-management.update', 'can:master-management.update,section'])
-            ->middlewareFor('destroy', ['permission:master-management.delete', 'can:master-management.delete,section']);
+            ->middlewareFor('update', 'permission:master-management.update')
+            ->middlewareFor('destroy', 'permission:master-management.delete');
 
         Route::apiResource('master-employees', MasterEmployeeController::class)
             ->middlewareFor(['index', 'show'], 'permission:master-employee.view')
             ->middlewareFor('store', 'permission:master-employee.create')
-            ->middlewareFor('update', ['permission:master-employee.update', 'can:master-employee.update,master_employee'])
-            ->middlewareFor('destroy', ['permission:master-employee.delete', 'can:master-employee.delete,master_employee']);
+            ->middlewareFor('update', 'permission:master-employee.update')
+            ->middlewareFor('destroy', 'permission:master-employee.delete');
     });

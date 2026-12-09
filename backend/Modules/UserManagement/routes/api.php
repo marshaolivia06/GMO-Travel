@@ -21,14 +21,14 @@ Route::middleware(['auth:sanctum'])
         Route::apiResource('users', UserController::class)
             ->middlewareFor(['index', 'show'], 'permission:user-management.view')
             ->middlewareFor('store', 'permission:user-management.create')
-            ->middlewareFor('update', ['permission:user-management.update', 'can:user-management.update,user'])
-            ->middlewareFor('destroy', ['permission:user-management.delete', 'can:user-management.delete,user']);
+            ->middlewareFor('update', 'permission:user-management.update')
+            ->middlewareFor('destroy', 'permission:user-management.delete');
 
         Route::apiResource('roles', RoleController::class)
             ->middlewareFor(['index', 'show'], 'permission:user-management.view')
             ->middlewareFor('store', 'permission:user-management.create')
-            ->middlewareFor('update', ['permission:user-management.update', 'can:user-management.update,role'])
-            ->middlewareFor('destroy', ['permission:user-management.delete', 'can:user-management.delete,role']);
+            ->middlewareFor('update', 'permission:user-management.update')
+            ->middlewareFor('destroy', 'permission:user-management.delete');
 
         Route::put(
             'permissions/sync',
@@ -38,6 +38,6 @@ Route::middleware(['auth:sanctum'])
         Route::apiResource('permissions', PermissionController::class)
             ->middlewareFor(['index', 'show'], 'permission:user-management.view')
             ->middlewareFor('store', 'permission:user-management.create')
-            ->middlewareFor('update', ['permission:user-management.update', 'can:user-management.update,permission'])
-            ->middlewareFor('destroy', ['permission:user-management.delete', 'can:user-management.delete,permission']);
+            ->middlewareFor('update', 'permission:user-management.update')
+            ->middlewareFor('destroy', 'permission:user-management.delete');
     });
