@@ -3,10 +3,17 @@
 namespace Modules\TravelOrder\Services;
 
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\{DB, Mail, Storage, Validator};
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use Modules\TravelOrder\Emails\TravelOrderBookingCompletedMail;
-use Modules\TravelOrder\Models\{TravelOrder, TravelOrderBooking, TravelOrderBookingCancellation, TravelOrderEmail, TravelOrderGroup};
+use Modules\TravelOrder\Models\TravelOrder;
+use Modules\TravelOrder\Models\TravelOrderBooking;
+use Modules\TravelOrder\Models\TravelOrderBookingCancellation;
+use Modules\TravelOrder\Models\TravelOrderEmail;
+use Modules\TravelOrder\Models\TravelOrderGroup;
 use Modules\UserManagement\Models\User;
 
 class TravelOrderBookingService
@@ -30,27 +37,27 @@ class TravelOrderBookingService
 
         $emailData = $data['email'] ?? [];
 
-        if (!$isDirectPayment) {
-            abort_if(!$ticketBooked && !$accommodationBooked, 422, 'There are no booking components handled by GMO.');
+        if (! $isDirectPayment) {
+            abort_if(! $ticketBooked && ! $accommodationBooked, 422, 'There are no booking components handled by GMO.');
 
             $errors = [];
 
             if ($ticketBooked) {
-                if (!$eTicket && !$travelOrder->booking?->e_ticket_path) {
+                if (! $eTicket && ! $travelOrder->booking?->e_ticket_path) {
                     $errors['e_ticket'] = ['The final E-Ticket is required.'];
                 }
 
-                if (!isset($bookingData['ticket_amount']) || $bookingData['ticket_amount'] === '') {
+                if (! isset($bookingData['ticket_amount']) || $bookingData['ticket_amount'] === '') {
                     $errors['ticket_amount'] = ['The ticket amount is required.'];
                 }
             }
 
             if ($accommodationBooked) {
-                if (!$hotelReservation && !$travelOrder->booking?->hotel_reservation_path) {
+                if (! $hotelReservation && ! $travelOrder->booking?->hotel_reservation_path) {
                     $errors['hotel_reservation'] = ['The final Hotel Reservation is required.'];
                 }
 
-                if (!isset($bookingData['accommodation_amount']) || $bookingData['accommodation_amount'] === '') {
+                if (! isset($bookingData['accommodation_amount']) || $bookingData['accommodation_amount'] === '') {
                     $errors['accommodation_amount'] = ['The accommodation amount is required.'];
                 }
             }
@@ -67,8 +74,8 @@ class TravelOrderBookingService
         $newFiles = [];
 
         try {
-            $order = DB::transaction(function () use ($travelOrder, $user, $isDirectPayment, $ticketBooked, $accommodationBooked, $bookingData, $eTicket, $hotelReservation, &$newFiles) {
-                if (!$isDirectPayment) {
+            $order = DB::transaction(function () use ($travelOrder, $isDirectPayment, $ticketBooked, $accommodationBooked, $bookingData, $eTicket, $hotelReservation, &$newFiles) {
+                if (! $isDirectPayment) {
                     $booking = $travelOrder->booking ?? new TravelOrderBooking(['travel_order_id' => $travelOrder->id]);
 
                     foreach (['departure_date', 'departure_time', 'return_date', 'return_time'] as $field) {
@@ -88,7 +95,7 @@ class TravelOrderBookingService
                         if ($eTicket) {
                             $path = $eTicket->store('travel-order-bookings/e-tickets', 'public');
 
-                            if (!$path) {
+                            if (! $path) {
                                 throw new \RuntimeException('Failed to store the E-Ticket.');
                             }
 
@@ -104,7 +111,7 @@ class TravelOrderBookingService
                         if ($hotelReservation) {
                             $path = $hotelReservation->store('travel-order-bookings/hotel-reservations', 'public');
 
-                            if (!$path) {
+                            if (! $path) {
                                 throw new \RuntimeException('Failed to store the hotel reservation.');
                             }
 
@@ -131,7 +138,7 @@ class TravelOrderBookingService
             throw $exception;
         }
 
-        if (!$isDirectPayment) {
+        if (! $isDirectPayment) {
             $to = $emailData['to'] ?? [];
             $cc = $emailData['cc'] ?? [];
 
@@ -181,13 +188,13 @@ class TravelOrderBookingService
     // dan seluruh order-nya sudah diproses GMO.
     protected function autoCloseGroupIfAllProcessed(TravelOrder $travelOrder): void
     {
-        if (!$travelOrder->travel_order_group_id) {
+        if (! $travelOrder->travel_order_group_id) {
             return;
         }
 
         $group = TravelOrderGroup::query()->find($travelOrder->travel_order_group_id);
 
-        if (!$group || $group->status !== 'open') {
+        if (! $group || $group->status !== 'open') {
             return;
         }
 
@@ -258,7 +265,7 @@ class TravelOrderBookingService
                 if ($eTicket) {
                     $path = $eTicket->store('travel-order-bookings/e-tickets', 'public');
 
-                    if (!$path) {
+                    if (! $path) {
                         throw new \RuntimeException('Failed to store the E-Ticket.');
                     }
 
@@ -270,7 +277,7 @@ class TravelOrderBookingService
                 if ($hotelReservation) {
                     $path = $hotelReservation->store('travel-order-bookings/hotel-reservations', 'public');
 
-                    if (!$path) {
+                    if (! $path) {
                         throw new \RuntimeException('Failed to store the hotel reservation.');
                     }
 
@@ -305,7 +312,7 @@ class TravelOrderBookingService
 
         $booking = $travelOrder->booking;
 
-        abort_if(!$booking, 422, 'No booking record exists for this Travel Order.');
+        abort_if(! $booking, 422, 'No booking record exists for this Travel Order.');
 
         $isTicket = $itemType === 'ticket';
 
@@ -317,7 +324,7 @@ class TravelOrderBookingService
         $currency = $isTicket ? $booking->ticket_currency : $booking->accommodation_currency;
         $attachmentPath = $isTicket ? $booking->e_ticket_path : $booking->hotel_reservation_path;
 
-        abort_if(!$attachmentPath, 422, 'The selected booking item has no booking attachment.');
+        abort_if(! $attachmentPath, 422, 'The selected booking item has no booking attachment.');
 
         abort_if(empty($confirmationFiles), 422, 'Refund confirmation is required.');
 
@@ -348,11 +355,13 @@ class TravelOrderBookingService
 
         try {
             foreach ($confirmationFiles as $confirmationFile) {
-                if (!$confirmationFile instanceof UploadedFile) continue;
+                if (! $confirmationFile instanceof UploadedFile) {
+                    continue;
+                }
 
                 $confirmationPath = $confirmationFile->store('travel-order-bookings/cancellations', 'public');
 
-                if (!$confirmationPath) {
+                if (! $confirmationPath) {
                     throw new \RuntimeException('Failed to store the cancellation confirmation.');
                 }
 
@@ -389,9 +398,9 @@ class TravelOrderBookingService
             throw $exception;
         }
 
-        $this->approvalService->logGmoActivity($travelOrder, $user, $itemType . '_cancellation_recorded', ucfirst($itemType) . ' Cancellation Recorded');
+        $this->approvalService->logGmoActivity($travelOrder, $user, $itemType.'_cancellation_recorded', ucfirst($itemType).' Cancellation Recorded');
 
-        if (!$orderAlreadyCancelled) {
+        if (! $orderAlreadyCancelled) {
             $this->approvalService->logGmoActivity($travelOrder, $user, 'cancelled', 'Travel Order cancelled by Admin-GMO', ['role' => 'Admin-GMO', 'remark' => $validated['reason']]);
         }
 
@@ -435,7 +444,7 @@ class TravelOrderBookingService
             if ($confirmationFile) {
                 $newPath = $confirmationFile->store('travel-order-bookings/cancellations', 'public');
 
-                if (!$newPath) {
+                if (! $newPath) {
                     throw new \RuntimeException('Failed to store the cancellation confirmation.');
                 }
             }
@@ -465,7 +474,7 @@ class TravelOrderBookingService
             Storage::disk('public')->delete($oldPath);
         }
 
-        $this->approvalService->logGmoActivity($travelOrder, $user, $itemType . '_refund_updated', ucfirst($itemType) . ' Refund Updated');
+        $this->approvalService->logGmoActivity($travelOrder, $user, $itemType.'_refund_updated', ucfirst($itemType).' Refund Updated');
 
         return $cancellation->fresh();
     }
@@ -481,13 +490,13 @@ class TravelOrderBookingService
         $normalizeRecipients = static function ($recipients): array {
             $values = is_array($recipients) ? $recipients : explode(',', (string) $recipients);
 
-            return array_values(array_unique(array_filter(array_map('trim', $values), static fn($email) => filter_var($email, FILTER_VALIDATE_EMAIL) !== false)));
+            return array_values(array_unique(array_filter(array_map('trim', $values), static fn ($email) => filter_var($email, FILTER_VALIDATE_EMAIL) !== false)));
         };
 
         $to = $normalizeRecipients($validated['to']);
         $cc = $normalizeRecipients($validated['cc'] ?? []);
 
-        abort_if(!$to, 422, 'At least one valid recipient email is required.');
+        abort_if(! $to, 422, 'At least one valid recipient email is required.');
 
         $emailLog = TravelOrderEmail::create([
             'travel_order_id' => $travelOrder->id, 'sent_by' => $user->id, 'to' => json_encode($to), 'cc' => $cc ? json_encode($cc) : null,

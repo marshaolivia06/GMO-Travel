@@ -2,10 +2,10 @@
 
 namespace Modules\AnnualTicket\Repositories;
 
-use Modules\UserManagement\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Modules\AnnualTicket\Models\AnnualTicket;
+use Modules\UserManagement\Models\User;
 
 class AnnualTicketRepository
 {
@@ -114,11 +114,11 @@ class AnnualTicketRepository
     // Format sama seperti Travel Order: AT-<Ym>-<0001>, nomor urut per bulan
     private function generateDocumentNumber(): string
     {
-        $prefix = 'AT-' . now()->format('Ym') . '-';
-        $last = AnnualTicket::where('document_number', 'like', $prefix . '%')->orderByDesc('document_number')->value('document_number');
+        $prefix = 'AT-'.now()->format('Ym').'-';
+        $last = AnnualTicket::where('document_number', 'like', $prefix.'%')->orderByDesc('document_number')->value('document_number');
         $next = $last ? (int) substr($last, -4) + 1 : 1;
 
-        return $prefix . str_pad((string) $next, 4, '0', STR_PAD_LEFT);
+        return $prefix.str_pad((string) $next, 4, '0', STR_PAD_LEFT);
     }
 
     public function resubmit(AnnualTicket $ticket, array $data, ?string $evidencePath, array $travelers): AnnualTicket

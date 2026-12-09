@@ -14,8 +14,7 @@ class UserController extends Controller
 {
     public function __construct(
         private UserRepository $userRepository
-    ) {
-    }
+    ) {}
 
     public function index(): JsonResponse
     {
@@ -83,7 +82,7 @@ class UserController extends Controller
                 'string',
                 'email:filter',
                 'max:255',
-                'unique:users,email,' . $id,
+                'unique:users,email,'.$id,
             ],
             'password' => [
                 'sometimes',
@@ -120,9 +119,9 @@ class UserController extends Controller
     }
 
     public function groupTripUsers(): JsonResponse
-{
-    return response()->json(
-        $this->userRepository->getGroupTripUsers()
-    );
-}
+    {
+        return response()->json(
+            $this->userRepository->getGroupTripUsers()
+        );
+    }
 }

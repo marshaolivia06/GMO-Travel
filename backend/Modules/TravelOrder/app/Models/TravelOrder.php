@@ -5,15 +5,13 @@ namespace Modules\TravelOrder\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Modules\MasterManagement\Models\Department;
-use Modules\TravelOrder\Models\TravelOrderAdvance;
-use Modules\TravelOrder\Models\TravelOrderApproval;
 use Modules\UserManagement\Models\User;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Modules\TravelOrder\Models\TravelOrderGroupMember;
+
 class TravelOrder extends Model
 {
     use HasFactory, SoftDeletes;
@@ -80,7 +78,7 @@ class TravelOrder extends Model
 
     public function group(): BelongsTo
     {
-    return $this->belongsTo(TravelOrderGroup::class, 'travel_order_group_id');
+        return $this->belongsTo(TravelOrderGroup::class, 'travel_order_group_id');
     }
 
     public function advance(): HasOne
@@ -90,11 +88,12 @@ class TravelOrder extends Model
 
     public function booking(): HasOne
     {
-    return $this->hasOne(TravelOrderBooking::class, 'travel_order_id');
+        return $this->hasOne(TravelOrderBooking::class, 'travel_order_id');
     }
+
     public function approvals(): HasMany
     {
-    return $this->hasMany(TravelOrderApproval::class)->orderBy('sequence');
+        return $this->hasMany(TravelOrderApproval::class)->orderBy('sequence');
     }
 
     public function currentApproval(): HasOne
@@ -111,13 +110,14 @@ class TravelOrder extends Model
 
     public function emails(): HasMany
     {
-    return $this->hasMany(TravelOrderEmail::class, 'travel_order_id')->latest();
-}
-public function bookingCancellations(): HasMany
-{
-    return $this->hasMany(
-        TravelOrderBookingCancellation::class,
-        'travel_order_id'
-    )->latest();
-}
+        return $this->hasMany(TravelOrderEmail::class, 'travel_order_id')->latest();
+    }
+
+    public function bookingCancellations(): HasMany
+    {
+        return $this->hasMany(
+            TravelOrderBookingCancellation::class,
+            'travel_order_id'
+        )->latest();
+    }
 }

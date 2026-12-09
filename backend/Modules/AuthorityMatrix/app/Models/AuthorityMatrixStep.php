@@ -5,6 +5,7 @@ namespace Modules\AuthorityMatrix\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Modules\MasterManagement\Models\Department;
+use Modules\MasterManagement\Models\MasterDivision;
 use Modules\MasterManagement\Models\Section;
 use Modules\UserManagement\Models\Role;
 use Modules\UserManagement\Models\User;
@@ -63,6 +64,6 @@ class AuthorityMatrixStep extends Model
 
     public function division(): BelongsTo
     {
-        return $this->belongsTo(\Modules\MasterManagement\Models\MasterDivision::class, 'division_id');
+        return $this->belongsTo(MasterDivision::class, 'division_id');
     }
 }

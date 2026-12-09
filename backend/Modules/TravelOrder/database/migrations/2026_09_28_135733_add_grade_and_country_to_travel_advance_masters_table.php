@@ -6,7 +6,6 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-
     public function up(): void
     {
         Schema::table('travel_advance_masters', function (Blueprint $table) {
@@ -15,7 +14,7 @@ return new class extends Migration
             $table->string('country')->nullable()->after('grade_max');
         });
     }
-    
+
     public function down(): void
     {
         Schema::table('travel_advance_masters', function (Blueprint $table) {

@@ -4,6 +4,8 @@ namespace Modules\AnnualTicket\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Modules\AuthorityMatrix\Models\AuthorityMatrixStep;
+use Modules\UserManagement\Models\User;
 use Spatie\Permission\Models\Role;
 
 class AnnualTicketApproval extends Model
@@ -35,7 +37,7 @@ class AnnualTicketApproval extends Model
 
     public function matrixStep(): BelongsTo
     {
-        return $this->belongsTo(\Modules\AuthorityMatrix\Models\AuthorityMatrixStep::class, 'authority_matrix_step_id');
+        return $this->belongsTo(AuthorityMatrixStep::class, 'authority_matrix_step_id');
     }
 
     public function role(): BelongsTo
@@ -45,7 +47,7 @@ class AnnualTicketApproval extends Model
 
     public function user(): BelongsTo
     {
-        return $this->belongsTo(\Modules\UserManagement\Models\User::class);
+        return $this->belongsTo(User::class);
     }
 
     public function getNameAttribute(): ?string

@@ -7,6 +7,7 @@ namespace Modules\TravelExpenseReport\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Storage;
+use Modules\UserManagement\Models\User;
 
 class TravelExpenseReportExpense extends Model
 {
@@ -80,6 +81,6 @@ class TravelExpenseReportExpense extends Model
 
     public function payer(): BelongsTo
     {
-        return $this->belongsTo(\Modules\UserManagement\Models\User::class, 'paid_by');
+        return $this->belongsTo(User::class, 'paid_by');
     }
 }

@@ -12,6 +12,7 @@ use Modules\ExternalFormRequest\Models\ExternalFormApproval;
 use Modules\ExternalFormRequest\Models\ExternalFormEmail;
 use Modules\ExternalFormRequest\Models\ExternalFormRequest;
 use Modules\MasterManagement\Models\Department;
+use Modules\MasterManagement\Models\MasterDivision;
 use Modules\MasterManagement\Models\Section;
 use Modules\UserManagement\Models\User;
 use Spatie\Activitylog\Models\Activity;
@@ -66,10 +67,10 @@ class ExternalFormRequestRepository
     public function historyFor(ExternalFormRequest $request): array
     {
         // Konteks organisasi pengaju untuk label role gaya Travel Order: "Unit (Role)"
-        $section = \Modules\MasterManagement\Models\Section::with('department')->where('section_head_id', $request->employee_id)->first();
+        $section = Section::with('department')->where('section_head_id', $request->employee_id)->first();
         $department = $section?->department
-            ?? \Modules\MasterManagement\Models\Department::where('dept_head_id', $request->employee_id)->first();
-        $division = $department ? \Modules\MasterManagement\Models\MasterDivision::find($department->division_head_id) : null;
+            ?? Department::where('dept_head_id', $request->employee_id)->first();
+        $division = $department ? MasterDivision::find($department->division_head_id) : null;
 
         return Activity::with('causer')
             ->where('log_name', self::LOG_NAME)
@@ -143,7 +144,7 @@ class ExternalFormRequestRepository
                 $form->approvals()->where('status', 'pending')->update(['status' => 'cancelled']);
                 $form->update(['status' => 'revision_required']);
 
-                $this->logActivity($user, $form->refresh(), 'revision', 'External form request returned for revision by ' . str_replace(' ', '.', (string) $role) . '.', ['note' => $remark]);
+                $this->logActivity($user, $form->refresh(), 'revision', 'External form request returned for revision by '.str_replace(' ', '.', (string) $role).'.', ['note' => $remark]);
 
                 return $form->refresh()->load(['travelers', 'approvals']);
             }
@@ -153,7 +154,7 @@ class ExternalFormRequestRepository
                 $form->approvals()->where('status', 'pending')->update(['status' => 'cancelled']);
                 $form->update(['status' => 'rejected']);
 
-                $this->logActivity($user, $form->refresh(), 'rejected', 'External form request rejected by ' . str_replace(' ', '.', (string) $role) . '.', ['note' => $remark]);
+                $this->logActivity($user, $form->refresh(), 'rejected', 'External form request rejected by '.str_replace(' ', '.', (string) $role).'.', ['note' => $remark]);
 
                 return $form->refresh()->load(['travelers', 'approvals']);
             }
@@ -179,7 +180,7 @@ class ExternalFormRequestRepository
 
             $form->update(['status' => $next ? ($statusByRole[$normalize($next->role?->name ?? $next->label ?? '')] ?? $form->status) : ExternalFormRequest::STATUS_BOOKING_PAYMENT]);
 
-            $this->logActivity($user, $form->refresh(), $isReview ? 'checked' : 'approved', $isReview ? 'External form request reviewed by Admin-GMO.' : 'External form request approved by ' . str_replace(' ', '.', (string) $role) . '.', ! empty($extra['remark']) ? ['note' => $extra['remark']] : []);
+            $this->logActivity($user, $form->refresh(), $isReview ? 'checked' : 'approved', $isReview ? 'External form request reviewed by Admin-GMO.' : 'External form request approved by '.str_replace(' ', '.', (string) $role).'.', ! empty($extra['remark']) ? ['note' => $extra['remark']] : []);
 
             return $form->refresh()->load(['travelers', 'approvals']);
         });

@@ -25,7 +25,7 @@ enum ActivityCategory: string
 
     public function isActive(): bool
     {
-        return !in_array($this, self::inactive(), true);
+        return ! in_array($this, self::inactive(), true);
     }
 
     protected static function inactive(): array

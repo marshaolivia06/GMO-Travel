@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Modules\TravelOrder\Services;
 
-use Modules\TravelOrder\Models\{MasterNoDailyAllowanceDestination, MasterRate, MasterRegion};
+use Modules\TravelOrder\Models\MasterNoDailyAllowanceDestination;
+use Modules\TravelOrder\Models\MasterRate;
+use Modules\TravelOrder\Models\MasterRegion;
 
 class MasterRateLimitService
 {
@@ -15,7 +17,9 @@ class MasterRateLimitService
         $region = MasterRegion::find($regionId);
         $rate = $region ? MasterRate::query()->where('region_id', $regionId)->where('grade_min', '<=', $grade)->where('grade_max', '>=', $grade)->whereDate('effective_from', '<=', $date)->where(fn ($query) => $query->whereNull('effective_to')->orWhereDate('effective_to', '>=', $date))->orderByDesc('effective_from')->first() : null;
 
-        if (! $rate) return null;
+        if (! $rate) {
+            return null;
+        }
 
         $days = max($days, 1);
         $pocketDays = min($days, (int) ($rate->daily_allowance_max_days ?: $days));
@@ -29,11 +33,17 @@ class MasterRateLimitService
     {
         $limits = $this->getLimits($regionId, $destination, $grade, $days, $date);
 
-        if (! $limits) return ['valid' => false, 'message' => 'Master Rate data not found.'];
+        if (! $limits) {
+            return ['valid' => false, 'message' => 'Master Rate data not found.'];
+        }
 
-        if ($pocketMoney > $limits['pocket_money_limit']) return ['valid' => false, 'message' => 'Pocket Money exceeds the allowed limit.'];
+        if ($pocketMoney > $limits['pocket_money_limit']) {
+            return ['valid' => false, 'message' => 'Pocket Money exceeds the allowed limit.'];
+        }
 
-        if ($limits['meal_allowance_limit'] !== null && $mealAllowance > $limits['meal_allowance_limit']) return ['valid' => false, 'message' => 'Meal Allowance exceeds the allowed limit.'];
+        if ($limits['meal_allowance_limit'] !== null && $mealAllowance > $limits['meal_allowance_limit']) {
+            return ['valid' => false, 'message' => 'Meal Allowance exceeds the allowed limit.'];
+        }
 
         return ['valid' => true, 'message' => null];
     }

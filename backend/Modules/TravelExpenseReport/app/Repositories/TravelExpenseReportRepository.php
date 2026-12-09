@@ -6,8 +6,8 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Modules\AnnualTicket\Models\AnnualTicket;
+use Modules\AuthorityMatrix\Services\MatrixStepApproverResolver;
 use Modules\TravelExpenseReport\Models\TravelExpenseReport;
-use Modules\TravelExpenseReport\Models\TravelExpenseReportDay;
 use Modules\TravelExpenseReport\Models\TravelExpenseReportExpense;
 use Modules\TravelOrder\Models\TravelOrder;
 use Modules\UserManagement\Models\User;
@@ -61,7 +61,7 @@ class TravelExpenseReportRepository
     private function visibilityScope(User $user): \Closure
     {
         return function ($query) use ($user) {
-            $resolver = app(\Modules\AuthorityMatrix\Services\MatrixStepApproverResolver::class);
+            $resolver = app(MatrixStepApproverResolver::class);
 
             $query->where('employee_id', $user->id)
                 ->orWhereHas('approvals', function ($approvals) use ($user, $resolver) {

@@ -3,8 +3,8 @@
 namespace Modules\AnnualTicket\Services;
 
 use Illuminate\Support\Facades\DB;
-use Modules\AuthorityMatrix\Models\AuthorityMatrix;
 use Modules\AnnualTicket\Models\AnnualTicket;
+use Modules\AuthorityMatrix\Models\AuthorityMatrix;
 use Modules\UserManagement\Models\User;
 use Spatie\Activitylog\Models\Activity;
 
@@ -17,7 +17,7 @@ class AnnualTicketApprovalService
     {
         $submitterRole = $submitter?->roles->first();
 
-        if (!$submitterRole) {
+        if (! $submitterRole) {
             throw new \RuntimeException('The applicant does not yet have a role.');
         }
 
@@ -33,7 +33,7 @@ class AnnualTicketApprovalService
             ->orderByRaw('requester_role_id IS NULL')
             ->first();
 
-        if (!$matrix || $matrix->steps->isEmpty()) {
+        if (! $matrix || $matrix->steps->isEmpty()) {
             throw new \RuntimeException('The "Annual Ticket" authority matrix has not been created or does not yet have any steps defined.');
         }
 
@@ -45,13 +45,13 @@ class AnnualTicketApprovalService
         $submitter = User::with('roles')->find($ticket->employee_id);
         $submitterRole = $submitter?->roles->first();
 
-        if (!$submitterRole) {
+        if (! $submitterRole) {
             throw new \RuntimeException('The applicant does not yet have a role.');
         }
 
         $stages = $this->resolveMatrix($submitter);
 
-        DB::transaction(function () use ($ticket, $submitter, $submitterRole, $stages) {
+        DB::transaction(function () use ($ticket, $submitterRole, $stages) {
             // Riwayat putaran sebelumnya dipertahankan, putaran baru lanjut dari sequence terakhir
             $sequence = ($ticket->approvals()->max('sequence') ?? 0) + 1;
 
@@ -82,12 +82,12 @@ class AnnualTicketApprovalService
         // action_type 'approve' -> kata statusnya 'approval' (Awaiting Approval - <Role>)
         $action = $stage->action_type === 'approve' ? 'approval' : $stage->action_type;
 
-        return 'awaiting_' . $action . '_' . trim($slug, '_');
+        return 'awaiting_'.$action.'_'.trim($slug, '_');
     }
 
     public function currentStage(AnnualTicket $ticket)
     {
-        if (!str_starts_with($ticket->status, 'awaiting_')) {
+        if (! str_starts_with($ticket->status, 'awaiting_')) {
             return null;
         }
 
@@ -133,8 +133,8 @@ class AnnualTicketApprovalService
     {
         $stage = $this->currentStage($ticket);
 
-        abort_if(!$stage, 422, 'The Annual Ticket cannot be processed at the current stage.');
-        abort_if($stage->action_type !== $expectedAction, 422, 'The current stage requires a "' . $expectedAction . '" action.');
+        abort_if(! $stage, 422, 'The Annual Ticket cannot be processed at the current stage.');
+        abort_if($stage->action_type !== $expectedAction, 422, 'The current stage requires a "'.$expectedAction.'" action.');
         abort_unless($this->canProcess($ticket, $user), 403, 'You are not allowed to process this Annual Ticket.');
 
         DB::transaction(function () use ($ticket, $user, $stage, $status, $description, $note) {
@@ -145,11 +145,11 @@ class AnnualTicketApprovalService
             // Sedang di alur pembatalan -> status berikutnya memakai prefix cancellation
             $isCancellation = str_starts_with($ticket->status, 'awaiting_cancellation_');
 
-            $this->logActivity($ticket, $user, $status, $isCancellation ? 'Cancellation request ' . $status : $description, [
+            $this->logActivity($ticket, $user, $status, $isCancellation ? 'Cancellation request '.$status : $description, [
                 'sequence' => $stage->sequence,
                 'role' => $stage->role->name,
                 'note' => $note,
-                'final' => !$next,
+                'final' => ! $next,
                 ...($isCancellation ? ['flow' => 'cancellation'] : []),
             ]);
 
@@ -179,7 +179,7 @@ class AnnualTicketApprovalService
         $remark = trim($remark);
         $stage = $this->currentStage($ticket);
 
-        abort_if(!$stage, 422, 'The Annual Ticket cannot be processed at the current stage.');
+        abort_if(! $stage, 422, 'The Annual Ticket cannot be processed at the current stage.');
         abort_unless($this->canProcess($ticket, $user), 403, 'You are not allowed to process this Annual Ticket.');
         abort_if($remark === '', 422, 'Remark is required.');
 
@@ -256,7 +256,7 @@ class AnnualTicketApprovalService
         $action = $stage->action_type === 'approve' ? 'approval' : $stage->action_type;
         $slug = preg_replace('/[^a-z0-9]+/', '_', strtolower(trim($stage->role->name)));
 
-        return 'awaiting_cancellation_' . $action . '_' . trim($slug, '_');
+        return 'awaiting_cancellation_'.$action.'_'.trim($slug, '_');
     }
 
     // Tolak pengajuan pembatalan (tahap check oleh HR Admin / approve oleh HR Supervisor) -> tiket kembali ke status semula
@@ -281,7 +281,7 @@ class AnnualTicketApprovalService
 
             $ticket->update(['status' => $restored, 'status_before_cancellation' => null]);
 
-            $this->logActivity($ticket, $user, 'cancellation_rejected', 'Cancellation rejected by ' . $stage->role->name, ['sequence' => $stage->sequence, 'role' => $stage->role->name, 'remark' => $remark, 'final' => true]);
+            $this->logActivity($ticket, $user, 'cancellation_rejected', 'Cancellation rejected by '.$stage->role->name, ['sequence' => $stage->sequence, 'role' => $stage->role->name, 'remark' => $remark, 'final' => true]);
         });
     }
 

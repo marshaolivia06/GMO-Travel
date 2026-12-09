@@ -17,8 +17,7 @@ class MasterOtherLimitController extends Controller
 {
     public function __construct(
         private MasterOtherLimitService $masterOtherLimitService
-    ) {
-    }
+    ) {}
 
     public function index(HttpRequest $request): JsonResponse
     {

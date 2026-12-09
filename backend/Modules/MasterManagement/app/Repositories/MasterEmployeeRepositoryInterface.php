@@ -6,7 +6,6 @@ namespace Modules\MasterManagement\Repositories;
 
 use Illuminate\Database\Eloquent\Collection;
 use Modules\MasterManagement\Models\MasterEmployee;
-use Modules\UserManagement\Models\User;
 
 interface MasterEmployeeRepositoryInterface
 {

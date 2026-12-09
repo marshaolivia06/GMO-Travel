@@ -1,10 +1,10 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Modules\UserManagement\Http\Controllers\UserController;
-use Modules\UserManagement\Http\Controllers\RoleController;
-use Modules\UserManagement\Http\Controllers\PermissionController;
 use Modules\UserManagement\Http\Controllers\CompanyController;
+use Modules\UserManagement\Http\Controllers\PermissionController;
+use Modules\UserManagement\Http\Controllers\RoleController;
+use Modules\UserManagement\Http\Controllers\UserController;
 
 Route::middleware(['auth:sanctum'])
     ->prefix('v1')

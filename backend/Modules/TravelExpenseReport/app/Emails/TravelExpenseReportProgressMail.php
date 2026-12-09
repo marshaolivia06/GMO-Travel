@@ -18,8 +18,7 @@ class TravelExpenseReportProgressMail extends Mailable
         public string $roleName,
         public string $action,
         public ?string $note
-    ) {
-    }
+    ) {}
 
     public function build(): self
     {

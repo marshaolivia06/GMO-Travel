@@ -2,17 +2,14 @@
 
 namespace Modules\UserManagement\Services;
 
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
-use Modules\UserManagement\Models\Permission;
 use Modules\UserManagement\Repositories\PermissionRepository;
 
 class PermissionService
 {
     public function __construct(
         private PermissionRepository $permissionRepository
-    ) {
-    }
+    ) {}
 
     public function syncPermissions(array $data): array
     {
@@ -75,7 +72,7 @@ class PermissionService
             }
 
             foreach ($existingByAction as $action => $permission) {
-                if (!in_array($action, $actions, true)) {
+                if (! in_array($action, $actions, true)) {
                     $this->permissionRepository->update(
                         $permission,
                         [

@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\TravelOrder\Models; 
+namespace Modules\TravelOrder\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -20,6 +20,6 @@ class TravelOrderGroupMember extends Model
 
     public function user(): BelongsTo
     {
-    return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class);
     }
 }

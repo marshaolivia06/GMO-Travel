@@ -2,12 +2,12 @@
 
 namespace Modules\AnnualTicket\Models;
 
-use Modules\UserManagement\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\Storage;
+use Modules\UserManagement\Models\User;
 
 class AnnualTicket extends Model
 {

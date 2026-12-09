@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Modules\TravelOrder\Repositories;
 
 use Illuminate\Support\Collection;
-use Modules\TravelOrder\Models\{MasterNoDailyAllowanceDestination, MasterRate, MasterRegion};
+use Modules\TravelOrder\Models\MasterNoDailyAllowanceDestination;
+use Modules\TravelOrder\Models\MasterRate;
+use Modules\TravelOrder\Models\MasterRegion;
 
 class MasterRateRepository
 {
@@ -26,7 +28,9 @@ class MasterRateRepository
 
     public function isNoDailyAllowanceDestination(int $regionId, ?string $destination): bool
     {
-        if (blank($destination)) return false;
+        if (blank($destination)) {
+            return false;
+        }
 
         return MasterNoDailyAllowanceDestination::query()->where('region_id', $regionId)->whereRaw('LOWER(name) = ?', [mb_strtolower(trim($destination))])->exists();
     }

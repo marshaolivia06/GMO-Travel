@@ -4,7 +4,8 @@ namespace Modules\AuthorityMatrix\Services;
 
 use Illuminate\Support\Collection;
 use Modules\AuthorityMatrix\Models\AuthorityMatrixStep;
-use Modules\MasterManagement\Models\{Department, MasterDivision};
+use Modules\MasterManagement\Models\Department;
+use Modules\MasterManagement\Models\MasterDivision;
 use Modules\MasterManagement\Models\Section;
 use Modules\UserManagement\Models\User;
 

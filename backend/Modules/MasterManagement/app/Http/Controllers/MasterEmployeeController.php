@@ -16,8 +16,7 @@ class MasterEmployeeController extends Controller
 {
     public function __construct(
         private MasterEmployeeRepositoryInterface $masterEmployeeRepository,
-    ) {
-    }
+    ) {}
 
     public function index(): JsonResponse
     {

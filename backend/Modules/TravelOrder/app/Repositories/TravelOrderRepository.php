@@ -19,7 +19,7 @@ class TravelOrderRepository
             'advance',
             'currentApproval.role:id,name',
         ])
-            
+
 ->when(
     $filters['manager_id'] ?? null,
     function ($query, $managerId) use ($filters) {
@@ -107,22 +107,22 @@ class TravelOrderRepository
                 fn ($query, $userId) => $query->where('user_id', $userId)
             )
             ->when(
-                ($filters['department_id'] ?? null) && !($filters['manager_id'] ?? null),
+                ($filters['department_id'] ?? null) && ! ($filters['manager_id'] ?? null),
                 fn ($query, $departmentId) => $query->where('department_id', $departmentId)
             )
             ->when(
                 $filters['exclude_draft'] ?? null,
                 fn ($query) => $query->where('status', '!=', 'draft')
             )
-            
+
             ->when(
-        $filters['gmo'] ?? false,
-    fn ($query) => $query->whereIn('status', [
-                'awaiting_approval_gmo',
-                'awaiting_gmo_processing',
-                'awaiting_gmo_booking_document_issuance',
-                'processed_by_gmo',
-            ])
+                $filters['gmo'] ?? false,
+                fn ($query) => $query->whereIn('status', [
+                    'awaiting_approval_gmo',
+                    'awaiting_gmo_processing',
+                    'awaiting_gmo_booking_document_issuance',
+                    'processed_by_gmo',
+                ])
             )
             ->when(
                 $filters['gmo_status'] ?? null,
@@ -201,7 +201,7 @@ class TravelOrderRepository
     public function lastOrderNumberWithPrefix(string $prefix): ?string
     {
         return TravelOrder::withTrashed()
-            ->where('order_number', 'like', $prefix . '%')
+            ->where('order_number', 'like', $prefix.'%')
             ->lockForUpdate()
             ->orderByDesc('order_number')
             ->value('order_number');

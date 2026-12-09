@@ -3,10 +3,13 @@
 namespace Modules\TravelOrder\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\{JsonResponse, Request, Response};
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Modules\TravelOrder\Http\Requests\StoreTravelOrderRequest;
 use Modules\TravelOrder\Models\TravelOrder;
-use Modules\TravelOrder\Services\{TravelOrderBookingService, TravelOrderService};
+use Modules\TravelOrder\Services\TravelOrderBookingService;
+use Modules\TravelOrder\Services\TravelOrderService;
 
 class TravelOrderController extends Controller
 {
@@ -127,13 +130,13 @@ class TravelOrderController extends Controller
         $files = $request->file('confirmation_files') ?? [];
         $files = is_array($files) ? $files : [$files];
 
-        if (!$files && $request->file('confirmation_file')) {
+        if (! $files && $request->file('confirmation_file')) {
             $files = [$request->file('confirmation_file')];
         }
 
         $cancellation = $this->bookingService->cancelBookingItem(TravelOrder::findOrFail($id), $request->user(), $itemType, $request->all(), $files);
 
-        return response()->json(['message' => ucfirst($itemType) . ' cancellation has been recorded successfully.', 'data' => $cancellation]);
+        return response()->json(['message' => ucfirst($itemType).' cancellation has been recorded successfully.', 'data' => $cancellation]);
     }
 
     public function updateGmoRefund(Request $request, int $id, string $itemType): JsonResponse
@@ -141,7 +144,7 @@ class TravelOrderController extends Controller
         abort_unless(in_array($itemType, ['ticket', 'accommodation'], true), 404);
         $cancellation = $this->bookingService->updateCancellationRefund(TravelOrder::findOrFail($id), $request->user(), $itemType, $request->all(), $request->file('confirmation_file'));
 
-        return response()->json(['message' => ucfirst($itemType) . ' refund has been updated successfully.', 'data' => $cancellation]);
+        return response()->json(['message' => ucfirst($itemType).' refund has been updated successfully.', 'data' => $cancellation]);
     }
 
     public function resendGmoBookingEmail(Request $request, int $id): JsonResponse

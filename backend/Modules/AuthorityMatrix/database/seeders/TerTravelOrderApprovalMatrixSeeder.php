@@ -3,10 +3,10 @@
 namespace Modules\AuthorityMatrix\Database\Seeders;
 
 use Illuminate\Database\Seeder;
+use Modules\AuthorityMatrix\Models\AuthorityMatrix;
 use Modules\MasterManagement\Models\Department;
 use Modules\MasterManagement\Models\Section;
 use Spatie\Permission\Models\Role;
-use Modules\AuthorityMatrix\Models\AuthorityMatrix;
 
 /**
  * Alur approval TER berbasis Travel Order (business trip) - dibagi per wilayah.

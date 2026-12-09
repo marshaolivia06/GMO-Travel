@@ -4,6 +4,7 @@ namespace Modules\TravelExpenseReport\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Modules\AuthorityMatrix\Models\AuthorityMatrixStep;
 use Modules\UserManagement\Models\User;
 use Spatie\Permission\Models\Role;
 
@@ -37,7 +38,7 @@ class TravelExpenseReportApproval extends Model
 
     public function matrixStep(): BelongsTo
     {
-        return $this->belongsTo(\Modules\AuthorityMatrix\Models\AuthorityMatrixStep::class, 'authority_matrix_step_id');
+        return $this->belongsTo(AuthorityMatrixStep::class, 'authority_matrix_step_id');
     }
 
     public function role(): BelongsTo

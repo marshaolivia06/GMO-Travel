@@ -16,8 +16,7 @@ class TravelExpenseReportRevisionMail extends Mailable
         public string $actorName,
         public string $roleName,
         public string $remark
-    ) {
-    }
+    ) {}
 
     public function build(): self
     {

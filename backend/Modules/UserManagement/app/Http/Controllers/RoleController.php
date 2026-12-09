@@ -4,18 +4,17 @@ declare(strict_types=1);
 
 namespace Modules\UserManagement\Http\Controllers;
 
+use App\Helpers\AuditLog;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use App\Helpers\AuditLog;
 use Modules\UserManagement\Repositories\RoleRepository;
 
 class RoleController extends Controller
 {
     public function __construct(
         private RoleRepository $roleRepository
-    ) {
-    }
+    ) {}
 
     public function index(): JsonResponse
     {
@@ -32,39 +31,39 @@ class RoleController extends Controller
     }
 
     public function store(Request $request): JsonResponse
-{
-    $data = $request->validate([
-        'name' => [
-            'required',
-            'string',
-            'max:255',
-            'unique:roles,name',
-        ],
-        'guard_name' => [
-            'nullable',
-            'string',
-            'max:255',
-        ],
-        'permissions' => [
-            'sometimes',
-            'array',
-        ],
-        'permissions.*' => [
-            'integer',
-        ],
-    ]);
+    {
+        $data = $request->validate([
+            'name' => [
+                'required',
+                'string',
+                'max:255',
+                'unique:roles,name',
+            ],
+            'guard_name' => [
+                'nullable',
+                'string',
+                'max:255',
+            ],
+            'permissions' => [
+                'sometimes',
+                'array',
+            ],
+            'permissions.*' => [
+                'integer',
+            ],
+        ]);
 
-    $role = $this->roleRepository->create([
-        'name' => $data['name'],
-        'guard_name' => $data['guard_name'] ?? 'web',
-        'status' => 1,
-        'permissions' => $data['permissions'] ?? [],
-    ]);
+        $role = $this->roleRepository->create([
+            'name' => $data['name'],
+            'guard_name' => $data['guard_name'] ?? 'web',
+            'status' => 1,
+            'permissions' => $data['permissions'] ?? [],
+        ]);
 
-    AuditLog::record('user-management.role_created', ['actor_id' => auth()->id(), 'role' => $data['name']]);
+        AuditLog::record('user-management.role_created', ['actor_id' => auth()->id(), 'role' => $data['name']]);
 
-    return response()->json($role, 201);
-}
+        return response()->json($role, 201);
+    }
 
     public function update(
         Request $request,
@@ -75,7 +74,7 @@ class RoleController extends Controller
                 'required',
                 'string',
                 'max:255',
-                'unique:roles,name,' . $id,
+                'unique:roles,name,'.$id,
             ],
             'permissions' => [
                 'sometimes',

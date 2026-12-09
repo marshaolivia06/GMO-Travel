@@ -3,16 +3,21 @@
 namespace Modules\TravelExpenseReport\Services;
 
 use Barryvdh\DomPDF\Facade\Pdf;
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Modules\AnnualTicket\Models\AnnualTicket;
 use Modules\MasterManagement\Models\Department;
 use Modules\MasterManagement\Models\MasterDivision;
+use Modules\MasterManagement\Models\MasterEmployee;
 use Modules\MasterManagement\Models\Section;
 use Modules\TravelExpenseReport\Models\TravelExpenseReport;
 use Modules\TravelExpenseReport\Models\TravelExpenseReportExpense;
 use Modules\TravelExpenseReport\Repositories\TravelExpenseReportRepository;
+use Modules\TravelOrder\Models\MasterRegion;
 use Modules\TravelOrder\Models\TravelOrder;
+use Modules\TravelOrder\Services\MasterRateLimitService;
 use Modules\UserManagement\Models\User;
 use Spatie\Activitylog\Models\Activity;
 
@@ -21,6 +26,8 @@ class TravelExpenseReportService
     public function __construct(
         private TravelExpenseReportRepository $repository,
         private TravelExpenseReportApprovalService $approvalService,
+        private TerConfigService $terConfig,
+        private MasterRateLimitService $rateLimits,
     ) {}
 
     public function listFor(User $user)
@@ -85,7 +92,7 @@ class TravelExpenseReportService
         ];
 
         if (($data['action'] ?? 'draft') === 'submit') {
-            $this->approvalService->assertMatrixFor($user);
+            $this->approvalService->assertMatrixFor($user, $this->approvalService->travelRegionForAnnualTicket($user));
 
             $payload = $this->applySubmission($ticket, $payload, $attachmentFiles, $proofOfPayment);
             $payload['status'] = TravelExpenseReport::STATUS_SUBMITTED;
@@ -151,7 +158,7 @@ class TravelExpenseReportService
 
         abort_unless(in_array($report->status, [TravelExpenseReport::STATUS_DRAFT, TravelExpenseReport::STATUS_REVISION_REQUIRED], true), 422, 'This Travel Expense Report has already been submitted.');
 
-        $this->approvalService->assertMatrixFor($user);
+        $this->approvalService->assertMatrixFor($user, $this->approvalService->travelRegionForAnnualTicket($user));
 
         $ticket = $report->annualTicket()->with(['legs', 'fareReferences', 'booking'])->firstOrFail();
 
@@ -196,7 +203,7 @@ class TravelExpenseReportService
     {
         try {
             return $this->repository->findByIdFor($user, $id);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException) {
+        } catch (ModelNotFoundException) {
             abort(422, 'This Travel Expense Report is no longer waiting at your approval stage.');
         }
     }
@@ -307,13 +314,13 @@ class TravelExpenseReportService
 
         if ($order) {
             // Entitlement & aturan yang sama seperti yang dipakai frontend saat mengisi & meringkas
-            $days = (int) \Carbon\Carbon::parse($order->departure_date)->startOfDay()->diffInDays(\Carbon\Carbon::parse($order->return_date)->startOfDay(), true) + 1;
-            $entitlements = app(\Modules\TravelOrder\Services\MasterRateLimitService::class)->getLimits(
+            $days = (int) Carbon::parse($order->departure_date)->startOfDay()->diffInDays(Carbon::parse($order->return_date)->startOfDay(), true) + 1;
+            $entitlements = app(MasterRateLimitService::class)->getLimits(
                 (int) $order->region_id,
                 $order->travel_to,
                 (int) ($report->employee?->employee?->grade ?? 0),
                 $days,
-                \Carbon\Carbon::parse($order->departure_date)->toDateString(),
+                Carbon::parse($order->departure_date)->toDateString(),
             );
             $terConfig = app(TerConfigService::class)->get((int) $order->region_id);
         }
@@ -373,10 +380,14 @@ class TravelExpenseReportService
         }
 
         $preparedDays = $this->prepareTravelOrderDays($days);
+        // Eligible pay_for_others kategori fixed dihitung server-side (jatah payer + semua yang dicakup)
+        $preparedDays = $this->applyPayForOthersEligibility($user, $order, $preparedDays);
         $submit = ($data['action'] ?? 'draft') === 'submit';
 
         if ($submit) {
             $this->assertTravelOrderDaysSubmittable($preparedDays, $attachmentFilesByKey);
+            // Sinkronisasi payment arrangement antar member group trip - siapa duluan submit, dia yang sah
+            $this->assertGroupPaymentConsistency($user, $order, $preparedDays);
             // Alur approval mengikuti matrix TER per travel region TO
             $this->approvalService->assertMatrixFor($user, $order->travel_region);
         }
@@ -485,6 +496,113 @@ class TravelExpenseReportService
         abort_unless($claimedTotal > 0, 422, 'At least one expense must be claimed before submitting the Travel Expense Report.');
     }
 
+    // ===== Sinkronisasi payment arrangement antar member group trip =====
+    // Prinsip "first claim wins": TER yang duluan submit yang sah.
+    // - myself: ditolak bila member lain sudah klaim kategori+hari sama via pay_for_others mencakup user ini
+    // - pay_for_others: ditolak bila member yang dicakup sudah klaim sendiri kategori+hari sama
+    // - paid_by_other: tanpa konflik (claim pemilik memang 0), payer wajib sesama member group
+    private function assertGroupPaymentConsistency(User $user, TravelOrder $order, array $days): void
+    {
+        if (! $order->travel_order_group_id) {
+            return;
+        }
+
+        $order->loadMissing('group.members');
+
+        $group = $order->group;
+
+        if (! $group) {
+            return;
+        }
+
+        $memberIds = $group->members->pluck('user_id')->map(fn ($id) => (int) $id)->all();
+
+        foreach ($days as $day) {
+            foreach ($day['expenses'] as $expense) {
+                $label = "{$expense['category']} on day {$expense['day_number']}";
+
+                if ($expense['payment_mode'] === TravelExpenseReportExpense::PAYMENT_PAID_BY_OTHER) {
+                    abort_unless(in_array((int) $expense['paid_by'], $memberIds, true), 422, "The payer for the {$label} expense must be a member of the same group trip.");
+
+                    continue;
+                }
+
+                if ($expense['payment_mode'] === TravelExpenseReportExpense::PAYMENT_PAY_FOR_OTHERS) {
+                    foreach ($expense['paid_for'] as $coveredId) {
+                        $coveredId = (int) $coveredId;
+
+                        abort_unless(in_array($coveredId, $memberIds, true), 422, "The covered employee for the {$label} expense must be a member of the same group trip.");
+
+                        abort_if($coveredId === $user->id, 422, "You cannot include yourself in \"Pay for Others\" ({$label}).");
+
+                        $claimed = $this->findGroupClaimedExpense($group->id, $coveredId, $expense['category'], (int) $expense['day_number'], TravelExpenseReportExpense::PAYMENT_MYSELF);
+
+                        if ($claimed) {
+                            $name = $claimed->report->employee->name;
+                            $document = $claimed->report->document_number;
+
+                            abort(422, "The {$label} expense cannot be claimed as \"Pay for Others\": {$name} ({$document}) has already claimed it themselves.");
+                        }
+                    }
+
+                    continue;
+                }
+
+                $covered = $this->findGroupCoveredExpense($group->id, $user->id, $expense['category'], (int) $expense['day_number']);
+
+                if ($covered) {
+                    $name = $covered->report->employee->name;
+                    $document = $covered->report->document_number;
+
+                    abort(422, "The {$label} expense has already been claimed by {$name} ({$document}) as \"Pay for Others\" covering you. Set this expense to \"Paid by Other\" instead.");
+                }
+            }
+        }
+    }
+
+    // Expense pay_for_others di TER member group (bukan milik user) yang mencakup user pada kategori+hari sama
+    private function findGroupCoveredExpense(int $groupId, int $userId, string $category, int $dayNumber): ?TravelExpenseReportExpense
+    {
+        $expense = TravelExpenseReportExpense::query()
+            ->where('category', $category)
+            ->where('day_number', $dayNumber)
+            ->where('payment_mode', TravelExpenseReportExpense::PAYMENT_PAY_FOR_OTHERS)
+            ->whereHas('report', fn ($query) => $this->groupBlockingReportQuery($query, $groupId))
+            ->orderBy('id')
+            ->get()
+            ->first(fn ($row) => $row->report->employee_id !== $userId && in_array($userId, array_map('intval', (array) $row->paid_for)));
+
+        $expense?->loadMissing('report.employee:id,name');
+
+        return $expense;
+    }
+
+    // Expense milik member group pada kategori+hari sama dengan mode tertentu (hanya TER yang sudah final)
+    private function findGroupClaimedExpense(int $groupId, int $employeeId, string $category, int $dayNumber, string $mode): ?TravelExpenseReportExpense
+    {
+        $expense = TravelExpenseReportExpense::query()
+            ->where('category', $category)
+            ->where('day_number', $dayNumber)
+            ->where('payment_mode', $mode)
+            ->whereHas('report', fn ($query) => $this->groupBlockingReportQuery($query, $groupId)->where('employee_id', $employeeId))
+            ->first();
+
+        $expense?->loadMissing('report.employee:id,name');
+
+        return $expense;
+    }
+
+    // TER group yang menghalangi klaim: submitted / awaiting_* / approved
+    // (draft, revision_required, cancelled, rejected tidak menghalangi)
+    private function groupBlockingReportQuery($query, int $groupId)
+    {
+        return $query->whereHas('travelOrder', fn ($q) => $q->where('travel_order_group_id', $groupId))
+            ->where(function ($q) {
+                $q->whereIn('status', [TravelExpenseReport::STATUS_SUBMITTED, TravelExpenseReport::STATUS_APPROVED])
+                    ->orWhere('status', 'like', 'awaiting_%');
+            });
+    }
+
     private function assertTravelOrderExpense(array $expense, array $attachmentFilesByKey): void
     {
         $mode = $expense['payment_mode'];
@@ -536,6 +654,148 @@ class TravelExpenseReportService
         return [
             'actual' => round($expenses->sum(fn ($expense) => (float) $expense['actual_amount']), 2),
             'eligible' => round($expenses->sum(fn ($expense) => (float) ($expense['eligible_amount'] ?? 0)), 2),
+        ];
+    }
+
+    // ===== Eligible pay_for_others kategori fixed =====
+    // Pay for Others pada entitlement fixed (meal, pocket money, telephone) bisa dihitung otomatis:
+    // eligible = jumlah jatah payer + semua orang yang dicakup (masing-masing sesuai grade), dibatasi actual.
+    // Currency berbeda dari region / rate tidak ditemukan -> tetap null (manual OC review).
+    private function applyPayForOthersEligibility(User $user, TravelOrder $order, array $days): array
+    {
+        foreach ($days as $dayIndex => $day) {
+            foreach ($day['expenses'] as $expenseIndex => $expense) {
+                if ($expense['payment_mode'] !== TravelExpenseReportExpense::PAYMENT_PAY_FOR_OTHERS) {
+                    continue;
+                }
+
+                if (! in_array($expense['category'], TravelExpenseReportExpense::FIXED_CATEGORIES, true)) {
+                    continue;
+                }
+
+                if (($expense['currency'] ?? 'IDR') !== $this->orderCurrency($order)) {
+                    continue;
+                }
+
+                $days[$dayIndex]['expenses'][$expenseIndex]['eligible_amount'] = $this->payForOthersEligibleAmount($user, $order, $expense);
+            }
+        }
+
+        return $days;
+    }
+
+    private function orderCurrency(TravelOrder $order): string
+    {
+        if ($order->currency) {
+            return $order->currency;
+        }
+
+        $region = $order->region_id ? MasterRegion::find($order->region_id) : null;
+
+        return $region?->currency ?? 'IDR';
+    }
+
+    private function payForOthersEligibleAmount(User $payer, TravelOrder $order, array $expense): ?float
+    {
+        $regionId = $order->region_id;
+
+        if (! $regionId) {
+            return null;
+        }
+
+        $currency = $expense['currency'] ?? 'IDR';
+        $people = array_merge([$payer->id], array_map('intval', $expense['paid_for'] ?? []));
+        $config = $this->terConfig->get($regionId);
+
+        // Telephone & Dinner at Hotel: rate flat per region (bukan per grade) x jumlah orang
+        if ($expense['category'] === 'telephone') {
+            $rate = $config['personal_phone'] ?? null;
+
+            return $rate && ($rate['currency'] ?? 'IDR') === $currency && $rate['per_day'] !== null
+                ? round(min((float) ($expense['actual_amount'] ?? 0), (float) $rate['per_day'] * count($people)), 2)
+                : null;
+        }
+
+        if ($expense['category'] === 'dinner' && ($expense['dinner_type'] ?? '') === 'Dinner at Hotel') {
+            $rate = $config['hotel_dinner'] ?? null;
+
+            return $rate && ($rate['currency'] ?? 'IDR') === $currency && $rate['per_day'] !== null
+                ? round(min((float) ($expense['actual_amount'] ?? 0), (float) $rate['per_day'] * count($people)), 2)
+                : null;
+        }
+
+        // Breakfast/lunch/dinner reguler & pocket money: rate per grade masing-masing orang
+        $date = $order->departure_date?->toDateString() ?? now()->toDateString();
+        $total = 0.0;
+
+        foreach ($people as $userId) {
+            $grade = MasterEmployee::where('user_id', $userId)->value('grade');
+
+            if ($grade === null) {
+                return null;
+            }
+
+            $limits = $this->rateLimits->getLimits($regionId, $order->travel_to, (int) $grade, 1, $date);
+
+            if (! $limits) {
+                return null;
+            }
+
+            if ($expense['category'] === 'pocket_money') {
+                $total += (float) $limits['daily_allowance'];
+
+                continue;
+            }
+
+            // meal_basis at_cost -> tidak ada angka rate yang bisa dihitung
+            if ($limits['meal_limit_per_meal'] === null) {
+                return null;
+            }
+
+            $total += (float) $limits['meal_limit_per_meal'];
+        }
+
+        return round(min((float) ($expense['actual_amount'] ?? 0), $total), 2);
+    }
+
+    // Rate pay_for_others untuk form TER group: jatah per anggota (grade masing-masing) + rate flat per region.
+    // Dipakai frontend menghitung eligible live saat memilih Pay for Others - angka sama dengan hitungan backend saat save.
+    public function payForOthersRates(User $user, int $travelOrderId): array
+    {
+        $order = $this->repository->findClaimableTravelOrderFor($user, $travelOrderId);
+        $regionId = $order->region_id;
+
+        if (! $regionId) {
+            return ['currency' => 'IDR', 'members' => [], 'telephone_per_day' => null, 'hotel_dinner_per_day' => null];
+        }
+
+        $order->loadMissing('group.members');
+        $config = $this->terConfig->get($regionId);
+        $date = $order->departure_date?->toDateString() ?? now()->toDateString();
+
+        $memberIds = $order->travel_order_group_id && $order->group
+            ? $order->group->members->pluck('user_id')->map(fn ($id) => (int) $id)->all()
+            : [];
+
+        $members = [];
+        foreach (array_values(array_unique(array_merge([(int) $user->id], $memberIds))) as $id) {
+            $grade = MasterEmployee::where('user_id', $id)->value('grade');
+            $limits = $grade !== null ? $this->rateLimits->getLimits($regionId, $order->travel_to, (int) $grade, 1, $date) : null;
+
+            $members[$id] = $limits ? [
+                'grade' => (int) $grade,
+                'meal_limit_per_meal' => $limits['meal_limit_per_meal'],
+                'daily_allowance' => $limits['daily_allowance'],
+            ] : null;
+        }
+
+        return [
+            'currency' => $this->orderCurrency($order),
+            'telephone_per_day' => $config['personal_phone']['per_day'] ?? null,
+            'telephone_currency' => $config['personal_phone']['currency'] ?? null,
+            'hotel_dinner_per_day' => $config['hotel_dinner']['per_day'] ?? null,
+            'hotel_dinner_currency' => $config['hotel_dinner']['currency'] ?? null,
+            'members' => $members,
         ];
     }
 

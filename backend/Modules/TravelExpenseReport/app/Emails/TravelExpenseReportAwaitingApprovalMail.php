@@ -14,8 +14,7 @@ class TravelExpenseReportAwaitingApprovalMail extends Mailable
     public function __construct(
         public TravelExpenseReport $report,
         public string $stageName
-    ) {
-    }
+    ) {}
 
     public function build(): self
     {
