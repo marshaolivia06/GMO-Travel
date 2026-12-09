@@ -5,6 +5,8 @@ namespace Modules\MasterManagement\Providers;
 use Illuminate\Console\Scheduling\Schedule;
 use Modules\MasterManagement\Repositories\CategoryRepository;
 use Modules\MasterManagement\Repositories\CategoryRepositoryInterface;
+use Modules\MasterManagement\Repositories\MasterEmployeeRepository;
+use Modules\MasterManagement\Repositories\MasterEmployeeRepositoryInterface;
 use Nwidart\Modules\Support\ModuleServiceProvider;
 
 class MasterManagementServiceProvider extends ModuleServiceProvider
@@ -41,6 +43,7 @@ class MasterManagementServiceProvider extends ModuleServiceProvider
         parent::register();
 
         $this->app->bind(CategoryRepositoryInterface::class, CategoryRepository::class);
+        $this->app->bind(MasterEmployeeRepositoryInterface::class, MasterEmployeeRepository::class);
     }
 
     /**
