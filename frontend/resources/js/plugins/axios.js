@@ -1,4 +1,5 @@
 import axiosLib from 'axios'
+import { getStoredToken } from '../utils/token-storage'
 
 export const http = axiosLib.create({
   baseURL: `${import.meta.env.VITE_API_BASE_URL}/api`,
@@ -27,7 +28,7 @@ export function provideHttpDeps(value) {
 }
 
 http.interceptors.request.use(config => {
-  const token = localStorage.getItem('token')
+  const token = getStoredToken()
   if (token && !config.headers.Authorization)
     config.headers.Authorization = `Bearer ${token}`
 

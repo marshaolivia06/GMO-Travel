@@ -2,11 +2,12 @@ import { defineStore } from 'pinia'
 import { http as axios } from '../plugins/axios'
 import { router } from '../plugins/router'
 import { useToastStore } from './toast'
+import { clearStoredToken, getStoredToken, storeToken } from '../utils/token-storage'
 
 export const useAuthStore = defineStore('auth', {
   state: () => ({
     user: null,
-    token: localStorage.getItem('token'),
+    token: getStoredToken(),
   }),
 
   getters: {
@@ -20,7 +21,7 @@ export const useAuthStore = defineStore('auth', {
       const { data } = await axios.post('/login', { email, password }, { silent: true })
 
       this.token = data.token
-      localStorage.setItem('token', data.token)
+      storeToken(data.token)
       this.user = data.user
       useToastStore().success(`Login successful! Welcome back, ${data.user.name}.`)
     },
@@ -51,7 +52,7 @@ export const useAuthStore = defineStore('auth', {
     clearSession() {
       this.user = null
       this.token = null
-      localStorage.removeItem('token')
+      clearStoredToken()
       localStorage.removeItem('user')
     },
 

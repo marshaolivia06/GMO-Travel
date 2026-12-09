@@ -325,7 +325,7 @@ const close = () => emit('update:modelValue', false)
           <VRow>
             <VCol cols="12" md="6">
               <div class="text-subtitle-2 font-weight-bold mb-2">Departure Legs</div>
-              <VDataTable :headers="legHeaders" :items="departureLegs" hide-default-footer density="comfortable" no-data-text="No departure legs" class="bg-white rounded-lg">
+              <VDataTable :headers="legHeaders" :items="departureLegs" :items-per-page="-1" hide-default-footer density="comfortable" no-data-text="No departure legs" class="bg-white rounded-lg">
                 <template #item.name="{ item }"><div class="text-body-2 font-weight-bold">{{ item.name }}</div><div class="text-caption text-medium-emphasis">{{ item.role }}</div></template>
                 <template #item.date="{ item }"><span class="text-caption text-medium-emphasis text-no-wrap">{{ item.date }}</span></template>
                 <template #item.route="{ item }"><div class="text-body-2 font-weight-medium text-no-wrap">{{ item.route }}</div></template>
@@ -334,7 +334,7 @@ const close = () => emit('update:modelValue', false)
             </VCol>
             <VCol cols="12" md="6">
               <div class="text-subtitle-2 font-weight-bold mb-2">Return Legs</div>
-              <VDataTable :headers="legHeaders" :items="returnLegs" hide-default-footer density="comfortable" no-data-text="No return legs" class="bg-white rounded-lg">
+              <VDataTable :headers="legHeaders" :items="returnLegs" :items-per-page="-1" hide-default-footer density="comfortable" no-data-text="No return legs" class="bg-white rounded-lg">
                 <template #item.name="{ item }"><div class="text-body-2 font-weight-bold">{{ item.name }}</div><div class="text-caption text-medium-emphasis">{{ item.role }}</div></template>
                 <template #item.date="{ item }"><span class="text-caption text-medium-emphasis text-no-wrap">{{ item.date }}</span></template>
                 <template #item.route="{ item }"><div class="text-body-2 font-weight-medium text-no-wrap">{{ item.route }}</div></template>
@@ -418,7 +418,7 @@ const close = () => emit('update:modelValue', false)
             <VRow>
               <VCol cols="12" md="6">
                 <div class="text-subtitle-2 font-weight-bold mb-2">Departure Schedule</div>
-                <VDataTable :headers="scheduleHeaders" :items="departureScheduleRows" hide-default-footer density="comfortable" no-data-text="No departure schedule" class="bg-grey-lighten-4 rounded-lg">
+                <VDataTable :headers="scheduleHeaders" :items="departureScheduleRows" :items-per-page="-1" hide-default-footer density="comfortable" no-data-text="No departure schedule" class="bg-grey-lighten-4 rounded-lg">
                   <template #item.name="{ item }"><div class="text-body-2 font-weight-bold">{{ item.name }}</div><div class="text-caption text-medium-emphasis">{{ item.role }}</div></template>
                   <template #item.originalDate="{ item }"><span class="text-body-2 text-no-wrap">{{ item.originalDate }}</span></template>
                   <template #item.rescheduleDate="{ item }"><VTextField v-if="editingSchedule" v-model="scheduleForm[item.id]" type="date" variant="outlined" density="compact" hide-details :disabled="processing" /><span v-else class="text-body-2 text-no-wrap">{{ item.rescheduleDate || '-' }}</span></template>
@@ -426,7 +426,7 @@ const close = () => emit('update:modelValue', false)
               </VCol>
               <VCol cols="12" md="6">
                 <div class="text-subtitle-2 font-weight-bold mb-2">Return Schedule</div>
-                <VDataTable :headers="scheduleHeaders" :items="returnScheduleRows" hide-default-footer density="comfortable" no-data-text="No return schedule" class="bg-grey-lighten-4 rounded-lg">
+                <VDataTable :headers="scheduleHeaders" :items="returnScheduleRows" :items-per-page="-1" hide-default-footer density="comfortable" no-data-text="No return schedule" class="bg-grey-lighten-4 rounded-lg">
                   <template #item.name="{ item }"><div class="text-body-2 font-weight-bold">{{ item.name }}</div><div class="text-caption text-medium-emphasis">{{ item.role }}</div></template>
                   <template #item.originalDate="{ item }"><span class="text-body-2 text-no-wrap">{{ item.originalDate }}</span></template>
                   <template #item.rescheduleDate="{ item }"><VTextField v-if="editingSchedule" v-model="scheduleForm[item.id]" type="date" variant="outlined" density="compact" hide-details :disabled="processing" /><span v-else class="text-body-2 text-no-wrap">{{ item.rescheduleDate || '-' }}</span></template>
@@ -441,7 +441,7 @@ const close = () => emit('update:modelValue', false)
           <div class="bg-grey-lighten-4 px-4 py-3"><div class="text-subtitle-2 font-weight-bold">Ticket Cancellation &amp; Refund</div><div class="text-caption text-medium-emphasis">Available for company-booked tickets after GMO processing.</div></div>
           <VDivider />
           <VCardText class="pa-4">
-            <VDataTable :headers="cancellationHeaders" :items="cancellationRows" hide-default-footer density="comfortable" no-data-text="No travel legs" class="bg-grey-lighten-4 rounded-lg">
+            <VDataTable :headers="cancellationHeaders" :items="cancellationRows" :items-per-page="-1" hide-default-footer density="comfortable" no-data-text="No travel legs" class="bg-grey-lighten-4 rounded-lg">
               <template #item.traveler="{ item }"><div class="text-body-2 font-weight-bold">{{ item.traveler.name }}</div><div class="text-caption text-medium-emphasis">{{ item.traveler.role }}</div></template>
               <template #item.direction="{ item }"><VChip size="small" variant="tonal" :color="item.direction === 'departure' ? 'primary' : 'info'" class="text-capitalize">{{ item.direction }}</VChip></template>
               <template #item.date="{ item }"><span class="text-body-2 text-no-wrap">{{ item.date }}</span></template>

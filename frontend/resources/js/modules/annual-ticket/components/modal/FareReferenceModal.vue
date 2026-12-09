@@ -110,7 +110,7 @@ const onProcess = () => {
           <VRow>
             <VCol cols="12" md="6">
               <div class="text-subtitle-1 font-weight-bold mb-2">Departure Legs</div>
-              <VDataTable :headers="legHeaders" :items="departureLegs" hide-default-footer density="comfortable" no-data-text="No departure legs" class="bg-white rounded-lg">
+              <VDataTable :headers="legHeaders" :items="departureLegs" :items-per-page="-1" hide-default-footer density="comfortable" no-data-text="No departure legs" class="bg-white rounded-lg">
                 <template #item.name="{ item }"><div class="text-body-2 font-weight-bold">{{ item.name }}</div><div class="text-caption text-medium-emphasis">{{ item.role }}</div></template>
                 <template #item.date="{ item }"><span class="text-caption text-medium-emphasis text-no-wrap">{{ item.date }}</span></template>
                 <template #item.route="{ item }"><div class="text-body-2 font-weight-medium text-no-wrap">{{ item.route }}</div></template>
@@ -119,7 +119,7 @@ const onProcess = () => {
             </VCol>
             <VCol cols="12" md="6">
               <div class="text-subtitle-1 font-weight-bold mb-2">Return Legs</div>
-              <VDataTable :headers="legHeaders" :items="returnLegs" hide-default-footer density="comfortable" no-data-text="No return legs" class="bg-white rounded-lg">
+              <VDataTable :headers="legHeaders" :items="returnLegs" :items-per-page="-1" hide-default-footer density="comfortable" no-data-text="No return legs" class="bg-white rounded-lg">
                 <template #item.name="{ item }"><div class="text-body-2 font-weight-bold">{{ item.name }}</div><div class="text-caption text-medium-emphasis">{{ item.role }}</div></template>
                 <template #item.date="{ item }"><span class="text-caption text-medium-emphasis text-no-wrap">{{ item.date }}</span></template>
                 <template #item.route="{ item }"><div class="text-body-2 font-weight-medium text-no-wrap">{{ item.route }}</div></template>
