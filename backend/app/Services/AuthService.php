@@ -19,7 +19,7 @@ class AuthService
         }
 
         $user = Auth::guard('web')->user();
-        $token = $user->createToken('auth-token')->plainTextToken;
+        $token = $user->createToken('auth-token', expiresAt: now()->addDays(7))->plainTextToken;
 
         return [
             'user' => $this->userPayload($user),
