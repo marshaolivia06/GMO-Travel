@@ -2,6 +2,7 @@
 
 namespace Modules\UserManagement\Http\Controllers;
 
+use App\Helpers\AuditLog;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -62,6 +63,8 @@ class UserManagementController extends Controller
         ]);
 
         $user->assignRole($role);
+
+        AuditLog::record('user-management.user_created', ['actor_id' => auth()->id(), 'user_id' => $user->id, 'email' => $validated['email'], 'role' => $validated['role']]);
 
         return response()->json([
             'message' => 'User created successfully.',
@@ -143,6 +146,8 @@ class UserManagementController extends Controller
             $user->syncRoles([$role]);
         }
 
+        AuditLog::record('user-management.user_updated', ['actor_id' => auth()->id(), 'user_id' => $user->id]);
+
         return response()->json([
             'message' => 'User updated successfully.',
             'data' => $user
@@ -156,6 +161,8 @@ class UserManagementController extends Controller
         $user->roles()->detach();
 
         $user->delete();
+
+        AuditLog::record('user-management.user_deleted', ['actor_id' => auth()->id(), 'user_id' => $user->id]);
 
         return response()->json([
             'message' => 'User deleted successfully.',
@@ -206,6 +213,8 @@ class UserManagementController extends Controller
 
             $role->syncPermissions($permissions);
         }
+
+        AuditLog::record('user-management.role_created', ['actor_id' => auth()->id(), 'role_id' => $role->id, 'role' => $validated['name']]);
 
         return response()->json([
             'message' => 'Role created successfully.',
@@ -261,6 +270,8 @@ class UserManagementController extends Controller
             $role->syncPermissions($permissions);
         }
     
+        AuditLog::record('user-management.role_updated', ['actor_id' => auth()->id(), 'role_id' => $role->id]);
+
         return response()->json([
             'message' => 'Role updated successfully.',
             'data' => $role
@@ -276,6 +287,8 @@ class UserManagementController extends Controller
         $role->permissions()->detach();
 
         $role->delete();
+
+        AuditLog::record('user-management.role_deleted', ['actor_id' => auth()->id(), 'role_id' => $role->id]);
 
         return response()->json([
             'message' => 'Role deleted successfully.',
@@ -312,6 +325,8 @@ class UserManagementController extends Controller
             'module' => $validated['module'],
             'guard_name' => 'web',
         ]);
+
+        AuditLog::record('user-management.permission_created', ['actor_id' => auth()->id(), 'permission_id' => $permission->id, 'permission' => $validated['name']]);
 
         return response()->json([
             'message' => 'Permission created successfully.',
@@ -411,6 +426,8 @@ class UserManagementController extends Controller
                 }
             }
     
+            AuditLog::record('user-management.permission_synced', ['actor_id' => auth()->id(), 'old_module' => $oldModule, 'module' => $newModule, 'actions' => $actions]);
+
             return response()->json([
                 'message' => 'Permission updated successfully.',
                 'data' => Permission::where('module', $newModule)
@@ -445,6 +462,8 @@ class UserManagementController extends Controller
             'guard_name' => 'web',
         ]);
 
+        AuditLog::record('user-management.permission_updated', ['actor_id' => auth()->id(), 'permission_id' => $permission->id]);
+
         return response()->json([
             'message' =>
                 'Permission updated successfully.',
@@ -460,6 +479,8 @@ class UserManagementController extends Controller
             ->detach();
 
         $permission->delete();
+
+        AuditLog::record('user-management.permission_deleted', ['actor_id' => auth()->id(), 'permission_id' => $permission->id]);
 
         return response()->json([
             'message' =>

@@ -2,6 +2,7 @@
 
 namespace Modules\AuthorityMatrix\Http\Controllers;
 
+use App\Helpers\AuditLog;
 use App\Http\Controllers\Controller;
 use Modules\AuthorityMatrix\Http\Requests\StoreAuthorityMatrixRequest;
 use Modules\AuthorityMatrix\Http\Requests\UpdateAuthorityMatrixRequest;
@@ -20,6 +21,8 @@ class AuthorityMatrixController extends Controller
     {
         $matrix = $this->service->create($request->validated());
 
+        AuditLog::record('authority-matrix.created', ['actor_id' => auth()->id(), 'matrix_id' => $matrix->id]);
+
         return response()->json([
             'message' => 'Authority Matrix created successfully.',
             'data' => $matrix,
@@ -37,6 +40,8 @@ class AuthorityMatrixController extends Controller
     {
         $matrix = $this->service->update($id, $request->validated());
 
+        AuditLog::record('authority-matrix.updated', ['actor_id' => auth()->id(), 'matrix_id' => $matrix->id]);
+
         return response()->json([
             'message' => 'Authority Matrix updated successfully.',
             'data' => $matrix,
@@ -46,6 +51,8 @@ class AuthorityMatrixController extends Controller
     public function destroy($id)
     {
         $this->service->delete($id);
+
+        AuditLog::record('authority-matrix.deleted', ['actor_id' => auth()->id(), 'matrix_id' => $id]);
 
         return response()->json([
             'message' => 'Authority Matrix deleted successfully.',

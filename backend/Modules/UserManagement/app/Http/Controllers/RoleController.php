@@ -7,6 +7,7 @@ namespace Modules\UserManagement\Http\Controllers;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use App\Helpers\AuditLog;
 use Modules\UserManagement\Repositories\RoleRepository;
 
 class RoleController extends Controller
@@ -60,6 +61,8 @@ class RoleController extends Controller
         'permissions' => $data['permissions'] ?? [],
     ]);
 
+    AuditLog::record('user-management.role_created', ['actor_id' => auth()->id(), 'role' => $data['name']]);
+
     return response()->json($role, 201);
 }
 
@@ -85,12 +88,16 @@ class RoleController extends Controller
 
         $role = $this->roleRepository->update($id, $data);
 
+        AuditLog::record('user-management.role_updated', ['actor_id' => auth()->id(), 'role_id' => $id]);
+
         return response()->json($role);
     }
 
     public function destroy(int $id): JsonResponse
     {
         $this->roleRepository->delete($id);
+
+        AuditLog::record('user-management.role_deleted', ['actor_id' => auth()->id(), 'role_id' => $id]);
 
         return response()->json([
             'message' => 'Role deleted successfully.',
