@@ -1,7 +1,7 @@
 <script setup>
 import { HorizontalNav } from '@layouts/components'
 
-// ℹ️ Using import from `@layouts` causing build to hangup
+// Using import from `@layouts` causing build to hangup
 
 // import { useLayouts } from '@layouts'
 import { useLayoutConfigStore } from '@layouts/stores/config'
@@ -26,13 +26,13 @@ const configStore = useLayoutConfigStore()
       class="layout-navbar-and-nav-container"
       :class="configStore.isNavbarBlurEnabled && 'header-blur'"
     >
-      <!-- 👉 Navbar -->
+      <!-- Navbar -->
       <div class="layout-navbar">
         <div class="navbar-content-container">
           <slot name="navbar" />
         </div>
       </div>
-      <!-- 👉 Navigation -->
+      <!-- Navigation -->
       <div class="layout-horizontal-nav">
         <div class="horizontal-nav-content-container">
           <HorizontalNav :nav-items="navItems" />
@@ -44,7 +44,7 @@ const configStore = useLayoutConfigStore()
       <slot />
     </main>
 
-    <!-- 👉 Footer -->
+    <!-- Footer -->
     <footer class="layout-footer">
       <div class="footer-content-container">
         <slot name="footer" />
@@ -75,25 +75,25 @@ const configStore = useLayoutConfigStore()
       z-index: variables.$layout-horizontal-nav-layout-navbar-z-index;
       block-size: variables.$layout-horizontal-nav-navbar-height;
 
-      // ℹ️ For now we are not independently managing navbar and horizontal nav so we won't use below style to avoid conflicting with combo style of navbar and horizontal nav
+      // For now we are not independently managing navbar and horizontal nav so we won't use below style to avoid conflicting with combo style of navbar and horizontal nav
       // If we add independent style of navbar & horizontal nav then we have to add :not for avoiding conflict with combo styles
       // .layout-navbar-sticky & {
       //   @extend %layout-navbar-sticky;
       // }
 
-      // ℹ️ For now we are not independently managing navbar and horizontal nav so we won't use below style to avoid conflicting with combo style of navbar and horizontal nav
+      // For now we are not independently managing navbar and horizontal nav so we won't use below style to avoid conflicting with combo style of navbar and horizontal nav
       // If we add independent style of navbar & horizontal nav then we have to add :not for avoiding conflict with combo styles
       // .layout-navbar-hidden & {
       //   @extend %layout-navbar-hidden;
       // }
     }
 
-    // 👉 Navbar
+    // Navbar
     .navbar-content-container {
       @include mixins.boxed-content;
     }
 
-    // 👉   Content height fixed
+    // Content height fixed
     &.layout-content-height-fixed {
       max-block-size: 100dvh;
 
@@ -107,7 +107,7 @@ const configStore = useLayoutConfigStore()
       }
     }
 
-    // 👉 Footer
+    // Footer
     // Boxed content
     .layout-footer {
       .footer-content-container {
@@ -132,7 +132,7 @@ const configStore = useLayoutConfigStore()
   }
 }
 
-// 👉 Horizontal nav nav
+// Horizontal nav nav
 .layout-horizontal-nav {
   z-index: variables.$layout-horizontal-nav-z-index;
 

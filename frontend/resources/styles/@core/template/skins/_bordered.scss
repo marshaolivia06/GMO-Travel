@@ -11,7 +11,7 @@ $header: ".layout-navbar";
 .skin--bordered {
   // vertical nav
   .layout-nav-type-vertical {
-    // ℹ️ We have special case in sneat + bordered layout where we don't want shadow when vertical nav is mini & hovered due to floating header action buttons
+    // We have special case in sneat + bordered layout where we don't want shadow when vertical nav is mini & hovered due to floating header action buttons
     .layout-vertical-nav {
       box-shadow: none !important;
 

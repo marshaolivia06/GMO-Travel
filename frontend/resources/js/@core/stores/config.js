@@ -6,7 +6,7 @@ import { themeConfig } from '@themeConfig'
 export const useConfigStore = defineStore('config', () => {
   const theme = cookieRef('theme', themeConfig.app.theme)
 
-  // ℹ️ Required by @core/initCore.js's _handleSkinChanges — keep even though
+  // Required by @core/initCore.js's _handleSkinChanges - keep even though
   // this app doesn't expose a skin switcher UI.
   const skin = cookieRef('skin', themeConfig.app.skin)
 

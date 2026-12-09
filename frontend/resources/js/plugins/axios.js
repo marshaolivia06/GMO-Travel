@@ -16,7 +16,7 @@ export const http = axiosLib.create({
  *   axios -> plugins/router -> stores/auth -> axios
  *
  * Modul ini WAJIB tetap leaf (tidak meng-import apa pun dari app), karena
- * `http` adalah const yang dipakai seluruh service layer — kalau ikut dalam
+ * `http` adalah const yang dipakai seluruh service layer - kalau ikut dalam
  * siklus, satu pemakaian di level module saja akan memunculkan
  * "Cannot access 'http' before initialization".
  */

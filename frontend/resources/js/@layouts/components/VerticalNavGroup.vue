@@ -30,7 +30,7 @@ const router = useRouter()
 const configStore = useLayoutConfigStore()
 const hideTitleAndBadge = configStore.isVerticalNavMini()
 
-/*ℹ️ We provided default value `ref(false)` because inject will return `T | undefined`
+/* We provided default value `ref(false)` because inject will return `T | undefined`
 Docs: https://vuejs.org/api/composition-api-dependency-injection.html#inject
 */
 const isVerticalNavHovered = inject(injectionKeyIsVerticalNavHovered, ref(false))
@@ -111,7 +111,7 @@ watch(openGroups, val => {
   isGroupActive.value = isActive
 }, { deep: true })
 
-// ℹ️ Previously instead of below watcher we were using two individual watcher for `isVerticalNavHovered`, `isVerticalNavCollapsed` & `isLessThanOverlayNavBreakpoint`
+// Previously instead of below watcher we were using two individual watcher for `isVerticalNavHovered`, `isVerticalNavCollapsed` & `isLessThanOverlayNavBreakpoint`
 watch(configStore.isVerticalNavMini(isVerticalNavHovered), val => {
   isGroupOpen.value = val ? false : isGroupActive.value
 })
@@ -147,7 +147,7 @@ watch(configStore.isVerticalNavMini(isVerticalNavHovered), val => {
         :is="TransitionGroup"
         name="transition-slide-x"
       >
-        <!-- 👉 Title -->
+        <!-- Title -->
         <Component
           :is="layoutConfig.app.i18n.enable ? 'i18n-t' : 'span'"
           v-bind="getDynamicI18nProps(item.title, 'span')"
@@ -158,7 +158,7 @@ watch(configStore.isVerticalNavMini(isVerticalNavHovered), val => {
           {{ item.title }}
         </Component>
 
-        <!-- 👉 Badge -->
+        <!-- Badge -->
         <Component
           :is="layoutConfig.app.i18n.enable ? 'i18n-t' : 'span'"
           v-bind="getDynamicI18nProps(item.badgeContent, 'span')"

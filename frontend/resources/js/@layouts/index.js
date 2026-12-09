@@ -2,7 +2,7 @@ import { layoutConfig } from '@layouts/config'
 import { cookieRef, useLayoutConfigStore } from '@layouts/stores/config'
 import { _setDirAttr } from '@layouts/utils'
 
-// 🔌 Plugin
+// Plugin
 export const createLayouts = userConfig => {
   return () => {
     const configStore = useLayoutConfigStore()

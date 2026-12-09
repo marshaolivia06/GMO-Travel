@@ -63,7 +63,7 @@ const _syncInitialLoaderTheme = () => {
   const vuetifyTheme = useTheme()
 
   watch(() => useConfigStore().theme, () => {
-    // ℹ️ We are not using theme.current.colors.surface because watcher is independent and when this watcher is ran `theme` computed is not updated
+    // We are not using theme.current.colors.surface because watcher is independent and when this watcher is ran `theme` computed is not updated
     useStorage(namespaceConfig('initial-loader-bg'), null).value = vuetifyTheme.current.value.colors.surface
     useStorage(namespaceConfig('initial-loader-color'), null).value = vuetifyTheme.current.value.colors.primary
   }, { immediate: true })
@@ -73,7 +73,7 @@ const initCore = () => {
   _syncInitialLoaderTheme()
   _handleSkinChanges()
 
-  // ℹ️ We don't want to trigger i18n in SK
+  // We don't want to trigger i18n in SK
   if (themeConfig.app.i18n.enable)
     _syncAppRtl()
 }

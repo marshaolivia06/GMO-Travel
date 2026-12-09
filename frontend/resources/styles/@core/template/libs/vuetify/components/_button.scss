@@ -4,11 +4,11 @@
 @use "@core-scss/template/mixins" as templateMixins;
 @use "@configured-variables" as variables;
 
-/* 👉 Button
+/* Button
  Above map but opacity values as key and variant as value */
 
 body .v-btn {
-  // ℹ️ This is necessary because as we have darker overlay on hover for elevated variant, button text doesn't get dimmed
+  // This is necessary because as we have darker overlay on hover for elevated variant, button text doesn't get dimmed
   // This style is already applied to `.v-icon`
   .v-btn__content {
     z-index: 0;

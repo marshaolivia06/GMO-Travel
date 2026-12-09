@@ -9,7 +9,7 @@ $divider-gap: 0.75rem;
   .layout-vertical-nav {
     @include elevation.elevation(4);
 
-    // 👉 Nav header
+    // Nav header
     .nav-header {
       margin-block-start: variables.$vertical-nav-header-margin-top;
 
@@ -32,7 +32,7 @@ $divider-gap: 0.75rem;
     .nav-items {
       padding-block-start: 0.25rem;
 
-      // ℹ️ Reduce with width of the thumb in vertical nav menu so we can clearly see active indicator
+      // Reduce with width of the thumb in vertical nav menu so we can clearly see active indicator
       .ps__thumb-y {
         inline-size: 0.125rem;
       }
@@ -75,7 +75,7 @@ $divider-gap: 0.75rem;
       }
     }
 
-    // 👉 Vertical nav link
+    // Vertical nav link
     .nav-group {
       .nav-link {
         > .router-link-exact-active {

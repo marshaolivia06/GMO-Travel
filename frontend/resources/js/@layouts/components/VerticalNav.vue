@@ -46,7 +46,7 @@ const resolveNavItemComponent = item => {
   return VerticalNavLink
 }
 
-/*ℹ️ Close overlay side when route is changed
+/* Close overlay side when route is changed
 Close overlay vertical nav when link is clicked
 */
 const route = useRoute()
@@ -80,7 +80,7 @@ const hideTitleAndIcon = configStore.isVerticalNavMini(isHovered)
       },
     ]"
   >
-    <!-- 👉 Header -->
+    <!-- Header -->
     <div class="nav-header">
       <slot name="nav-header">
         <RouterLink
@@ -98,7 +98,7 @@ const hideTitleAndIcon = configStore.isVerticalNavMini(isHovered)
             </h1>
           </Transition>
         </RouterLink>
-        <!-- 👉 Vertical nav actions -->
+        <!-- Vertical nav actions -->
         <!-- Show toggle collapsible in >md and close button in <md -->
         <div class="header-action">
           <Component
@@ -171,7 +171,7 @@ const hideTitleAndIcon = configStore.isVerticalNavMini(isHovered)
 @use "@configured-variables" as variables;
 @use "@layouts/styles/mixins";
 
-// 👉 Vertical Nav
+// Vertical Nav
 .layout-vertical-nav {
   position: fixed;
   z-index: variables.$layout-vertical-nav-z-index;
@@ -209,10 +209,10 @@ const hideTitleAndIcon = configStore.isVerticalNavMini(isHovered)
   .nav-items {
     block-size: 100%;
 
-    // ℹ️ We no loner needs this overflow styles as perfect scrollbar applies it
+    // We no loner needs this overflow styles as perfect scrollbar applies it
     // overflow-x: hidden;
 
-    // // ℹ️ We used `overflow-y` instead of `overflow` to mitigate overflow x. Revert back if any issue found.
+    // // We used `overflow-y` instead of `overflow` to mitigate overflow x. Revert back if any issue found.
     // overflow-y: auto;
   }
 
@@ -223,7 +223,7 @@ const hideTitleAndIcon = configStore.isVerticalNavMini(isHovered)
     white-space: nowrap;
   }
 
-  // 👉 Collapsed
+  // Collapsed
   .layout-vertical-nav-collapsed & {
     &:not(.hovered) {
       inline-size: variables.$layout-vertical-nav-collapsed-width;

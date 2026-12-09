@@ -1,4 +1,4 @@
-// 👉 IsEmpty
+// IsEmpty
 export const isEmpty = value => {
   if (value === null || value === undefined || value === '')
     return true
@@ -6,20 +6,20 @@ export const isEmpty = value => {
   return !!(Array.isArray(value) && value.length === 0)
 }
 
-// 👉 IsNullOrUndefined
+// IsNullOrUndefined
 export const isNullOrUndefined = value => {
   return value === null || value === undefined
 }
 
-// 👉 IsEmptyArray
+// IsEmptyArray
 export const isEmptyArray = arr => {
   return Array.isArray(arr) && arr.length === 0
 }
 
-// 👉 IsObject
+// IsObject
 export const isObject = obj => obj !== null && !!obj && typeof obj === 'object' && !Array.isArray(obj)
 
-// 👉 IsToday
+// IsToday
 export const isToday = date => {
   const today = new Date()
 
