@@ -455,17 +455,14 @@ class TravelOrderBookingService
             }
 
             DB::transaction(function () use ($cancellation, $validated, $refundAmount, $nonRefundableAmount, $newPath, $user) {
-                $cancellation->reason = $validated['reason'];
-                $cancellation->refund_status = $validated['refund_status'];
-                $cancellation->refund_amount = $refundAmount;
-                $cancellation->non_refundable_amount = $nonRefundableAmount;
-                $cancellation->processed_by = $user->id;
-
-                if ($newPath) {
-                    $cancellation->confirmation_file = $newPath;
-                }
-
-                $cancellation->save();
+                $cancellation->fill([
+                    'reason' => $validated['reason'],
+                    'refund_status' => $validated['refund_status'],
+                    'refund_amount' => $refundAmount,
+                    'non_refundable_amount' => $nonRefundableAmount,
+                    'processed_by' => $user->id,
+                    ...($newPath ? ['confirmation_file' => $newPath] : []),
+                ])->save();
             });
         } catch (\Throwable $exception) {
             if ($newPath) {
