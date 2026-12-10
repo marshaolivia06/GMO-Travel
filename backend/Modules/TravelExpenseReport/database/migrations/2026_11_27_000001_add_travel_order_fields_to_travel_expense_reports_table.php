@@ -45,7 +45,7 @@ return new class extends Migration
      * (standar AnD) menyimpan enum Laravel sebagai VARCHAR + CHECK constraint.
      * Keduanya butuh DDL yang berbeda, jadi dipisah per driver.
      *
-     * @param list<string> $values
+     * @param  list<string>  $values
      */
     private function setClaimTypes(array $values): void
     {

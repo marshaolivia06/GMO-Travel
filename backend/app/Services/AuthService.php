@@ -11,7 +11,7 @@ use Modules\UserManagement\Models\User;
 class AuthService
 {
     /**
-     * @param array<string, mixed> $credentials
+     * @param  array<string, mixed>  $credentials
      * @return array<string, mixed>
      */
     public function login(array $credentials): array
