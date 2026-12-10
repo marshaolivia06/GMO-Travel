@@ -1,0 +1,159 @@
+deptrac:
+  skip_violations:
+    Modules\AnnualTicket\Models\AnnualTicket:
+      - Modules\UserManagement\Models\User
+    Modules\AnnualTicket\Models\AnnualTicketApproval:
+      - Modules\AuthorityMatrix\Models\AuthorityMatrixStep
+      - Modules\UserManagement\Models\User
+    Modules\AnnualTicket\Models\AnnualTicketEmail:
+      - Modules\UserManagement\Models\User
+    Modules\AnnualTicket\Repositories\AnnualTicketRepository:
+      - Modules\UserManagement\Models\User
+    Modules\AnnualTicket\Services\AnnualTicketApprovalService:
+      - Modules\AuthorityMatrix\Models\AuthorityMatrixStep
+      - Modules\AuthorityMatrix\Repositories\AuthorityMatrixRepository
+      - Modules\UserManagement\Models\User
+      - Modules\UserManagement\Repositories\UserRepository
+    Modules\AnnualTicket\Services\AnnualTicketService:
+      - Modules\MasterManagement\Models\Department
+      - Modules\MasterManagement\Models\MasterDivision
+      - Modules\MasterManagement\Models\Section
+      - Modules\MasterManagement\Repositories\DepartmentRepository
+      - Modules\MasterManagement\Repositories\MasterDivisionRepository
+      - Modules\MasterManagement\Repositories\SectionRepository
+      - Modules\UserManagement\Models\User
+    Modules\AnnualTicket\Services\MasterDependentService:
+      - Modules\UserManagement\Models\User
+    Modules\AuthorityMatrix\Models\AuthorityMatrix:
+      - Modules\UserManagement\Models\Role
+    Modules\AuthorityMatrix\Models\AuthorityMatrixStep:
+      - Modules\MasterManagement\Models\Department
+      - Modules\MasterManagement\Models\MasterDivision
+      - Modules\MasterManagement\Models\Section
+      - Modules\UserManagement\Models\Role
+      - Modules\UserManagement\Models\User
+    Modules\AuthorityMatrix\Repositories\AuthorityMatrixRepository:
+      - Modules\MasterManagement\Models\Section
+      - Modules\UserManagement\Models\User
+    Modules\AuthorityMatrix\Services\MatrixStepApproverResolver:
+      - Modules\MasterManagement\Models\Section
+      - Modules\MasterManagement\Repositories\DepartmentRepository
+      - Modules\MasterManagement\Repositories\MasterDivisionRepository
+      - Modules\MasterManagement\Repositories\SectionRepository
+      - Modules\UserManagement\Models\User
+      - Modules\UserManagement\Repositories\UserRepository
+    Modules\ExternalFormRequest\Models\ExternalFormApproval:
+      - Modules\UserManagement\Models\User
+    Modules\ExternalFormRequest\Models\ExternalFormEmail:
+      - Modules\UserManagement\Models\User
+    Modules\ExternalFormRequest\Models\ExternalFormRequest:
+      - Modules\UserManagement\Models\User
+    Modules\ExternalFormRequest\Repositories\ExternalFormRequestRepository:
+      - Modules\AuthorityMatrix\Models\AuthorityMatrix
+      - Modules\MasterManagement\Models\Department
+      - Modules\MasterManagement\Models\MasterDivision
+      - Modules\MasterManagement\Models\Section
+      - Modules\UserManagement\Models\User
+    Modules\ExternalFormRequest\Services\ExternalFormRequestService:
+      - Modules\UserManagement\Models\User
+    Modules\MasterManagement\Models\Department:
+      - Modules\UserManagement\Models\User
+    Modules\MasterManagement\Models\MasterEmployee:
+      - Modules\UserManagement\Repositories\UserRepository
+    Modules\MasterManagement\Models\Section:
+      - Modules\UserManagement\Models\User
+    Modules\MasterManagement\Models\SectionStaff:
+      - Modules\UserManagement\Models\User
+    Modules\MasterManagement\Repositories\DepartmentRepository:
+      - Modules\UserManagement\Models\User
+    Modules\MasterManagement\Repositories\MasterEmployeeRepository:
+      - Modules\UserManagement\Models\User
+    Modules\MasterManagement\Repositories\MasterEmployeeRepositoryInterface:
+      - Modules\UserManagement\Models\User
+    Modules\MasterManagement\Repositories\SectionRepository:
+      - Modules\UserManagement\Models\User
+    Modules\TravelExpenseReport\Models\TravelExpenseReport:
+      - Modules\AnnualTicket\Models\AnnualTicket
+      - Modules\TravelOrder\Models\TravelOrder
+      - Modules\UserManagement\Models\User
+    Modules\TravelExpenseReport\Models\TravelExpenseReportApproval:
+      - Modules\AuthorityMatrix\Models\AuthorityMatrixStep
+      - Modules\UserManagement\Models\User
+    Modules\TravelExpenseReport\Models\TravelExpenseReportExpense:
+      - Modules\UserManagement\Models\User
+    Modules\TravelExpenseReport\Repositories\OrganizationalRepository:
+      - Modules\AuthorityMatrix\Models\AuthorityMatrix
+      - Modules\MasterManagement\Models\Section
+      - Modules\UserManagement\Models\User
+    Modules\TravelExpenseReport\Repositories\TravelExpenseReportRepository:
+      - Modules\AnnualTicket\Models\AnnualTicket
+      - Modules\AuthorityMatrix\Services\MatrixStepApproverResolver
+      - Modules\TravelOrder\Models\TravelOrder
+      - Modules\UserManagement\Models\User
+    Modules\TravelExpenseReport\Services\TerConfigService:
+      - Modules\TravelOrder\Repositories\MasterRegionRepository
+    Modules\TravelExpenseReport\Services\TravelExpenseReportApprovalService:
+      - Modules\AuthorityMatrix\Services\MatrixStepApproverResolver
+      - Modules\MasterManagement\Models\Department
+      - Modules\MasterManagement\Models\MasterDivision
+      - Modules\MasterManagement\Models\Section
+      - Modules\MasterManagement\Repositories\DepartmentRepository
+      - Modules\MasterManagement\Repositories\MasterDivisionRepository
+      - Modules\MasterManagement\Repositories\SectionRepository
+      - Modules\UserManagement\Models\User
+      - Modules\UserManagement\Repositories\RoleRepository
+      - Modules\UserManagement\Repositories\UserRepository
+    Modules\TravelExpenseReport\Services\TravelExpenseReportService:
+      - Modules\AnnualTicket\Models\AnnualTicket
+      - Modules\MasterManagement\Repositories\DepartmentRepository
+      - Modules\MasterManagement\Repositories\MasterDivisionRepository
+      - Modules\MasterManagement\Repositories\MasterEmployeeRepository
+      - Modules\MasterManagement\Repositories\SectionRepository
+      - Modules\TravelOrder\Models\TravelOrder
+      - Modules\TravelOrder\Repositories\MasterRegionRepository
+      - Modules\TravelOrder\Services\MasterRateLimitService
+      - Modules\UserManagement\Models\User
+    Modules\TravelOrder\Models\TravelOrder:
+      - Modules\MasterManagement\Models\Department
+      - Modules\UserManagement\Models\User
+    Modules\TravelOrder\Models\TravelOrderApproval:
+      - Modules\AuthorityMatrix\Models\AuthorityMatrixStep
+      - Modules\UserManagement\Models\User
+    Modules\TravelOrder\Models\TravelOrderBookingCancellation:
+      - Modules\UserManagement\Models\User
+    Modules\TravelOrder\Models\TravelOrderEmail:
+      - Modules\UserManagement\Models\User
+    Modules\TravelOrder\Models\TravelOrderGroup:
+      - Modules\UserManagement\Models\User
+    Modules\TravelOrder\Models\TravelOrderGroupMember:
+      - Modules\UserManagement\Models\User
+    Modules\TravelOrder\Repositories\TravelOrderGroupRepository:
+      - Modules\MasterManagement\Models\Department
+      - Modules\MasterManagement\Models\Section
+    Modules\TravelOrder\Repositories\TravelOrderMatrixRepository:
+      - Modules\AuthorityMatrix\Models\AuthorityMatrix
+      - Modules\UserManagement\Models\User
+    Modules\TravelOrder\Repositories\TravelOrderRepository:
+      - Modules\MasterManagement\Models\MasterDivision
+    Modules\TravelOrder\Services\TravelOrderApprovalService:
+      - Modules\AuthorityMatrix\Services\MatrixStepApproverResolver
+      - Modules\MasterManagement\Repositories\DepartmentRepository
+      - Modules\MasterManagement\Repositories\MasterDivisionRepository
+      - Modules\UserManagement\Models\User
+      - Modules\UserManagement\Repositories\RoleRepository
+      - Modules\UserManagement\Repositories\UserRepository
+    Modules\TravelOrder\Services\TravelOrderBookingService:
+      - Modules\UserManagement\Models\User
+    Modules\TravelOrder\Services\TravelOrderService:
+      - Modules\MasterManagement\Repositories\DepartmentRepository
+      - Modules\MasterManagement\Repositories\MasterDivisionRepository
+      - Modules\MasterManagement\Repositories\SectionRepository
+      - Modules\UserManagement\Models\User
+      - Modules\UserManagement\Repositories\UserRepository
+    Modules\UserManagement\Models\User:
+      - Modules\MasterManagement\Models\MasterEmployee
+    Modules\UserManagement\Repositories\PermissionRepository:
+      - Modules\MasterManagement\Models\MasterEmployee
+    Modules\UserManagement\Repositories\UserRepository:
+      - Modules\MasterManagement\Models\Department
+      - Modules\MasterManagement\Models\Section
