@@ -10,6 +10,10 @@ use Modules\UserManagement\Models\User;
 
 class AuthService
 {
+    /**
+     * @param array<string, mixed> $credentials
+     * @return array<string, mixed>
+     */
     public function login(array $credentials): array
     {
         if (! Auth::guard('web')->once([...$credentials, 'status' => 1])) {
@@ -29,9 +33,10 @@ class AuthService
 
     public function logout(User $user): void
     {
-        $user->currentAccessToken()?->delete();
+        $user->currentAccessToken()->delete();
     }
 
+    /** @return array<string, mixed> */
     public function userPayload(User $user): array
     {
         $user->loadMissing('roles', 'permissions');
