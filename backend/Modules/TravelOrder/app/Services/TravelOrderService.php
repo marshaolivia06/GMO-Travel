@@ -20,6 +20,7 @@ use Modules\TravelOrder\Repositories\MasterRegionRepository;
 use Modules\TravelOrder\Repositories\TravelOrderAdvanceRepository;
 use Modules\TravelOrder\Repositories\TravelOrderGroupRepository;
 use Modules\TravelOrder\Repositories\TravelOrderRepository;
+use Modules\UserManagement\Models\User;
 use Modules\UserManagement\Repositories\UserRepository;
 
 class TravelOrderService

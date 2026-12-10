@@ -1,0 +1,3085 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 3
+			path: Modules/AnnualTicket/app/Services/AnnualTicketService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$roles\.$#'
+			identifier: property.notFound
+			count: 2
+			path: Modules/AnnualTicket/app/Services/AnnualTicketService.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Spatie\\Activitylog\\Models\\Activity\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: Modules/AnnualTicket/app/Services/AnnualTicketService.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,Spatie\\Activitylog\\Models\\Activity\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: Modules/AnnualTicket/app/Services/AnnualTicketService.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Support\\Collection\<int,array\<string, mixed\>\>\:\:all\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: Modules/AnnualTicket/app/Services/AnnualTicketService.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Support\\Collection\<int,array\<string, mixed\>\>\:\:values\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: Modules/AnnualTicket/app/Services/AnnualTicketService.php
+
+		-
+			message: '#^Method Modules\\AuthorityMatrix\\Http\\Controllers\\AuthorityMatrixController\:\:destroy\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: Modules/AuthorityMatrix/app/Http/Controllers/AuthorityMatrixController.php
+
+		-
+			message: '#^Method Modules\\AuthorityMatrix\\Http\\Controllers\\AuthorityMatrixController\:\:destroy\(\) has parameter \$id with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: Modules/AuthorityMatrix/app/Http/Controllers/AuthorityMatrixController.php
+
+		-
+			message: '#^Method Modules\\AuthorityMatrix\\Http\\Controllers\\AuthorityMatrixController\:\:index\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: Modules/AuthorityMatrix/app/Http/Controllers/AuthorityMatrixController.php
+
+		-
+			message: '#^Method Modules\\AuthorityMatrix\\Http\\Controllers\\AuthorityMatrixController\:\:show\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: Modules/AuthorityMatrix/app/Http/Controllers/AuthorityMatrixController.php
+
+		-
+			message: '#^Method Modules\\AuthorityMatrix\\Http\\Controllers\\AuthorityMatrixController\:\:show\(\) has parameter \$id with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: Modules/AuthorityMatrix/app/Http/Controllers/AuthorityMatrixController.php
+
+		-
+			message: '#^Method Modules\\AuthorityMatrix\\Http\\Controllers\\AuthorityMatrixController\:\:store\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: Modules/AuthorityMatrix/app/Http/Controllers/AuthorityMatrixController.php
+
+		-
+			message: '#^Method Modules\\AuthorityMatrix\\Http\\Controllers\\AuthorityMatrixController\:\:update\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: Modules/AuthorityMatrix/app/Http/Controllers/AuthorityMatrixController.php
+
+		-
+			message: '#^Method Modules\\AuthorityMatrix\\Http\\Controllers\\AuthorityMatrixController\:\:update\(\) has parameter \$id with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: Modules/AuthorityMatrix/app/Http/Controllers/AuthorityMatrixController.php
+
+		-
+			message: '#^Method Modules\\AuthorityMatrix\\Http\\Requests\\StoreAuthorityMatrixRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/AuthorityMatrix/app/Http/Requests/StoreAuthorityMatrixRequest.php
+
+		-
+			message: '#^Method Modules\\AuthorityMatrix\\Http\\Requests\\UpdateAuthorityMatrixRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/AuthorityMatrix/app/Http/Requests/UpdateAuthorityMatrixRequest.php
+
+		-
+			message: '#^Method Modules\\AuthorityMatrix\\Repositories\\AuthorityMatrixRepository\:\:all\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: Modules/AuthorityMatrix/app/Repositories/AuthorityMatrixRepository.php
+
+		-
+			message: '#^Method Modules\\AuthorityMatrix\\Repositories\\AuthorityMatrixRepository\:\:create\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: Modules/AuthorityMatrix/app/Repositories/AuthorityMatrixRepository.php
+
+		-
+			message: '#^Method Modules\\AuthorityMatrix\\Repositories\\AuthorityMatrixRepository\:\:create\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/AuthorityMatrix/app/Repositories/AuthorityMatrixRepository.php
+
+		-
+			message: '#^Method Modules\\AuthorityMatrix\\Repositories\\AuthorityMatrixRepository\:\:delete\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: Modules/AuthorityMatrix/app/Repositories/AuthorityMatrixRepository.php
+
+		-
+			message: '#^Method Modules\\AuthorityMatrix\\Repositories\\AuthorityMatrixRepository\:\:find\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: Modules/AuthorityMatrix/app/Repositories/AuthorityMatrixRepository.php
+
+		-
+			message: '#^Method Modules\\AuthorityMatrix\\Repositories\\AuthorityMatrixRepository\:\:find\(\) has parameter \$id with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: Modules/AuthorityMatrix/app/Repositories/AuthorityMatrixRepository.php
+
+		-
+			message: '#^Method Modules\\AuthorityMatrix\\Repositories\\AuthorityMatrixRepository\:\:update\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: Modules/AuthorityMatrix/app/Repositories/AuthorityMatrixRepository.php
+
+		-
+			message: '#^Method Modules\\AuthorityMatrix\\Repositories\\AuthorityMatrixRepository\:\:update\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/AuthorityMatrix/app/Repositories/AuthorityMatrixRepository.php
+
+		-
+			message: '#^Method Modules\\AuthorityMatrix\\Services\\AuthorityMatrixService\:\:create\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: Modules/AuthorityMatrix/app/Services/AuthorityMatrixService.php
+
+		-
+			message: '#^Method Modules\\AuthorityMatrix\\Services\\AuthorityMatrixService\:\:create\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/AuthorityMatrix/app/Services/AuthorityMatrixService.php
+
+		-
+			message: '#^Method Modules\\AuthorityMatrix\\Services\\AuthorityMatrixService\:\:delete\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: Modules/AuthorityMatrix/app/Services/AuthorityMatrixService.php
+
+		-
+			message: '#^Method Modules\\AuthorityMatrix\\Services\\AuthorityMatrixService\:\:delete\(\) has parameter \$id with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: Modules/AuthorityMatrix/app/Services/AuthorityMatrixService.php
+
+		-
+			message: '#^Method Modules\\AuthorityMatrix\\Services\\AuthorityMatrixService\:\:getAll\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: Modules/AuthorityMatrix/app/Services/AuthorityMatrixService.php
+
+		-
+			message: '#^Method Modules\\AuthorityMatrix\\Services\\AuthorityMatrixService\:\:getById\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: Modules/AuthorityMatrix/app/Services/AuthorityMatrixService.php
+
+		-
+			message: '#^Method Modules\\AuthorityMatrix\\Services\\AuthorityMatrixService\:\:getById\(\) has parameter \$id with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: Modules/AuthorityMatrix/app/Services/AuthorityMatrixService.php
+
+		-
+			message: '#^Method Modules\\AuthorityMatrix\\Services\\AuthorityMatrixService\:\:update\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: Modules/AuthorityMatrix/app/Services/AuthorityMatrixService.php
+
+		-
+			message: '#^Method Modules\\AuthorityMatrix\\Services\\AuthorityMatrixService\:\:update\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/AuthorityMatrix/app/Services/AuthorityMatrixService.php
+
+		-
+			message: '#^Method Modules\\AuthorityMatrix\\Services\\AuthorityMatrixService\:\:update\(\) has parameter \$id with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: Modules/AuthorityMatrix/app/Services/AuthorityMatrixService.php
+
+		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
+			count: 1
+			path: Modules/AuthorityMatrix/app/Services/MatrixStepApproverResolver.php
+
+		-
+			message: '#^Method Modules\\AuthorityMatrix\\Services\\MatrixStepApproverResolver\:\:approversFor\(\) return type with generic class Illuminate\\Support\\Collection does not specify its types\: TKey, TValue$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/AuthorityMatrix/app/Services/MatrixStepApproverResolver.php
+
+		-
+			message: '#^Method Modules\\AuthorityMatrix\\Services\\MatrixStepApproverResolver\:\:stepIdsMatchingUser\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/AuthorityMatrix/app/Services/MatrixStepApproverResolver.php
+
+		-
+			message: '#^Method Modules\\AuthorityMatrix\\Services\\MatrixStepApproverResolver\:\:stepMatchesUser\(\) has parameter \$userSections with generic class Illuminate\\Support\\Collection but does not specify its types\: TKey, TValue$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/AuthorityMatrix/app/Services/MatrixStepApproverResolver.php
+
+		-
+			message: '#^Method Modules\\AuthorityMatrix\\Services\\MatrixStepApproverResolver\:\:unconstrainedRoleIdsFor\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/AuthorityMatrix/app/Services/MatrixStepApproverResolver.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: Modules/AuthorityMatrix/app/Services/MatrixStepApproverResolver.php
+
+		-
+			message: '#^Parameter \#1 \$array \(array\{array\{role_id\: mixed, label\: ''Admin\.GMO'', action_type\: ''check''\}, array\{role_id\: mixed, label\: ''Dept\.Head'', action_type\: ''approve''\}, array\{role_id\: mixed, label\: ''Supervisor'', action_type\: ''check'', is_specific_department\: true, department_id\: mixed\}, array\{role_id\: mixed, label\: ''Div\.Head'', action_type\: ''approve''\}, array\{role_id\: mixed, label\: ''President\.Director'', action_type\: ''approve''\}, array\{role_id\: mixed, label\: ''Supervisor'', action_type\: ''check'', is_specific_department\: true, department_id\: mixed, area\: ''Account Payable''\}, array\{role_id\: mixed, label\: ''Sect\.Head'', action_type\: ''approve'', is_specific_section\: true, section_id\: mixed\}, array\{role_id\: mixed, label\: ''Supervisor'', action_type\: ''check'', is_specific_department\: true, department_id\: mixed, area\: ''Finance & Treasury''\}, \.\.\.\}\|array\{array\{role_id\: mixed, label\: ''Admin\.GMO'', action_type\: ''check''\}, array\{role_id\: mixed, label\: ''Dept\.Head'', action_type\: ''approve''\}, array\{role_id\: mixed, label\: ''Supervisor'', action_type\: ''check'', is_specific_department\: true, department_id\: mixed\}, array\{role_id\: mixed, label\: ''Div\.Head'', action_type\: ''approve''\}, array\{role_id\: mixed, label\: ''Supervisor'', action_type\: ''check'', is_specific_department\: true, department_id\: mixed, area\: ''Account Payable''\}, array\{role_id\: mixed, label\: ''Sect\.Head'', action_type\: ''approve'', is_specific_section\: true, section_id\: mixed\}, array\{role_id\: mixed, label\: ''Supervisor'', action_type\: ''check'', is_specific_department\: true, department_id\: mixed, area\: ''Finance & Treasury''\}, array\{role_id\: mixed, label\: ''Sect\.Head'', action_type\: ''approve'', is_specific_section\: true, section_id\: mixed\}\}\|array\{array\{role_id\: mixed, label\: ''Admin\.GMO'', action_type\: ''check''\}, array\{role_id\: mixed, label\: ''Dept\.Head'', action_type\: ''approve''\}, array\{role_id\: mixed, label\: ''Supervisor'', action_type\: ''check'', is_specific_department\: true, department_id\: mixed\}, array\{role_id\: mixed, label\: ''Supervisor'', action_type\: ''check'', is_specific_department\: true, department_id\: mixed, area\: ''Account Payable''\}, array\{role_id\: mixed, label\: ''Sect\.Head'', action_type\: ''approve'', is_specific_section\: true, section_id\: mixed\}, array\{role_id\: mixed, label\: ''Supervisor'', action_type\: ''check'', is_specific_department\: true, department_id\: mixed, area\: ''Finance & Treasury''\}, array\{role_id\: mixed, label\: ''Sect\.Head'', action_type\: ''approve'', is_specific_section\: true, section_id\: mixed\}\}\|array\{array\{role_id\: mixed, label\: ''Admin\.GMO'', action_type\: ''check''\}, array\{role_id\: mixed, label\: ''Supervisor'', action_type\: ''check'', is_specific_department\: true, department_id\: mixed\}, array\{role_id\: mixed, label\: ''Div\.Head'', action_type\: ''approve''\}, array\{role_id\: mixed, label\: ''President\.Director'', action_type\: ''approve''\}, array\{role_id\: mixed, label\: ''Supervisor'', action_type\: ''check'', is_specific_department\: true, department_id\: mixed, area\: ''Account Payable''\}, array\{role_id\: mixed, label\: ''Sect\.Head'', action_type\: ''approve'', is_specific_section\: true, section_id\: mixed\}, array\{role_id\: mixed, label\: ''Supervisor'', action_type\: ''check'', is_specific_department\: true, department_id\: mixed, area\: ''Finance & Treasury''\}, array\{role_id\: mixed, label\: ''Sect\.Head'', action_type\: ''approve'', is_specific_section\: true, section_id\: mixed\}\}\|array\{array\{role_id\: mixed, label\: ''Admin\.GMO'', action_type\: ''check''\}, array\{role_id\: mixed, label\: ''Supervisor'', action_type\: ''check'', is_specific_department\: true, department_id\: mixed\}, array\{role_id\: mixed, label\: ''Div\.Head''\|''President\.Director'', action_type\: ''approve''\}, array\{role_id\: mixed, label\: ''Supervisor'', action_type\: ''check'', is_specific_department\: true, department_id\: mixed, area\: ''Account Payable''\}, array\{role_id\: mixed, label\: ''Sect\.Head'', action_type\: ''approve'', is_specific_section\: true, section_id\: mixed\}, array\{role_id\: mixed, label\: ''Supervisor'', action_type\: ''check'', is_specific_department\: true, department_id\: mixed, area\: ''Finance & Treasury''\}, array\{role_id\: mixed, label\: ''Sect\.Head'', action_type\: ''approve'', is_specific_section\: true, section_id\: mixed\}\}\|array\{array\{role_id\: mixed, label\: ''Admin\.GMO'', action_type\: ''check''\}, array\{role_id\: mixed, label\: ''Supervisor'', action_type\: ''check'', is_specific_department\: true, department_id\: mixed\}, array\{role_id\: mixed, label\: ''Supervisor'', action_type\: ''check'', is_specific_department\: true, department_id\: mixed, area\: ''Account Payable''\}, array\{role_id\: mixed, label\: ''Sect\.Head'', action_type\: ''approve'', is_specific_section\: true, section_id\: mixed\}, array\{role_id\: mixed, label\: ''Supervisor'', action_type\: ''check'', is_specific_department\: true, department_id\: mixed, area\: ''Finance & Treasury''\}, array\{role_id\: mixed, label\: ''Sect\.Head'', action_type\: ''approve'', is_specific_section\: true, section_id\: mixed\}\}\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: Modules/AuthorityMatrix/database/seeders/TerTravelOrderApprovalMatrixSeeder.php
+
+		-
+			message: '#^Method Modules\\ExternalFormRequest\\Emails\\ExternalFormReleasedMail\:\:build\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: Modules/ExternalFormRequest/app/Emails/ExternalFormReleasedMail.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/ExternalFormRequest/app/Http/Controllers/ExternalFormRequestController.php
+
+		-
+			message: '#^Method Modules\\ExternalFormRequest\\Http\\Requests\\StoreExternalFormRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/ExternalFormRequest/app/Http/Requests/StoreExternalFormRequest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: Modules/ExternalFormRequest/app/Models/ExternalFormApproval.php
+
+		-
+			message: '#^Method Modules\\ExternalFormRequest\\Models\\ExternalFormApproval\:\:request\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/ExternalFormRequest/app/Models/ExternalFormApproval.php
+
+		-
+			message: '#^Method Modules\\ExternalFormRequest\\Models\\ExternalFormApproval\:\:role\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/ExternalFormRequest/app/Models/ExternalFormApproval.php
+
+		-
+			message: '#^Method Modules\\ExternalFormRequest\\Models\\ExternalFormApproval\:\:user\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/ExternalFormRequest/app/Models/ExternalFormApproval.php
+
+		-
+			message: '#^Method Modules\\ExternalFormRequest\\Models\\ExternalFormEmail\:\:form\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/ExternalFormRequest/app/Models/ExternalFormEmail.php
+
+		-
+			message: '#^Method Modules\\ExternalFormRequest\\Models\\ExternalFormEmail\:\:sender\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/ExternalFormRequest/app/Models/ExternalFormEmail.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$attachment_path\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/ExternalFormRequest/app/Models/ExternalFormRequest.php
+
+		-
+			message: '#^Method Modules\\ExternalFormRequest\\Models\\ExternalFormRequest\:\:approvals\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/ExternalFormRequest/app/Models/ExternalFormRequest.php
+
+		-
+			message: '#^Method Modules\\ExternalFormRequest\\Models\\ExternalFormRequest\:\:emails\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/ExternalFormRequest/app/Models/ExternalFormRequest.php
+
+		-
+			message: '#^Method Modules\\ExternalFormRequest\\Models\\ExternalFormRequest\:\:employee\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/ExternalFormRequest/app/Models/ExternalFormRequest.php
+
+		-
+			message: '#^Method Modules\\ExternalFormRequest\\Models\\ExternalFormRequest\:\:travelers\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/ExternalFormRequest/app/Models/ExternalFormRequest.php
+
+		-
+			message: '#^Method Modules\\ExternalFormRequest\\Models\\ExternalFormTraveler\:\:request\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/ExternalFormRequest/app/Models/ExternalFormTraveler.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$action_type\.$#'
+			identifier: property.notFound
+			count: 2
+			path: Modules/ExternalFormRequest/app/Repositories/ExternalFormRequestRepository.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$attachment_path\.$#'
+			identifier: property.notFound
+			count: 2
+			path: Modules/ExternalFormRequest/app/Repositories/ExternalFormRequestRepository.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$cc\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/ExternalFormRequest/app/Repositories/ExternalFormRequestRepository.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: Modules/ExternalFormRequest/app/Repositories/ExternalFormRequestRepository.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$label\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/ExternalFormRequest/app/Repositories/ExternalFormRequestRepository.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$message\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/ExternalFormRequest/app/Repositories/ExternalFormRequestRepository.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/ExternalFormRequest/app/Repositories/ExternalFormRequestRepository.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$subject\.$#'
+			identifier: property.notFound
+			count: 2
+			path: Modules/ExternalFormRequest/app/Repositories/ExternalFormRequestRepository.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$to\.$#'
+			identifier: property.notFound
+			count: 2
+			path: Modules/ExternalFormRequest/app/Repositories/ExternalFormRequestRepository.php
+
+		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
+			count: 3
+			path: Modules/ExternalFormRequest/app/Repositories/ExternalFormRequestRepository.php
+
+		-
+			message: '#^Method Modules\\ExternalFormRequest\\Repositories\\ExternalFormRequestRepository\:\:allFor\(\) return type with generic class Illuminate\\Database\\Eloquent\\Collection does not specify its types\: TKey, TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/ExternalFormRequest/app/Repositories/ExternalFormRequestRepository.php
+
+		-
+			message: '#^Method Modules\\ExternalFormRequest\\Repositories\\ExternalFormRequestRepository\:\:approve\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/ExternalFormRequest/app/Repositories/ExternalFormRequestRepository.php
+
+		-
+			message: '#^Method Modules\\ExternalFormRequest\\Repositories\\ExternalFormRequestRepository\:\:create\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/ExternalFormRequest/app/Repositories/ExternalFormRequestRepository.php
+
+		-
+			message: '#^Method Modules\\ExternalFormRequest\\Repositories\\ExternalFormRequestRepository\:\:create\(\) has parameter \$travelers with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/ExternalFormRequest/app/Repositories/ExternalFormRequestRepository.php
+
+		-
+			message: '#^Method Modules\\ExternalFormRequest\\Repositories\\ExternalFormRequestRepository\:\:decide\(\) has parameter \$extra with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/ExternalFormRequest/app/Repositories/ExternalFormRequestRepository.php
+
+		-
+			message: '#^Method Modules\\ExternalFormRequest\\Repositories\\ExternalFormRequestRepository\:\:divHeads\(\) return type with generic class Illuminate\\Database\\Eloquent\\Collection does not specify its types\: TKey, TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/ExternalFormRequest/app/Repositories/ExternalFormRequestRepository.php
+
+		-
+			message: '#^Method Modules\\ExternalFormRequest\\Repositories\\ExternalFormRequestRepository\:\:historyFor\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/ExternalFormRequest/app/Repositories/ExternalFormRequestRepository.php
+
+		-
+			message: '#^Method Modules\\ExternalFormRequest\\Repositories\\ExternalFormRequestRepository\:\:logActivity\(\) has parameter \$props with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/ExternalFormRequest/app/Repositories/ExternalFormRequestRepository.php
+
+		-
+			message: '#^Method Modules\\ExternalFormRequest\\Repositories\\ExternalFormRequestRepository\:\:normalizeEmails\(\) return type with generic class Illuminate\\Support\\Collection does not specify its types\: TKey, TValue$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/ExternalFormRequest/app/Repositories/ExternalFormRequestRepository.php
+
+		-
+			message: '#^Method Modules\\ExternalFormRequest\\Repositories\\ExternalFormRequestRepository\:\:release\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/ExternalFormRequest/app/Repositories/ExternalFormRequestRepository.php
+
+		-
+			message: '#^Method Modules\\ExternalFormRequest\\Repositories\\ExternalFormRequestRepository\:\:resolveApprovers\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/ExternalFormRequest/app/Repositories/ExternalFormRequestRepository.php
+
+		-
+			message: '#^Method Modules\\ExternalFormRequest\\Repositories\\ExternalFormRequestRepository\:\:update\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/ExternalFormRequest/app/Repositories/ExternalFormRequestRepository.php
+
+		-
+			message: '#^Method Modules\\ExternalFormRequest\\Repositories\\ExternalFormRequestRepository\:\:update\(\) has parameter \$travelers with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/ExternalFormRequest/app/Repositories/ExternalFormRequestRepository.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Spatie\\Activitylog\\Models\\Activity\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: Modules/ExternalFormRequest/app/Repositories/ExternalFormRequestRepository.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:first\(\) expects \(callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: bool\)\|null, Closure\(Modules\\ExternalFormRequest\\Models\\ExternalFormApproval\)\: bool given\.$#'
+			identifier: argument.type
+			count: 4
+			path: Modules/ExternalFormRequest/app/Repositories/ExternalFormRequestRepository.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,Spatie\\Activitylog\\Models\\Activity\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: Modules/ExternalFormRequest/app/Repositories/ExternalFormRequestRepository.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Support\\Collection\<int,array\<string, mixed\>\>\:\:all\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: Modules/ExternalFormRequest/app/Repositories/ExternalFormRequestRepository.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Support\\Collection\<int,array\<string, mixed\>\>\:\:values\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: Modules/ExternalFormRequest/app/Repositories/ExternalFormRequestRepository.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>department" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: Modules/ExternalFormRequest/app/Repositories/ExternalFormRequestRepository.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 3
+			path: Modules/ExternalFormRequest/app/Repositories/ExternalFormRequestRepository.php
+
+		-
+			message: '#^Method Modules\\ExternalFormRequest\\Services\\ExternalFormRequestService\:\:approve\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/ExternalFormRequest/app/Services/ExternalFormRequestService.php
+
+		-
+			message: '#^Method Modules\\ExternalFormRequest\\Services\\ExternalFormRequestService\:\:create\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/ExternalFormRequest/app/Services/ExternalFormRequestService.php
+
+		-
+			message: '#^Method Modules\\ExternalFormRequest\\Services\\ExternalFormRequestService\:\:create\(\) has parameter \$travelers with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/ExternalFormRequest/app/Services/ExternalFormRequestService.php
+
+		-
+			message: '#^Method Modules\\ExternalFormRequest\\Services\\ExternalFormRequestService\:\:divHeads\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: Modules/ExternalFormRequest/app/Services/ExternalFormRequestService.php
+
+		-
+			message: '#^Method Modules\\ExternalFormRequest\\Services\\ExternalFormRequestService\:\:history\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/ExternalFormRequest/app/Services/ExternalFormRequestService.php
+
+		-
+			message: '#^Method Modules\\ExternalFormRequest\\Services\\ExternalFormRequestService\:\:listFor\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: Modules/ExternalFormRequest/app/Services/ExternalFormRequestService.php
+
+		-
+			message: '#^Method Modules\\ExternalFormRequest\\Services\\ExternalFormRequestService\:\:pdf\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: Modules/ExternalFormRequest/app/Services/ExternalFormRequestService.php
+
+		-
+			message: '#^Method Modules\\ExternalFormRequest\\Services\\ExternalFormRequestService\:\:release\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/ExternalFormRequest/app/Services/ExternalFormRequestService.php
+
+		-
+			message: '#^Method Modules\\ExternalFormRequest\\Services\\ExternalFormRequestService\:\:update\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/ExternalFormRequest/app/Services/ExternalFormRequestService.php
+
+		-
+			message: '#^Method Modules\\ExternalFormRequest\\Services\\ExternalFormRequestService\:\:update\(\) has parameter \$travelers with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/ExternalFormRequest/app/Services/ExternalFormRequestService.php
+
+		-
+			message: '#^Call to method getConvertedGuid\(\) on an unknown class LdapRecord\\Models\\ActiveDirectory\\User\.$#'
+			identifier: class.notFound
+			count: 1
+			path: Modules/Identity/app/Directory/LdapDirectory.php
+
+		-
+			message: '#^Call to method getDn\(\) on an unknown class LdapRecord\\Models\\ActiveDirectory\\User\.$#'
+			identifier: class.notFound
+			count: 1
+			path: Modules/Identity/app/Directory/LdapDirectory.php
+
+		-
+			message: '#^Call to method getFirstAttribute\(\) on an unknown class LdapRecord\\Models\\ActiveDirectory\\User\.$#'
+			identifier: class.notFound
+			count: 4
+			path: Modules/Identity/app/Directory/LdapDirectory.php
+
+		-
+			message: '#^Call to method whereEquals\(\) on an unknown class LdapRecord\\Query\\Model\\Builder\.$#'
+			identifier: class.notFound
+			count: 1
+			path: Modules/Identity/app/Directory/LdapDirectory.php
+
+		-
+			message: '#^Call to static method getConnection\(\) on an unknown class LdapRecord\\Container\.$#'
+			identifier: class.notFound
+			count: 1
+			path: Modules/Identity/app/Directory/LdapDirectory.php
+
+		-
+			message: '#^Call to static method on\(\) on an unknown class LdapRecord\\Models\\ActiveDirectory\\User\.$#'
+			identifier: class.notFound
+			count: 1
+			path: Modules/Identity/app/Directory/LdapDirectory.php
+
+		-
+			message: '#^Caught class LdapRecord\\LdapRecordException not found\.$#'
+			identifier: class.notFound
+			count: 2
+			path: Modules/Identity/app/Directory/LdapDirectory.php
+
+		-
+			message: '#^Class LdapRecord\\Models\\ActiveDirectory\\User not found\.$#'
+			identifier: class.notFound
+			count: 2
+			path: Modules/Identity/app/Directory/LdapDirectory.php
+
+		-
+			message: '#^Method Modules\\Identity\\Directory\\LdapDirectory\:\:search\(\) has invalid return type LdapRecord\\Models\\ActiveDirectory\\User\.$#'
+			identifier: class.notFound
+			count: 1
+			path: Modules/Identity/app/Directory/LdapDirectory.php
+
+		-
+			message: '#^Parameter \$entry of method Modules\\Identity\\Directory\\LdapDirectory\:\:attribute\(\) has invalid type LdapRecord\\Models\\ActiveDirectory\\User\.$#'
+			identifier: class.notFound
+			count: 1
+			path: Modules/Identity/app/Directory/LdapDirectory.php
+
+		-
+			message: '#^Parameter \$entry of method Modules\\Identity\\Directory\\LdapDirectory\:\:displayName\(\) has invalid type LdapRecord\\Models\\ActiveDirectory\\User\.$#'
+			identifier: class.notFound
+			count: 1
+			path: Modules/Identity/app/Directory/LdapDirectory.php
+
+		-
+			message: '#^Parameter \$entry of method Modules\\Identity\\Directory\\LdapDirectory\:\:isAccountEnabled\(\) has invalid type LdapRecord\\Models\\ActiveDirectory\\User\.$#'
+			identifier: class.notFound
+			count: 1
+			path: Modules/Identity/app/Directory/LdapDirectory.php
+
+		-
+			message: '#^Parameter \$entry of method Modules\\Identity\\Directory\\LdapDirectory\:\:toDirectoryUser\(\) has invalid type LdapRecord\\Models\\ActiveDirectory\\User\.$#'
+			identifier: class.notFound
+			count: 1
+			path: Modules/Identity/app/Directory/LdapDirectory.php
+
+		-
+			message: '#^Parameter \$query of anonymous function has invalid type LdapRecord\\Query\\Model\\Builder\.$#'
+			identifier: class.notFound
+			count: 1
+			path: Modules/Identity/app/Directory/LdapDirectory.php
+
+		-
+			message: '#^Instanceof between Modules\\UserManagement\\Models\\User\|null and App\\Models\\User will always evaluate to false\.$#'
+			identifier: instanceof.alwaysFalse
+			count: 1
+			path: Modules/Identity/app/Http/Controllers/AuthController.php
+
+		-
+			message: '#^Cannot access property \$value on string\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: Modules/Identity/app/Http/Resources/UserResource.php
+
+		-
+			message: '#^Cannot call method label\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: Modules/Identity/app/Http/Resources/UserResource.php
+
+		-
+			message: '#^Call to an undefined method Database\\Factories\\UserFactory\:\:deactivated\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: Modules/Identity/tests/Feature/AuthenticationTest.php
+
+		-
+			message: '#^Call to an undefined method Database\\Factories\\UserFactory\:\:fromDirectory\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: Modules/Identity/tests/Feature/DirectoryLoginTest.php
+
+		-
+			message: '#^Property Modules\\Identity\\Tests\\Unit\\LoginServiceTest\:\:\$directory \(Mockery\\MockInterface&Modules\\Identity\\Directory\\DirectoryInterface\) does not accept Mockery\\MockInterface\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: Modules/Identity/tests/Unit/LoginServiceTest.php
+
+		-
+			message: '#^Property Modules\\Identity\\Tests\\Unit\\LoginServiceTest\:\:\$users \(Mockery\\MockInterface&Modules\\Identity\\Repositories\\UserRepositoryInterface\) does not accept Mockery\\MockInterface\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: Modules/Identity/tests/Unit/LoginServiceTest.php
+
+		-
+			message: '#^Method Modules\\MasterManagement\\Repositories\\DepartmentRepository\:\:findActiveByHeads\(\) return type with generic class Illuminate\\Database\\Eloquent\\Collection does not specify its types\: TKey, TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/MasterManagement/app/Repositories/DepartmentRepository.php
+
+		-
+			message: '#^Method Modules\\MasterManagement\\Repositories\\DepartmentRepository\:\:findActiveByHeadsIndexed\(\) return type with generic class Illuminate\\Database\\Eloquent\\Collection does not specify its types\: TKey, TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/MasterManagement/app/Repositories/DepartmentRepository.php
+
+		-
+			message: '#^Method Modules\\MasterManagement\\Repositories\\SectionRepository\:\:activeHeadSectionsWithDepartmentIndexed\(\) return type with generic class Illuminate\\Database\\Eloquent\\Collection does not specify its types\: TKey, TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/MasterManagement/app/Repositories/SectionRepository.php
+
+		-
+			message: '#^Method Modules\\MasterManagement\\Repositories\\SectionRepository\:\:findActiveHeadSectionsWithDepartment\(\) return type with generic class Illuminate\\Database\\Eloquent\\Collection does not specify its types\: TKey, TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/MasterManagement/app/Repositories/SectionRepository.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Http\\Requests\\StoreMasterOtherLimitRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelExpenseReport/app/Http/Requests/StoreMasterOtherLimitRequest.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Http\\Requests\\StoreMasterSkRuleRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelExpenseReport/app/Http/Requests/StoreMasterSkRuleRequest.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Http\\Requests\\StoreTravelExpenseReportRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelExpenseReport/app/Http/Requests/StoreTravelExpenseReportRequest.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelExpenseReport\\Http\\Resources\\MasterOtherLimitResource\:\:\$basis\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelExpenseReport/app/Http/Resources/MasterOtherLimitResource.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelExpenseReport\\Http\\Resources\\MasterOtherLimitResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelExpenseReport/app/Http/Resources/MasterOtherLimitResource.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelExpenseReport\\Http\\Resources\\MasterOtherLimitResource\:\:\$currency\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelExpenseReport/app/Http/Resources/MasterOtherLimitResource.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelExpenseReport\\Http\\Resources\\MasterOtherLimitResource\:\:\$effective_date\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelExpenseReport/app/Http/Resources/MasterOtherLimitResource.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelExpenseReport\\Http\\Resources\\MasterOtherLimitResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelExpenseReport/app/Http/Resources/MasterOtherLimitResource.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelExpenseReport\\Http\\Resources\\MasterOtherLimitResource\:\:\$is_active\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelExpenseReport/app/Http/Resources/MasterOtherLimitResource.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelExpenseReport\\Http\\Resources\\MasterOtherLimitResource\:\:\$item_code\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelExpenseReport/app/Http/Resources/MasterOtherLimitResource.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelExpenseReport\\Http\\Resources\\MasterOtherLimitResource\:\:\$item_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelExpenseReport/app/Http/Resources/MasterOtherLimitResource.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelExpenseReport\\Http\\Resources\\MasterOtherLimitResource\:\:\$max_per_trip\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelExpenseReport/app/Http/Resources/MasterOtherLimitResource.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelExpenseReport\\Http\\Resources\\MasterOtherLimitResource\:\:\$notes\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelExpenseReport/app/Http/Resources/MasterOtherLimitResource.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelExpenseReport\\Http\\Resources\\MasterOtherLimitResource\:\:\$per_day\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelExpenseReport/app/Http/Resources/MasterOtherLimitResource.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelExpenseReport\\Http\\Resources\\MasterOtherLimitResource\:\:\$region_scope\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelExpenseReport/app/Http/Resources/MasterOtherLimitResource.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelExpenseReport\\Http\\Resources\\MasterOtherLimitResource\:\:\$updated_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelExpenseReport/app/Http/Resources/MasterOtherLimitResource.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Http\\Resources\\MasterOtherLimitResource\:\:toArray\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelExpenseReport/app/Http/Resources/MasterOtherLimitResource.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelExpenseReport\\Http\\Resources\\MasterSkRuleResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelExpenseReport/app/Http/Resources/MasterSkRuleResource.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelExpenseReport\\Http\\Resources\\MasterSkRuleResource\:\:\$description\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelExpenseReport/app/Http/Resources/MasterSkRuleResource.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelExpenseReport\\Http\\Resources\\MasterSkRuleResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelExpenseReport/app/Http/Resources/MasterSkRuleResource.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelExpenseReport\\Http\\Resources\\MasterSkRuleResource\:\:\$is_active\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelExpenseReport/app/Http/Resources/MasterSkRuleResource.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelExpenseReport\\Http\\Resources\\MasterSkRuleResource\:\:\$key\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelExpenseReport/app/Http/Resources/MasterSkRuleResource.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelExpenseReport\\Http\\Resources\\MasterSkRuleResource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelExpenseReport/app/Http/Resources/MasterSkRuleResource.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelExpenseReport\\Http\\Resources\\MasterSkRuleResource\:\:\$unit\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelExpenseReport/app/Http/Resources/MasterSkRuleResource.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelExpenseReport\\Http\\Resources\\MasterSkRuleResource\:\:\$updated_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelExpenseReport/app/Http/Resources/MasterSkRuleResource.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelExpenseReport\\Http\\Resources\\MasterSkRuleResource\:\:\$value\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelExpenseReport/app/Http/Resources/MasterSkRuleResource.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Http\\Resources\\MasterSkRuleResource\:\:toArray\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelExpenseReport/app/Http/Resources/MasterSkRuleResource.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Models\\MasterOtherLimit\:\:resolve\(\) has parameter \$scopes with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelExpenseReport/app/Models/MasterOtherLimit.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Models\\TravelExpenseReport\:\:annualTicket\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelExpenseReport/app/Models/TravelExpenseReport.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Models\\TravelExpenseReport\:\:approvals\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelExpenseReport/app/Models/TravelExpenseReport.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Models\\TravelExpenseReport\:\:attachments\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelExpenseReport/app/Models/TravelExpenseReport.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Models\\TravelExpenseReport\:\:days\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelExpenseReport/app/Models/TravelExpenseReport.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Models\\TravelExpenseReport\:\:employee\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelExpenseReport/app/Models/TravelExpenseReport.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Models\\TravelExpenseReport\:\:expenses\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelExpenseReport/app/Models/TravelExpenseReport.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Models\\TravelExpenseReport\:\:travelOrder\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelExpenseReport/app/Models/TravelExpenseReport.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: Modules/TravelExpenseReport/app/Models/TravelExpenseReportApproval.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Models\\TravelExpenseReportApproval\:\:matrixStep\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelExpenseReport/app/Models/TravelExpenseReportApproval.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Models\\TravelExpenseReportApproval\:\:report\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelExpenseReport/app/Models/TravelExpenseReportApproval.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Models\\TravelExpenseReportApproval\:\:role\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelExpenseReport/app/Models/TravelExpenseReportApproval.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Models\\TravelExpenseReportApproval\:\:user\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelExpenseReport/app/Models/TravelExpenseReportApproval.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Models\\TravelExpenseReportAttachment\:\:report\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelExpenseReport/app/Models/TravelExpenseReportAttachment.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Models\\TravelExpenseReportDay\:\:report\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelExpenseReport/app/Models/TravelExpenseReportDay.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Models\\TravelExpenseReportExpense\:\:payer\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelExpenseReport/app/Models/TravelExpenseReportExpense.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Models\\TravelExpenseReportExpense\:\:report\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelExpenseReport/app/Models/TravelExpenseReportExpense.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$data$#'
+			identifier: parameter.notFound
+			count: 1
+			path: Modules/TravelExpenseReport/app/Repositories/MasterSkRuleRepository.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Repositories\\OrganizationalRepository\:\:usersById\(\) has parameter \$id with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: Modules/TravelExpenseReport/app/Repositories/OrganizationalRepository.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$employee_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelExpenseReport/app/Repositories/TravelExpenseReportRepository.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Repositories\\TravelExpenseReportRepository\:\:addAttachments\(\) has parameter \$attachmentFiles with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelExpenseReport/app/Repositories/TravelExpenseReportRepository.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Repositories\\TravelExpenseReportRepository\:\:allForEmployee\(\) return type with generic class Illuminate\\Database\\Eloquent\\Collection does not specify its types\: TKey, TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelExpenseReport/app/Repositories/TravelExpenseReportRepository.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Repositories\\TravelExpenseReportRepository\:\:allVisibleFor\(\) return type with generic class Illuminate\\Database\\Eloquent\\Collection does not specify its types\: TKey, TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelExpenseReport/app/Repositories/TravelExpenseReportRepository.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Repositories\\TravelExpenseReportRepository\:\:baseQuery\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: Modules/TravelExpenseReport/app/Repositories/TravelExpenseReportRepository.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Repositories\\TravelExpenseReportRepository\:\:create\(\) has parameter \$attachmentFiles with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelExpenseReport/app/Repositories/TravelExpenseReportRepository.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Repositories\\TravelExpenseReportRepository\:\:create\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelExpenseReport/app/Repositories/TravelExpenseReportRepository.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Repositories\\TravelExpenseReportRepository\:\:create\(\) has parameter \$proofOfPayment with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: Modules/TravelExpenseReport/app/Repositories/TravelExpenseReportRepository.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Repositories\\TravelExpenseReportRepository\:\:groupBlockingReportQuery\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: Modules/TravelExpenseReport/app/Repositories/TravelExpenseReportRepository.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Repositories\\TravelExpenseReportRepository\:\:groupBlockingReportQuery\(\) has parameter \$query with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: Modules/TravelExpenseReport/app/Repositories/TravelExpenseReportRepository.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Repositories\\TravelExpenseReportRepository\:\:saveTravelOrderReport\(\) has parameter \$attachmentFilesByKey with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelExpenseReport/app/Repositories/TravelExpenseReportRepository.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Repositories\\TravelExpenseReportRepository\:\:saveTravelOrderReport\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelExpenseReport/app/Repositories/TravelExpenseReportRepository.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Repositories\\TravelExpenseReportRepository\:\:saveTravelOrderReport\(\) has parameter \$days with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelExpenseReport/app/Repositories/TravelExpenseReportRepository.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Repositories\\TravelExpenseReportRepository\:\:update\(\) has parameter \$attachmentFiles with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelExpenseReport/app/Repositories/TravelExpenseReportRepository.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Repositories\\TravelExpenseReportRepository\:\:update\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelExpenseReport/app/Repositories/TravelExpenseReportRepository.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Repositories\\TravelExpenseReportRepository\:\:update\(\) has parameter \$proofOfPayment with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: Modules/TravelExpenseReport/app/Repositories/TravelExpenseReportRepository.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Services\\MasterOtherLimitService\:\:create\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/MasterOtherLimitService.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Services\\MasterOtherLimitService\:\:getAll\(\) return type with generic class Illuminate\\Database\\Eloquent\\Collection does not specify its types\: TKey, TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/MasterOtherLimitService.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Services\\MasterOtherLimitService\:\:update\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/MasterOtherLimitService.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Services\\MasterSkRuleService\:\:create\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/MasterSkRuleService.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Services\\MasterSkRuleService\:\:getAll\(\) return type with generic class Illuminate\\Database\\Eloquent\\Collection does not specify its types\: TKey, TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/MasterSkRuleService.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Services\\MasterSkRuleService\:\:update\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/MasterSkRuleService.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Services\\TerConfigService\:\:get\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TerConfigService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>code" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TerConfigService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>currency" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: Modules/TravelExpenseReport/app/Services/TerConfigService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 2
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportApprovalService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$employee\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportApprovalService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$travel_region\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportApprovalService.php
+
+		-
+			message: '#^Constant Modules\\TravelExpenseReport\\Services\\TravelExpenseReportApprovalService\:\:DOCUMENT_TYPE is unused\.$#'
+			identifier: classConstant.unused
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportApprovalService.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Services\\TravelExpenseReportApprovalService\:\:applyMissingDeptHeadCase\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportApprovalService.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Services\\TravelExpenseReportApprovalService\:\:applyMissingDeptHeadCase\(\) has parameter \$stages with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportApprovalService.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Services\\TravelExpenseReportApprovalService\:\:approversOf\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportApprovalService.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Services\\TravelExpenseReportApprovalService\:\:approversOf\(\) has parameter \$stage with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportApprovalService.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Services\\TravelExpenseReportApprovalService\:\:ccEmailsForStage\(\) has parameter \$stage with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportApprovalService.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Services\\TravelExpenseReportApprovalService\:\:ccEmailsForStage\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportApprovalService.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Services\\TravelExpenseReportApprovalService\:\:currentStage\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportApprovalService.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Services\\TravelExpenseReportApprovalService\:\:isFinanceStage\(\) has parameter \$stage with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportApprovalService.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Services\\TravelExpenseReportApprovalService\:\:latestRoundApprovals\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportApprovalService.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Services\\TravelExpenseReportApprovalService\:\:logActivity\(\) has parameter \$props with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportApprovalService.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Services\\TravelExpenseReportApprovalService\:\:notifyRequesterProgress\(\) has parameter \$stage with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportApprovalService.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Services\\TravelExpenseReportApprovalService\:\:notifyRequesterRevision\(\) has parameter \$stage with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportApprovalService.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Services\\TravelExpenseReportApprovalService\:\:requesterOrgChain\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportApprovalService.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Services\\TravelExpenseReportApprovalService\:\:resolveMatrix\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportApprovalService.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Services\\TravelExpenseReportApprovalService\:\:stageType\(\) has parameter \$stage with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportApprovalService.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Services\\TravelExpenseReportApprovalService\:\:statusForStage\(\) has parameter \$stage with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportApprovalService.php
+
+		-
+			message: '#^Parameter \#1 \$employee of method Modules\\TravelExpenseReport\\Services\\TravelExpenseReportApprovalService\:\:submitterDepartment\(\) expects Modules\\UserManagement\\Models\\User, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportApprovalService.php
+
+		-
+			message: '#^Parameter \#1 \$requestor of method Modules\\TravelExpenseReport\\Services\\TravelExpenseReportApprovalService\:\:ccEmailsForStage\(\) expects Modules\\UserManagement\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportApprovalService.php
+
+		-
+			message: '#^Parameter \#1 \$requestor of method Modules\\TravelExpenseReport\\Services\\TravelExpenseReportApprovalService\:\:requesterOrgChain\(\) expects Modules\\UserManagement\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportApprovalService.php
+
+		-
+			message: '#^Unable to resolve the template type TKey in call to function collect$#'
+			identifier: argument.templateType
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportApprovalService.php
+
+		-
+			message: '#^Unable to resolve the template type TValue in call to function collect$#'
+			identifier: argument.templateType
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportApprovalService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 7
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportApprovalService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$currency\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$departure_date\.$#'
+			identifier: property.notFound
+			count: 2
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$document_number\.$#'
+			identifier: property.notFound
+			count: 2
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$employee\.$#'
+			identifier: property.notFound
+			count: 3
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$file_path\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$matrixStep\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$meal_allowance\.$#'
+			identifier: property.notFound
+			count: 2
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$members\.$#'
+			identifier: property.notFound
+			count: 2
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$pocket_money\.$#'
+			identifier: property.notFound
+			count: 2
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$region_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$return_date\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$travel_to\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOrder\\Models\\TravelOrder\:\:\$currency\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Services\\TravelExpenseReportService\:\:applyPayForOthersEligibility\(\) has parameter \$days with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Services\\TravelExpenseReportService\:\:applyPayForOthersEligibility\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Services\\TravelExpenseReportService\:\:applySubmission\(\) has parameter \$attachmentFiles with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Services\\TravelExpenseReportService\:\:applySubmission\(\) has parameter \$payload with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Services\\TravelExpenseReportService\:\:applySubmission\(\) has parameter \$proofOfPayment with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Services\\TravelExpenseReportService\:\:applySubmission\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Services\\TravelExpenseReportService\:\:assertGroupPaymentConsistency\(\) has parameter \$days with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Services\\TravelExpenseReportService\:\:assertTravelOrderDaysSubmittable\(\) has parameter \$attachmentFilesByKey with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Services\\TravelExpenseReportService\:\:assertTravelOrderDaysSubmittable\(\) has parameter \$days with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Services\\TravelExpenseReportService\:\:assertTravelOrderExpense\(\) has parameter \$attachmentFilesByKey with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Services\\TravelExpenseReportService\:\:assertTravelOrderExpense\(\) has parameter \$expense with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Services\\TravelExpenseReportService\:\:check\(\) has parameter \$rates with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Services\\TravelExpenseReportService\:\:create\(\) has parameter \$attachmentFiles with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Services\\TravelExpenseReportService\:\:create\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Services\\TravelExpenseReportService\:\:create\(\) has parameter \$proofOfPayment with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Services\\TravelExpenseReportService\:\:history\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Services\\TravelExpenseReportService\:\:historyById\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Services\\TravelExpenseReportService\:\:historyRoleLabel\(\) has parameter \$department with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Services\\TravelExpenseReportService\:\:historyRoleLabel\(\) has parameter \$division with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Services\\TravelExpenseReportService\:\:historyRoleLabel\(\) has parameter \$section with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Services\\TravelExpenseReportService\:\:listFor\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Services\\TravelExpenseReportService\:\:logActivity\(\) has parameter \$props with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Services\\TravelExpenseReportService\:\:payForOthersEligibleAmount\(\) has parameter \$expense with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Services\\TravelExpenseReportService\:\:payForOthersRates\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Services\\TravelExpenseReportService\:\:pdf\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Services\\TravelExpenseReportService\:\:prepareTravelOrderDays\(\) has parameter \$days with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Services\\TravelExpenseReportService\:\:prepareTravelOrderDays\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Services\\TravelExpenseReportService\:\:requesterOrganization\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Services\\TravelExpenseReportService\:\:storeTravelOrderReport\(\) has parameter \$attachmentFilesByKey with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Services\\TravelExpenseReportService\:\:storeTravelOrderReport\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Services\\TravelExpenseReportService\:\:storeTravelOrderReport\(\) has parameter \$days with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Services\\TravelExpenseReportService\:\:totalsFromTravelOrderDays\(\) has parameter \$days with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Services\\TravelExpenseReportService\:\:totalsFromTravelOrderDays\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Services\\TravelExpenseReportService\:\:travelOrderExpenseClaimed\(\) has parameter \$expense with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Services\\TravelExpenseReportService\:\:updateDraft\(\) has parameter \$attachmentFiles with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Services\\TravelExpenseReportService\:\:updateDraft\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Method Modules\\TravelExpenseReport\\Services\\TravelExpenseReportService\:\:updateDraft\(\) has parameter \$proofOfPayment with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Parameter \#1 \$boolean of function abort_if expects bool, Modules\\TravelExpenseReport\\Models\\TravelExpenseReport\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Spatie\\Activitylog\\Models\\Activity\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<\(int\|string\),Illuminate\\Database\\Eloquent\\Model\>\:\:each\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\|string\)\: mixed, Closure\(Modules\\TravelExpenseReport\\Models\\TravelExpenseReport\)\: Modules\\TravelExpenseReport\\Models\\TravelExpenseReport given\.$#'
+			identifier: argument.type
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Parameter \#1 \$ticket of method Modules\\TravelExpenseReport\\Services\\TravelExpenseReportService\:\:applySubmission\(\) expects Modules\\AnnualTicket\\Models\\AnnualTicket, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Parameter \#1 \$ticket of method Modules\\TravelExpenseReport\\Services\\TravelExpenseReportService\:\:fareReferenceTotal\(\) expects Modules\\AnnualTicket\\Models\\AnnualTicket, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Parameter \#1 \$ticket of method Modules\\TravelExpenseReport\\Services\\TravelExpenseReportService\:\:resolveCurrency\(\) expects Modules\\AnnualTicket\\Models\\AnnualTicket, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,Spatie\\Activitylog\\Models\\Activity\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Support\\Collection\<int,array\<string, mixed\>\>\:\:all\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Support\\Collection\<int,array\<string, mixed\>\>\:\:values\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between mixed and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Unable to resolve the template type TFlatMapKey in call to method Illuminate\\Support\\Collection\<\(int\|string\),mixed\>\:\:flatMap\(\)$#'
+			identifier: argument.templateType
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Unable to resolve the template type TFlatMapValue in call to method Illuminate\\Support\\Collection\<\(int\|string\),mixed\>\:\:flatMap\(\)$#'
+			identifier: argument.templateType
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Unable to resolve the template type TKey in call to function collect$#'
+			identifier: argument.templateType
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Unable to resolve the template type TValue in call to function collect$#'
+			identifier: argument.templateType
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>amount_currency" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>area" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>currency" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>department" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>grade" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>meal_allowance" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>pocket_money" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: Modules/TravelExpenseReport/app/Services/TravelExpenseReportService.php
+
+		-
+			message: '#^Method Illuminate\\Database\\Migrations\\Migration@anonymous/TravelExpenseReport/database/migrations/2026_11_27_000001_add_travel_order_fields_to_travel_expense_reports_table\.php\:8\:\:setClaimTypes\(\) has parameter \$values with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelExpenseReport/database/migrations/2026_11_27_000001_add_travel_order_fields_to_travel_expense_reports_table.php
+
+		-
+			message: '#^Parameter \#1 \$view of method Illuminate\\Mail\\Mailable\:\:view\(\) expects view\-string, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: Modules/TravelOrder/app/Emails/TravelOrderCancelledMail.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Enums\\ActivityCategory\:\:active\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelOrder/app/Enums/ActivityCategory.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Enums\\ActivityCategory\:\:inactive\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelOrder/app/Enums/ActivityCategory.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Enums\\ActivityCategory\:\:options\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelOrder/app/Enums/ActivityCategory.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>grade" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: Modules/TravelOrder/app/Http/Controllers/MasterRateController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$department\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelOrder/app/Http/Controllers/TravelOrderGroupController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$department_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelOrder/app/Http/Controllers/TravelOrderGroupController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelOrder/app/Http/Controllers/TravelOrderGroupController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: Modules/TravelOrder/app/Http/Controllers/TravelOrderGroupController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Modules\\UserManagement\\Models\\User\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: Modules/TravelOrder/app/Http/Controllers/TravelOrderGroupController.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,Modules\\UserManagement\\Models\\User\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: Modules/TravelOrder/app/Http/Controllers/TravelOrderGroupController.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Http\\Requests\\AddGroupMembersRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelOrder/app/Http/Requests/AddGroupMembersRequest.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Http\\Requests\\StoreMasterRateRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelOrder/app/Http/Requests/StoreMasterRateRequest.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Http\\Requests\\StoreMasterRegionRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelOrder/app/Http/Requests/StoreMasterRegionRequest.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Http\\Requests\\StoreTravelOrderBookingRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelOrder/app/Http/Requests/StoreTravelOrderBookingRequest.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Http\\Requests\\StoreTravelOrderGroupRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelOrder/app/Http/Requests/StoreTravelOrderGroupRequest.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Http\\Requests\\StoreTravelOrderRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelOrder/app/Http/Requests/StoreTravelOrderRequest.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Http\\Requests\\UpdateMasterRegionRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelOrder/app/Http/Requests/UpdateMasterRegionRequest.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Http\\Requests\\UpdateTravelOrderGroupRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelOrder/app/Http/Requests/UpdateTravelOrderGroupRequest.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Http\\Requests\\UploadTravelOrderETicketRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelOrder/app/Http/Requests/UploadTravelOrderETicketRequest.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOrder\\Http\\Resources\\MasterRateResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelOrder/app/Http/Resources/MasterRateResource.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOrder\\Http\\Resources\\MasterRateResource\:\:\$daily_allowance\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelOrder/app/Http/Resources/MasterRateResource.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOrder\\Http\\Resources\\MasterRateResource\:\:\$daily_allowance_max_days\.$#'
+			identifier: property.notFound
+			count: 2
+			path: Modules/TravelOrder/app/Http/Resources/MasterRateResource.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOrder\\Http\\Resources\\MasterRateResource\:\:\$effective_from\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelOrder/app/Http/Resources/MasterRateResource.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOrder\\Http\\Resources\\MasterRateResource\:\:\$effective_to\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelOrder/app/Http/Resources/MasterRateResource.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOrder\\Http\\Resources\\MasterRateResource\:\:\$flight_class\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelOrder/app/Http/Resources/MasterRateResource.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOrder\\Http\\Resources\\MasterRateResource\:\:\$grade_max\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelOrder/app/Http/Resources/MasterRateResource.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOrder\\Http\\Resources\\MasterRateResource\:\:\$grade_min\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelOrder/app/Http/Resources/MasterRateResource.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOrder\\Http\\Resources\\MasterRateResource\:\:\$hotel_rate\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelOrder/app/Http/Resources/MasterRateResource.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOrder\\Http\\Resources\\MasterRateResource\:\:\$hotel_rate_currency\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelOrder/app/Http/Resources/MasterRateResource.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOrder\\Http\\Resources\\MasterRateResource\:\:\$hotel_star\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelOrder/app/Http/Resources/MasterRateResource.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOrder\\Http\\Resources\\MasterRateResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelOrder/app/Http/Resources/MasterRateResource.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOrder\\Http\\Resources\\MasterRateResource\:\:\$meal_basis\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelOrder/app/Http/Resources/MasterRateResource.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOrder\\Http\\Resources\\MasterRateResource\:\:\$meal_limit_per_meal\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelOrder/app/Http/Resources/MasterRateResource.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOrder\\Http\\Resources\\MasterRateResource\:\:\$region\.$#'
+			identifier: property.notFound
+			count: 3
+			path: Modules/TravelOrder/app/Http/Resources/MasterRateResource.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOrder\\Http\\Resources\\MasterRateResource\:\:\$region_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelOrder/app/Http/Resources/MasterRateResource.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOrder\\Http\\Resources\\MasterRateResource\:\:\$updated_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelOrder/app/Http/Resources/MasterRateResource.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Http\\Resources\\MasterRateResource\:\:toArray\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelOrder/app/Http/Resources/MasterRateResource.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOrder\\Http\\Resources\\MasterRegionResource\:\:\$code\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelOrder/app/Http/Resources/MasterRegionResource.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOrder\\Http\\Resources\\MasterRegionResource\:\:\$coverage\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelOrder/app/Http/Resources/MasterRegionResource.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOrder\\Http\\Resources\\MasterRegionResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelOrder/app/Http/Resources/MasterRegionResource.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOrder\\Http\\Resources\\MasterRegionResource\:\:\$currency\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelOrder/app/Http/Resources/MasterRegionResource.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOrder\\Http\\Resources\\MasterRegionResource\:\:\$destinations\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelOrder/app/Http/Resources/MasterRegionResource.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOrder\\Http\\Resources\\MasterRegionResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelOrder/app/Http/Resources/MasterRegionResource.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOrder\\Http\\Resources\\MasterRegionResource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelOrder/app/Http/Resources/MasterRegionResource.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOrder\\Http\\Resources\\MasterRegionResource\:\:\$travel_area_label\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelOrder/app/Http/Resources/MasterRegionResource.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOrder\\Http\\Resources\\MasterRegionResource\:\:\$updated_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelOrder/app/Http/Resources/MasterRegionResource.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Http\\Resources\\MasterRegionResource\:\:toArray\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelOrder/app/Http/Resources/MasterRegionResource.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Models\\MasterNoDailyAllowanceDestination\:\:region\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelOrder/app/Models/MasterNoDailyAllowanceDestination.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Models\\MasterRate\:\:region\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelOrder/app/Models/MasterRate.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Models\\MasterRegion\:\:destinations\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelOrder/app/Models/MasterRegion.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Models\\MasterRegion\:\:rates\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelOrder/app/Models/MasterRegion.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$role\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelOrder/app/Models/TravelOrder.php
+
+		-
+			message: '#^Class Modules\\TravelOrder\\Models\\TravelOrder uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelOrder/app/Models/TravelOrder.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Models\\TravelOrder\:\:advance\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasOne does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelOrder/app/Models/TravelOrder.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Models\\TravelOrder\:\:approvals\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelOrder/app/Models/TravelOrder.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Models\\TravelOrder\:\:booking\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasOne does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelOrder/app/Models/TravelOrder.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Models\\TravelOrder\:\:bookingCancellations\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelOrder/app/Models/TravelOrder.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Models\\TravelOrder\:\:creator\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelOrder/app/Models/TravelOrder.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Models\\TravelOrder\:\:currentApproval\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasOne does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelOrder/app/Models/TravelOrder.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Models\\TravelOrder\:\:department\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelOrder/app/Models/TravelOrder.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Models\\TravelOrder\:\:emails\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelOrder/app/Models/TravelOrder.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Models\\TravelOrder\:\:group\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelOrder/app/Models/TravelOrder.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Models\\TravelOrder\:\:members\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany does not specify its types\: TRelatedModel, TDeclaringModel, TPivotModel, TAccessor \(2\-4 required\)$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelOrder/app/Models/TravelOrder.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Models\\TravelOrder\:\:user\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelOrder/app/Models/TravelOrder.php
+
+		-
+			message: '#^Class Modules\\TravelOrder\\Models\\TravelOrderAdvance uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelOrder/app/Models/TravelOrderAdvance.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Models\\TravelOrderAdvance\:\:travelOrder\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelOrder/app/Models/TravelOrderAdvance.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: Modules/TravelOrder/app/Models/TravelOrderApproval.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Models\\TravelOrderApproval\:\:matrixStep\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelOrder/app/Models/TravelOrderApproval.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Models\\TravelOrderApproval\:\:role\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelOrder/app/Models/TravelOrderApproval.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Models\\TravelOrderApproval\:\:travelOrder\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelOrder/app/Models/TravelOrderApproval.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Models\\TravelOrderApproval\:\:user\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelOrder/app/Models/TravelOrderApproval.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Models\\TravelOrderBooking\:\:travelOrder\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelOrder/app/Models/TravelOrderBooking.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Models\\TravelOrderBookingCancellation\:\:booking\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelOrder/app/Models/TravelOrderBookingCancellation.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Models\\TravelOrderBookingCancellation\:\:processor\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelOrder/app/Models/TravelOrderBookingCancellation.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Models\\TravelOrderBookingCancellation\:\:travelOrder\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelOrder/app/Models/TravelOrderBookingCancellation.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Models\\TravelOrderEmail\:\:sender\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelOrder/app/Models/TravelOrderEmail.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Models\\TravelOrderEmail\:\:travelOrder\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelOrder/app/Models/TravelOrderEmail.php
+
+		-
+			message: '#^Class Modules\\TravelOrder\\Models\\TravelOrderGroup uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelOrder/app/Models/TravelOrderGroup.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Models\\TravelOrderGroup\:\:creator\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelOrder/app/Models/TravelOrderGroup.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Models\\TravelOrderGroup\:\:members\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelOrder/app/Models/TravelOrderGroup.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Models\\TravelOrderGroup\:\:region\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelOrder/app/Models/TravelOrderGroup.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Models\\TravelOrderGroup\:\:travelOrders\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelOrder/app/Models/TravelOrderGroup.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Models\\TravelOrderGroupMember\:\:group\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelOrder/app/Models/TravelOrderGroupMember.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Models\\TravelOrderGroupMember\:\:user\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelOrder/app/Models/TravelOrderGroupMember.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Repositories\\MasterRateRepository\:\:getAllWithRegion\(\) return type with generic class Illuminate\\Support\\Collection does not specify its types\: TKey, TValue$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelOrder/app/Repositories/MasterRateRepository.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Repositories\\MasterRateRepository\:\:getRegions\(\) return type with generic class Illuminate\\Support\\Collection does not specify its types\: TKey, TValue$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelOrder/app/Repositories/MasterRateRepository.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Repositories\\TravelOrderAdvanceRepository\:\:create\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelOrder/app/Repositories/TravelOrderAdvanceRepository.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Repositories\\TravelOrderAdvanceRepository\:\:update\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelOrder/app/Repositories/TravelOrderAdvanceRepository.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$members\.$#'
+			identifier: property.notFound
+			count: 3
+			path: Modules/TravelOrder/app/Repositories/TravelOrderGroupRepository.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelOrder/app/Repositories/TravelOrderGroupRepository.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Repositories\\TravelOrderGroupRepository\:\:addMembers\(\) has parameter \$userIds with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelOrder/app/Repositories/TravelOrderGroupRepository.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Repositories\\TravelOrderGroupRepository\:\:attachDepartments\(\) has parameter \$groups with generic class Illuminate\\Database\\Eloquent\\Collection but does not specify its types\: TKey, TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelOrder/app/Repositories/TravelOrderGroupRepository.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Repositories\\TravelOrderGroupRepository\:\:create\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelOrder/app/Repositories/TravelOrderGroupRepository.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Repositories\\TravelOrderGroupRepository\:\:myGroups\(\) return type with generic class Illuminate\\Database\\Eloquent\\Collection does not specify its types\: TKey, TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelOrder/app/Repositories/TravelOrderGroupRepository.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Repositories\\TravelOrderGroupRepository\:\:paginate\(\) has parameter \$filters with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelOrder/app/Repositories/TravelOrderGroupRepository.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Repositories\\TravelOrderGroupRepository\:\:paginate\(\) return type with generic interface Illuminate\\Contracts\\Pagination\\LengthAwarePaginator does not specify its types\: TKey, TValue$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelOrder/app/Repositories/TravelOrderGroupRepository.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Repositories\\TravelOrderGroupRepository\:\:update\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelOrder/app/Repositories/TravelOrderGroupRepository.php
+
+		-
+			message: '#^Unable to resolve the template type TFlatMapKey in call to method Illuminate\\Support\\Collection\<\(int\|string\),Illuminate\\Database\\Eloquent\\Model\>\:\:flatMap\(\)$#'
+			identifier: argument.templateType
+			count: 1
+			path: Modules/TravelOrder/app/Repositories/TravelOrderGroupRepository.php
+
+		-
+			message: '#^Unable to resolve the template type TFlatMapValue in call to method Illuminate\\Support\\Collection\<\(int\|string\),Illuminate\\Database\\Eloquent\\Model\>\:\:flatMap\(\)$#'
+			identifier: argument.templateType
+			count: 1
+			path: Modules/TravelOrder/app/Repositories/TravelOrderGroupRepository.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Repositories\\TravelOrderRepository\:\:create\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelOrder/app/Repositories/TravelOrderRepository.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Repositories\\TravelOrderRepository\:\:paginate\(\) has parameter \$filters with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelOrder/app/Repositories/TravelOrderRepository.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Repositories\\TravelOrderRepository\:\:paginate\(\) return type with generic interface Illuminate\\Contracts\\Pagination\\LengthAwarePaginator does not specify its types\: TKey, TValue$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelOrder/app/Repositories/TravelOrderRepository.php
+
+		-
+			message: '#^Relation ''matrixStep'' is not found in Modules\\TravelOrder\\Models\\TravelOrder model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: Modules/TravelOrder/app/Repositories/TravelOrderRepository.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Services\\MasterRateLimitService\:\:getLimits\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelOrder/app/Services/MasterRateLimitService.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Services\\MasterRateLimitService\:\:validateAdvance\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelOrder/app/Services/MasterRateLimitService.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Services\\MasterRateService\:\:assertNoOverlap\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelOrder/app/Services/MasterRateService.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Services\\MasterRateService\:\:create\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelOrder/app/Services/MasterRateService.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Services\\MasterRateService\:\:getAll\(\) return type with generic class Illuminate\\Database\\Eloquent\\Collection does not specify its types\: TKey, TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelOrder/app/Services/MasterRateService.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Services\\MasterRateService\:\:getAll\(\) should return Illuminate\\Database\\Eloquent\\Collection but returns Illuminate\\Support\\Collection\.$#'
+			identifier: return.type
+			count: 1
+			path: Modules/TravelOrder/app/Services/MasterRateService.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Services\\MasterRateService\:\:normalize\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelOrder/app/Services/MasterRateService.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Services\\MasterRateService\:\:normalize\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelOrder/app/Services/MasterRateService.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Services\\MasterRateService\:\:update\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelOrder/app/Services/MasterRateService.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Services\\MasterRegionService\:\:create\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelOrder/app/Services/MasterRegionService.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Services\\MasterRegionService\:\:getAll\(\) return type with generic class Illuminate\\Database\\Eloquent\\Collection does not specify its types\: TKey, TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelOrder/app/Services/MasterRegionService.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Services\\MasterRegionService\:\:syncDestinations\(\) has parameter \$names with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelOrder/app/Services/MasterRegionService.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Services\\MasterRegionService\:\:update\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelOrder/app/Services/MasterRegionService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderApprovalService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderApprovalService.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Services\\TravelOrderApprovalService\:\:approversOf\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderApprovalService.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Services\\TravelOrderApprovalService\:\:approversOf\(\) has parameter \$stage with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderApprovalService.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Services\\TravelOrderApprovalService\:\:currentStage\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderApprovalService.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Services\\TravelOrderApprovalService\:\:history\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderApprovalService.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Services\\TravelOrderApprovalService\:\:logActivity\(\) has parameter \$props with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderApprovalService.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Services\\TravelOrderApprovalService\:\:logGmoActivity\(\) has parameter \$props with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderApprovalService.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Services\\TravelOrderApprovalService\:\:notifyRequesterDeclined\(\) has parameter \$stage with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderApprovalService.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderApprovalService.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Spatie\\Activitylog\\Models\\Activity\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderApprovalService.php
+
+		-
+			message: '#^Parameter \#1 \$value of method Illuminate\\Support\\Collection\<int,object\{role_id\: int, matrix_step_id\: int\}&stdClass\>\:\:prepend\(\) expects object\{role_id\: int\<0, max\>, matrix_step_id\: int\<0, max\>\}&stdClass, object\{role_id\: int\|null, matrix_step_id\: null\}&stdClass given\.$#'
+			identifier: argument.type
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderApprovalService.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,Spatie\\Activitylog\\Models\\Activity\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderApprovalService.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Support\\Collection\<int,array\<string, mixed\>\>\:\:all\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderApprovalService.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Support\\Collection\<int,array\<string, mixed\>\>\:\:values\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderApprovalService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$accommodation_amount\.$#'
+			identifier: property.notFound
+			count: 3
+			path: Modules/TravelOrder/app/Services/TravelOrderBookingService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$accommodation_cancelled\.$#'
+			identifier: property.notFound
+			count: 3
+			path: Modules/TravelOrder/app/Services/TravelOrderBookingService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$accommodation_currency\.$#'
+			identifier: property.notFound
+			count: 3
+			path: Modules/TravelOrder/app/Services/TravelOrderBookingService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$departure_date\.$#'
+			identifier: property.notFound
+			count: 2
+			path: Modules/TravelOrder/app/Services/TravelOrderBookingService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$departure_time\.$#'
+			identifier: property.notFound
+			count: 2
+			path: Modules/TravelOrder/app/Services/TravelOrderBookingService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$e_ticket_path\.$#'
+			identifier: property.notFound
+			count: 4
+			path: Modules/TravelOrder/app/Services/TravelOrderBookingService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$hotel_reservation_path\.$#'
+			identifier: property.notFound
+			count: 4
+			path: Modules/TravelOrder/app/Services/TravelOrderBookingService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderBookingService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$return_date\.$#'
+			identifier: property.notFound
+			count: 2
+			path: Modules/TravelOrder/app/Services/TravelOrderBookingService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$return_time\.$#'
+			identifier: property.notFound
+			count: 2
+			path: Modules/TravelOrder/app/Services/TravelOrderBookingService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$ticket_amount\.$#'
+			identifier: property.notFound
+			count: 3
+			path: Modules/TravelOrder/app/Services/TravelOrderBookingService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$ticket_cancelled\.$#'
+			identifier: property.notFound
+			count: 3
+			path: Modules/TravelOrder/app/Services/TravelOrderBookingService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$ticket_currency\.$#'
+			identifier: property.notFound
+			count: 3
+			path: Modules/TravelOrder/app/Services/TravelOrderBookingService.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Services\\TravelOrderBookingService\:\:cancelBookingItem\(\) has invalid return type Modules\\TravelOrder\\Services\\TravelOrderBookingCancellation\.$#'
+			identifier: class.notFound
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderBookingService.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Services\\TravelOrderBookingService\:\:cancelBookingItem\(\) has parameter \$confirmationFiles with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderBookingService.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Services\\TravelOrderBookingService\:\:cancelBookingItem\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderBookingService.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Services\\TravelOrderBookingService\:\:cancelBookingItem\(\) should return Modules\\TravelOrder\\Services\\TravelOrderBookingCancellation but returns Modules\\TravelOrder\\Models\\TravelOrderBookingCancellation\.$#'
+			identifier: return.type
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderBookingService.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Services\\TravelOrderBookingService\:\:completeGmoProcessing\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderBookingService.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Services\\TravelOrderBookingService\:\:resendBookingEmail\(\) has invalid return type Modules\\TravelOrder\\Services\\TravelOrderEmail\.$#'
+			identifier: class.notFound
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderBookingService.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Services\\TravelOrderBookingService\:\:resendBookingEmail\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderBookingService.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Services\\TravelOrderBookingService\:\:resendBookingEmail\(\) should return Modules\\TravelOrder\\Services\\TravelOrderEmail but returns Modules\\TravelOrder\\Models\\TravelOrderEmail\.$#'
+			identifier: return.type
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderBookingService.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Services\\TravelOrderBookingService\:\:updateBookingItems\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderBookingService.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Services\\TravelOrderBookingService\:\:updateCancellationRefund\(\) has invalid return type Modules\\TravelOrder\\Services\\TravelOrderBookingCancellation\.$#'
+			identifier: class.notFound
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderBookingService.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Services\\TravelOrderBookingService\:\:updateCancellationRefund\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderBookingService.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Services\\TravelOrderBookingService\:\:updateCancellationRefund\(\) should return Modules\\TravelOrder\\Services\\TravelOrderBookingCancellation but returns Modules\\TravelOrder\\Models\\TravelOrderBookingCancellation\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderBookingService.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Services\\TravelOrderBookingService\:\:updateSchedule\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderBookingService.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Services\\TravelOrderGroupService\:\:activityCategories\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderGroupService.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Services\\TravelOrderGroupService\:\:addMembers\(\) has parameter \$userIds with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderGroupService.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Services\\TravelOrderGroupService\:\:create\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderGroupService.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Services\\TravelOrderGroupService\:\:ensureMembersCanBeRemoved\(\) has parameter \$userIds with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderGroupService.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Services\\TravelOrderGroupService\:\:ensureStatus\(\) has parameter \$allowed with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderGroupService.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Services\\TravelOrderGroupService\:\:list\(\) has parameter \$filters with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderGroupService.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Services\\TravelOrderGroupService\:\:list\(\) return type with generic interface Illuminate\\Contracts\\Pagination\\LengthAwarePaginator does not specify its types\: TKey, TValue$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderGroupService.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Services\\TravelOrderGroupService\:\:myGroups\(\) return type with generic class Illuminate\\Database\\Eloquent\\Collection does not specify its types\: TKey, TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderGroupService.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Services\\TravelOrderGroupService\:\:update\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderGroupService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$department_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderService.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Contracts\\Pagination\\LengthAwarePaginator\:\:getCollection\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderService.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:getRoleNames\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderService.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Services\\TravelOrderService\:\:applyRegion\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderService.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Services\\TravelOrderService\:\:applyRegion\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderService.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Services\\TravelOrderService\:\:assertGroupMember\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderService.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Services\\TravelOrderService\:\:create\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderService.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Services\\TravelOrderService\:\:getDepartmentLockInfo\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderService.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Services\\TravelOrderService\:\:getGroupTripMemberIds\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderService.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Services\\TravelOrderService\:\:getGroupTripMemberIds\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderService.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Services\\TravelOrderService\:\:getGroupTripMemberIds\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderService.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Services\\TravelOrderService\:\:getGroupTripMembers\(\) has parameter \$memberIds with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderService.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Services\\TravelOrderService\:\:getGroupTripMembers\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderService.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Services\\TravelOrderService\:\:getGroupTripMembers\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderService.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Services\\TravelOrderService\:\:history\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderService.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Services\\TravelOrderService\:\:latestRound\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderService.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Services\\TravelOrderService\:\:latestRound\(\) has parameter \$approvals with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderService.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Services\\TravelOrderService\:\:list\(\) has parameter \$filters with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderService.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Services\\TravelOrderService\:\:list\(\) return type with generic interface Illuminate\\Contracts\\Pagination\\LengthAwarePaginator does not specify its types\: TKey, TValue$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderService.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Services\\TravelOrderService\:\:pdf\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderService.php
+
+		-
+			message: '#^Method Modules\\TravelOrder\\Services\\TravelOrderService\:\:update\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderService.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,int\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderService.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Support\\Collection\<int,array\<string, mixed\>\>\:\:all\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderService.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Support\\Collection\<int,int\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: Modules/TravelOrder/app/Services/TravelOrderService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>grade" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: Modules/TravelOrder/app/Services/TravelOrderService.php
+
+		-
+			message: '#^Method Modules\\UserManagement\\Http\\Controllers\\PermissionController\:\:moduleRules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/UserManagement/app/Http/Controllers/PermissionController.php
+
+		-
+			message: '#^Method Modules\\UserManagement\\Http\\Controllers\\PermissionController\:\:nameRules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/UserManagement/app/Http/Controllers/PermissionController.php
+
+		-
+			message: '#^Method Modules\\UserManagement\\Repositories\\PermissionRepository\:\:create\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: Modules/UserManagement/app/Repositories/PermissionRepository.php
+
+		-
+			message: '#^Method Modules\\UserManagement\\Repositories\\PermissionRepository\:\:create\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/UserManagement/app/Repositories/PermissionRepository.php
+
+		-
+			message: '#^Method Modules\\UserManagement\\Repositories\\PermissionRepository\:\:findById\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: Modules/UserManagement/app/Repositories/PermissionRepository.php
+
+		-
+			message: '#^Method Modules\\UserManagement\\Repositories\\PermissionRepository\:\:getAll\(\) return type with generic class Illuminate\\Support\\Collection does not specify its types\: TKey, TValue$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/UserManagement/app/Repositories/PermissionRepository.php
+
+		-
+			message: '#^Method Modules\\UserManagement\\Repositories\\PermissionRepository\:\:getByModule\(\) return type with generic class Illuminate\\Support\\Collection does not specify its types\: TKey, TValue$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/UserManagement/app/Repositories/PermissionRepository.php
+
+		-
+			message: '#^Method Modules\\UserManagement\\Repositories\\PermissionRepository\:\:syncPermissions\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/UserManagement/app/Repositories/PermissionRepository.php
+
+		-
+			message: '#^Method Modules\\UserManagement\\Repositories\\PermissionRepository\:\:syncPermissions\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/UserManagement/app/Repositories/PermissionRepository.php
+
+		-
+			message: '#^Method Modules\\UserManagement\\Repositories\\PermissionRepository\:\:update\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: Modules/UserManagement/app/Repositories/PermissionRepository.php
+
+		-
+			message: '#^Method Modules\\UserManagement\\Repositories\\PermissionRepository\:\:update\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/UserManagement/app/Repositories/PermissionRepository.php
+
+		-
+			message: '#^Method Modules\\UserManagement\\Repositories\\RoleRepository\:\:create\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: Modules/UserManagement/app/Repositories/RoleRepository.php
+
+		-
+			message: '#^Method Modules\\UserManagement\\Repositories\\RoleRepository\:\:create\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/UserManagement/app/Repositories/RoleRepository.php
+
+		-
+			message: '#^Method Modules\\UserManagement\\Repositories\\RoleRepository\:\:findById\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: Modules/UserManagement/app/Repositories/RoleRepository.php
+
+		-
+			message: '#^Method Modules\\UserManagement\\Repositories\\RoleRepository\:\:getAll\(\) return type with generic class Illuminate\\Support\\Collection does not specify its types\: TKey, TValue$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/UserManagement/app/Repositories/RoleRepository.php
+
+		-
+			message: '#^Method Modules\\UserManagement\\Repositories\\RoleRepository\:\:loadPermissions\(\) has parameter \$roles with generic class Illuminate\\Support\\Collection but does not specify its types\: TKey, TValue$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/UserManagement/app/Repositories/RoleRepository.php
+
+		-
+			message: '#^Method Modules\\UserManagement\\Repositories\\RoleRepository\:\:loadPermissions\(\) return type with generic class Illuminate\\Support\\Collection does not specify its types\: TKey, TValue$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/UserManagement/app/Repositories/RoleRepository.php
+
+		-
+			message: '#^Method Modules\\UserManagement\\Repositories\\RoleRepository\:\:update\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: Modules/UserManagement/app/Repositories/RoleRepository.php
+
+		-
+			message: '#^Method Modules\\UserManagement\\Repositories\\RoleRepository\:\:update\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/UserManagement/app/Repositories/RoleRepository.php
+
+		-
+			message: '#^Method Modules\\UserManagement\\Repositories\\UserRepository\:\:createUser\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/UserManagement/app/Repositories/UserRepository.php
+
+		-
+			message: '#^Method Modules\\UserManagement\\Repositories\\UserRepository\:\:findActiveByIds\(\) return type with generic class Illuminate\\Database\\Eloquent\\Collection does not specify its types\: TKey, TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/UserManagement/app/Repositories/UserRepository.php
+
+		-
+			message: '#^Method Modules\\UserManagement\\Repositories\\UserRepository\:\:findActiveByIdsIndexed\(\) return type with generic class Illuminate\\Database\\Eloquent\\Collection does not specify its types\: TKey, TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/UserManagement/app/Repositories/UserRepository.php
+
+		-
+			message: '#^Method Modules\\UserManagement\\Repositories\\UserRepository\:\:findByIds\(\) return type with generic class Illuminate\\Database\\Eloquent\\Collection does not specify its types\: TKey, TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/UserManagement/app/Repositories/UserRepository.php
+
+		-
+			message: '#^Method Modules\\UserManagement\\Repositories\\UserRepository\:\:getAll\(\) return type with generic class Illuminate\\Database\\Eloquent\\Collection does not specify its types\: TKey, TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/UserManagement/app/Repositories/UserRepository.php
+
+		-
+			message: '#^Method Modules\\UserManagement\\Repositories\\UserRepository\:\:getGroupTripUsers\(\) return type with generic class Illuminate\\Database\\Eloquent\\Collection does not specify its types\: TKey, TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: Modules/UserManagement/app/Repositories/UserRepository.php
+
+		-
+			message: '#^Method Modules\\UserManagement\\Repositories\\UserRepository\:\:updateUser\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/UserManagement/app/Repositories/UserRepository.php
+
+		-
+			message: '#^Method Modules\\UserManagement\\Services\\PermissionService\:\:syncPermissions\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/UserManagement/app/Services/PermissionService.php
+
+		-
+			message: '#^Method Modules\\UserManagement\\Services\\PermissionService\:\:syncPermissions\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/UserManagement/app/Services/PermissionService.php
+
+		-
+			message: '#^Method Modules\\UserManagement\\Services\\RoleService\:\:updateRole\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: Modules/UserManagement/app/Services/RoleService.php

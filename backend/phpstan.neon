@@ -1,10 +1,9 @@
 includes:
     - vendor/larastan/larastan/extension.neon
+    - phpstan-baseline.neon
 
 parameters:
     level: 6
-    stubFiles:
-        - stubs/spatie-activity.stub
     databaseMigrationsPath:
         - database/migrations
         - Modules/*/database/migrations
