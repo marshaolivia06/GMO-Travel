@@ -38,7 +38,9 @@ class DatabaseSeeder extends Seeder
                 ['module' => $module],
             )));
 
-        $superAdminRole->syncPermissions($permissions);
+        // Deploy seeder hanya boleh MENAMBAH permission yang belum ada - jangan sync/detach
+        // agar permission yang diberikan manual (di luar daftar ini) tidak ikut tercabut saat deploy
+        $superAdminRole->givePermissionTo($permissions);
         $superAdmin = User::firstOrCreate(
             [
                 'email' => 'admin@gmail.com',
