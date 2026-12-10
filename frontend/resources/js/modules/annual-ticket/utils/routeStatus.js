@@ -6,6 +6,7 @@ function dominantOrigin(legs) {
   const origins = (legs ?? []).filter(leg => leg.direction === 'departure').map(leg => norm(leg.travel_from)).filter(Boolean)
   const counts = {}
   for (const origin of origins) counts[origin] = (counts[origin] || 0) + 1
+  
   return Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0] ?? ''
 }
 

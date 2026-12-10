@@ -1,0 +1,9 @@
+name: NPM Lock Refresh
+on:
+  workflow_dispatch:
+jobs:
+  refresh:
+    uses: AD/ci-cd/.gitea/workflows/npm-lock-refresh.yml@master
+    with:
+      frontend: ${{ vars.FRONTEND_PATH }}
+    secrets: inherit

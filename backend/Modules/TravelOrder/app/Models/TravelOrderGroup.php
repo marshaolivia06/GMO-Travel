@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\TravelOrder\Models; 
+namespace Modules\TravelOrder\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -9,7 +9,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Modules\TravelOrder\Enums\ActivityCategory;
 use Modules\UserManagement\Models\User;
-use Modules\TravelOrder\Models\MasterRegion;
 
 class TravelOrderGroup extends Model
 {
@@ -48,7 +47,7 @@ class TravelOrderGroup extends Model
 
     public function creator(): BelongsTo
     {
-    return $this->belongsTo(User::class, 'created_by');
+        return $this->belongsTo(User::class, 'created_by');
     }
 
     public function region(): BelongsTo

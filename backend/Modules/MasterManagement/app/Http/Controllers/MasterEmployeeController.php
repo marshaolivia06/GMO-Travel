@@ -9,18 +9,18 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Modules\MasterManagement\Models\MasterEmployee;
+use Modules\MasterManagement\Repositories\MasterEmployeeRepositoryInterface;
 use Modules\UserManagement\Models\User;
 
 class MasterEmployeeController extends Controller
 {
+    public function __construct(
+        private MasterEmployeeRepositoryInterface $masterEmployeeRepository,
+    ) {}
+
     public function index(): JsonResponse
     {
-        $rows = User::query()
-            ->with(['employee', 'roles:id,name'])
-            ->where('status', 1)
-            ->whereDoesntHave('roles', fn ($query) => $query->whereIn('name', ['admin', 'super-admin']))
-            ->orderBy('name')
-            ->get(['id', 'name', 'email']);
+        $rows = $this->masterEmployeeRepository->getEmployeesWithRoles();
 
         $data = $rows->map(fn (User $user) => [
             'id' => $user->employee?->id,
@@ -35,7 +35,7 @@ class MasterEmployeeController extends Controller
             'office_location' => $user->employee?->office_location,
             'bank_name' => $user->employee?->bank_name,
             'bank_account_number' => $user->employee?->bank_account_number,
-            'annual_ticket_eligible' => (bool) ($user->employee?->annual_ticket_eligible ?? false),
+            'annual_ticket_eligible' => (bool) ($user->employee->annual_ticket_eligible ?? false),
         ]);
 
         return response()->json(['data' => $data]);
@@ -45,7 +45,7 @@ class MasterEmployeeController extends Controller
     {
         $validated = $this->validatePayload($request);
 
-        $employee = MasterEmployee::create($validated);
+        $employee = $this->masterEmployeeRepository->create($validated);
 
         return response()->json(['message' => 'Employee created successfully.', 'data' => $employee], 201);
     }
@@ -54,18 +54,19 @@ class MasterEmployeeController extends Controller
     {
         $validated = $this->validatePayload($request, $master_employee);
 
-        $master_employee->update($validated);
+        $employee = $this->masterEmployeeRepository->update($master_employee, $validated);
 
-        return response()->json(['message' => 'Employee updated successfully.', 'data' => $master_employee]);
+        return response()->json(['message' => 'Employee updated successfully.', 'data' => $employee]);
     }
 
     public function destroy(MasterEmployee $master_employee): JsonResponse
     {
-        $master_employee->delete();
+        $this->masterEmployeeRepository->delete($master_employee);
 
         return response()->json(['message' => 'Employee deleted successfully.']);
     }
 
+    /** @return array<string, mixed> */
     private function validatePayload(Request $request, ?MasterEmployee $existing = null): array
     {
         return $request->validate([

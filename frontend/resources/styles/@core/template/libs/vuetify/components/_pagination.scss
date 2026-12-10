@@ -2,7 +2,7 @@
 @use "@core-scss/template/mixins" as templateMixins;
 @use "@configured-variables" as variables;
 
-// 👉 Pagination
+// Pagination
 .v-pagination {
   // button size
   .v-pagination__next,
@@ -75,7 +75,7 @@
     .v-btn {
       transform: scale(1) !important;
 
-      /* We disabled transition because it looks ugly 🤮 */
+      /* We disabled transition because it looks ugly -- */
       transition-duration: 0s;
 
       &:active {

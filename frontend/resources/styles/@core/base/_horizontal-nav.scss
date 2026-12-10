@@ -8,15 +8,15 @@
 .layout-horizontal-nav {
   @extend %nav;
 
-  // 👉 Icon styles
+  // Icon styles
   .nav-item-icon {
     @extend %horizontal-nav-item-icon;
   }
 
-  // 👉 Common styles for nav group & nav link
+  // Common styles for nav group & nav link
   .nav-link,
   .nav-group {
-    // 👉 Disabled nav items
+    // Disabled nav items
     &.disabled {
       @extend %horizontal-nav-disabled;
     }
@@ -41,7 +41,7 @@
       @include vuetifyStates.states($active: false);
     }
 
-    // 👉 Top level nav link
+    // Top level nav link
     &:not(.sub-item) {
       a {
         @extend %horizontal-nav-top-level-item;
@@ -52,11 +52,11 @@
       }
     }
 
-    // 👉 Sub link
+    // Sub link
     &.sub-item {
       a {
         &.router-link-active {
-          // ℹ️ We will not use active styles from material here because we want to use primary color for active link
+          // We will not use active styles from material here because we want to use primary color for active link
           @extend %horizontal-nav-sub-nav-link-active;
         }
       }
@@ -93,7 +93,7 @@
       }
     }
 
-    // 👉 Top level group
+    // Top level group
     &:not(.sub-item) {
       > .popper-triggerer {
         position: relative;
@@ -135,13 +135,13 @@
         }
       }
 
-      // ℹ️ Add space between popper wrapper & content
+      // Add space between popper wrapper & content
       > .popper-content {
         margin-block-start: variables.$horizontal-nav-popper-content-top !important;
       }
     }
 
-    // 👉 Sub group
+    // Sub group
     &.sub-item {
       &.active {
         @include mixins.selected-states("> .popper-triggerer > .nav-group-label::before");

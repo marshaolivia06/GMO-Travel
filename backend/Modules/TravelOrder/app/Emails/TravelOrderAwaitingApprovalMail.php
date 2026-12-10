@@ -14,8 +14,7 @@ class TravelOrderAwaitingApprovalMail extends Mailable
     public function __construct(
         public TravelOrder $order,
         public string $stageName
-    ) {
-    }
+    ) {}
 
     public function build(): self
     {

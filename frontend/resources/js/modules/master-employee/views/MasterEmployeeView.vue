@@ -43,6 +43,7 @@ async function loadEmployees() {
   loading.value = true
   try {
     const response = await getMasterEmployees()
+
     rows.value = response?.data ?? response ?? []
   } catch (error) {
     toast.error(error?.response?.data?.message || 'Failed to load employees.')
@@ -87,6 +88,7 @@ function formatDate(value) {
   if (isNaN(date.getTime())) return '-'
   const dd = String(date.getDate()).padStart(2, '0')
   const mm = String(date.getMonth() + 1).padStart(2, '0')
+  
   return `${dd}-${mm}-${date.getFullYear()}`
 }
 
@@ -120,28 +122,69 @@ onMounted(loadEmployees)
       />
     </template>
 
-    <VDataTable :headers="headers" :items="rows" :loading="loading" :search="search" item-value="user_id" hover>
+    <VDataTable
+      :headers="headers"
+      :items="rows"
+      :loading="loading"
+      :search="search"
+      item-value="user_id"
+      hover
+    >
       <template #item.actions="{ item }">
         <div class="d-flex align-center ga-1 flex-nowrap">
-          <VBtn icon="ri-edit-line" size="small" variant="text" color="primary" :disabled="!canUpdate" @click="openEdit(item)" />
-          <VBtn icon="ri-delete-bin-line" size="small" variant="text" color="error" :disabled="!canDelete" @click="deleteRow(item)" />
+          <VBtn
+            icon="ri-edit-line"
+            size="small"
+            variant="text"
+            color="primary"
+            :disabled="!canUpdate"
+            @click="openEdit(item)"
+          />
+          <VBtn
+            icon="ri-delete-bin-line"
+            size="small"
+            variant="text"
+            color="error"
+            :disabled="!canDelete"
+            @click="deleteRow(item)"
+          />
         </div>
       </template>
 
-      <template #item.grade="{ item }">{{ item.grade ?? '-' }}</template>
+      <template #item.grade="{ item }">
+        {{ item.grade ?? '-' }}
+      </template>
 
-      <template #item.point_of_hire="{ item }">{{ item.point_of_hire || '-' }}</template>
+      <template #item.point_of_hire="{ item }">
+        {{ item.point_of_hire || '-' }}
+      </template>
 
-      <template #item.date_of_join="{ item }">{{ formatDate(item.date_of_join) }}</template>
+      <template #item.date_of_join="{ item }">
+        {{ formatDate(item.date_of_join) }}
+      </template>
 
-      <template #item.office_location="{ item }">{{ item.office_location || '-' }}</template>
+      <template #item.office_location="{ item }">
+        {{ item.office_location || '-' }}
+      </template>
 
-      <template #item.bank_name="{ item }">{{ item.bank_name || '-' }}</template>
+      <template #item.bank_name="{ item }">
+        {{ item.bank_name || '-' }}
+      </template>
 
-        <template #item.bank_account_number="{ item }">{{ item.bank_account_number || '-' }}</template>
+      <template #item.bank_account_number="{ item }">
+        {{ item.bank_account_number || '-' }}
+      </template>
     </VDataTable>
   </BrandCard>
 
-  <AddMasterEmployee v-if="showAddEmployeeModal" :user-options="userOptions" @close="closeAdd" />
-  <EditMasterEmployee v-if="showEditEmployeeModal && selectedEmployee" :item="selectedEmployee" @close="closeEdit" />
+  <AddMasterEmployee
+    v-if="showAddEmployeeModal"
+    :user-options="userOptions"
+    @close="closeAdd"
+  />
+  <EditMasterEmployee
+    v-if="showEditEmployeeModal && selectedEmployee"
+    :item="selectedEmployee"
+    @close="closeEdit"
+  />
 </template>

@@ -13,8 +13,7 @@ class TravelOrderBookingSubmittedMail extends Mailable
 
     public function __construct(
         public TravelOrder $order
-    ) {
-    }
+    ) {}
 
     public function build(): self
     {

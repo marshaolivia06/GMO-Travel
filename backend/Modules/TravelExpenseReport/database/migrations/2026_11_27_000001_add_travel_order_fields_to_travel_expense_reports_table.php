@@ -2,8 +2,8 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
@@ -56,6 +56,11 @@ return new class extends Migration
             DB::statement('ALTER TABLE travel_expense_reports DROP CONSTRAINT IF EXISTS travel_expense_reports_claim_type_check');
             DB::statement("ALTER TABLE travel_expense_reports ADD CONSTRAINT travel_expense_reports_claim_type_check CHECK (claim_type IN ({$quoted}))");
 
+            return;
+        }
+
+        if (Schema::getConnection()->getDriverName() === 'sqlite') {
+            // SQLite: cukup string biasa, nilai tetap divalidasi di layer aplikasi
             return;
         }
 

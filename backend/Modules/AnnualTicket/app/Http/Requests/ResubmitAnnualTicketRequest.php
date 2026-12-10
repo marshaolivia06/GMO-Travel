@@ -4,6 +4,7 @@ namespace Modules\AnnualTicket\Http\Requests;
 
 class ResubmitAnnualTicketRequest extends StoreAnnualTicketRequest
 {
+    /** @return array<string, mixed> */
     public function rules(): array
     {
         return [

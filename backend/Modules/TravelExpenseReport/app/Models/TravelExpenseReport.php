@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Storage;
 use Modules\AnnualTicket\Models\AnnualTicket;
+use Modules\TravelOrder\Models\TravelOrder;
 use Modules\UserManagement\Models\User;
 
 class TravelExpenseReport extends Model
@@ -75,7 +76,7 @@ class TravelExpenseReport extends Model
 
     public function travelOrder(): BelongsTo
     {
-        return $this->belongsTo(\Modules\TravelOrder\Models\TravelOrder::class, 'travel_order_id');
+        return $this->belongsTo(TravelOrder::class, 'travel_order_id');
     }
 
     public function days(): HasMany

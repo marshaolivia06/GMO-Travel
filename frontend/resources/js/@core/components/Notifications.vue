@@ -73,7 +73,7 @@ const toggleReadUnread = (isSeen, Id) => {
       :close-on-content-click="false"
     >
       <VCard class="d-flex flex-column">
-        <!-- 👉 Header -->
+        <!-- Header -->
         <VCardItem class="notification-section">
           <VCardTitle class="text-h6">
             Notifications
@@ -111,7 +111,7 @@ const toggleReadUnread = (isSeen, Id) => {
 
         <VDivider />
 
-        <!-- 👉 Notifications list -->
+        <!-- Notifications list -->
         <PerfectScrollbar
           :options="{ wheelPropagation: false }"
           style="max-block-size: 23.75rem;"
@@ -199,7 +199,7 @@ const toggleReadUnread = (isSeen, Id) => {
 
         <VDivider />
 
-        <!-- 👉 Footer -->
+        <!-- Footer -->
         <VCardText
           v-show="props.notifications.length"
           class="py-4 px-5"

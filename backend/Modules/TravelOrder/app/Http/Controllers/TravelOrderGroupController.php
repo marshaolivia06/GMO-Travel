@@ -5,17 +5,23 @@ namespace Modules\TravelOrder\Http\Controllers;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Modules\MasterManagement\Repositories\DepartmentRepository;
+use Modules\MasterManagement\Repositories\SectionRepository;
 use Modules\TravelOrder\Http\Requests\AddGroupMembersRequest;
 use Modules\TravelOrder\Http\Requests\StoreTravelOrderGroupRequest;
 use Modules\TravelOrder\Http\Requests\UpdateTravelOrderGroupRequest;
 use Modules\TravelOrder\Services\TravelOrderGroupService;
 use Modules\UserManagement\Models\User;
-use Modules\MasterManagement\Models\Department;
-use Modules\MasterManagement\Models\Section;
+use Modules\UserManagement\Repositories\UserRepository;
 
 class TravelOrderGroupController extends Controller
 {
-    public function __construct(private TravelOrderGroupService $service) {}
+    public function __construct(
+        private TravelOrderGroupService $service,
+        private UserRepository $userRepository,
+        private SectionRepository $sectionRepository,
+        private DepartmentRepository $departmentRepository
+    ) {}
 
     public function index(Request $request): JsonResponse
     {
@@ -29,48 +35,55 @@ class TravelOrderGroupController extends Controller
 
     public function my(Request $request): JsonResponse
     {
-    return response()->json(['data' => $this->service->myGroups($request->user()->id)]);
+        return response()->json(['data' => $this->service->myGroups($request->user()->id)]);
     }
 
     public function store(StoreTravelOrderGroupRequest $request): JsonResponse
     {
         $group = $this->service->create($request->validated());
+
         return response()->json(['message' => 'Group Trip has been created successfully.', 'data' => $group], 201);
     }
 
     public function update(UpdateTravelOrderGroupRequest $request, int $id): JsonResponse
     {
         $group = $this->service->update($id, $request->validated());
+
         return response()->json(['message' => 'Group Trip has been updated successfully.', 'data' => $group]);
     }
 
     public function destroy(int $id): JsonResponse
     {
         $this->service->delete($id);
+
         return response()->json(['message' => 'Group Trip has been deleted successfully.']);
     }
 
     public function open(int $id): JsonResponse
     {
         $group = $this->service->open($id);
+
         return response()->json(['message' => 'Group Trip is already open.', 'data' => $group]);
     }
 
     public function close(int $id): JsonResponse
     {
         $group = $this->service->close($id);
+
         return response()->json(['message' => 'Group Trip has been closed successfully.', 'data' => $group]);
     }
 
     public function addMembers(AddGroupMembersRequest $request, int $id): JsonResponse
     {
         $group = $this->service->addMembers($id, $request->validated()['user_ids']);
+
         return response()->json(['message' => 'Members have been added successfully.', 'data' => $group]);
     }
 
     public function removeMember(int $id, int $userId): JsonResponse
     {
         $group = $this->service->removeMember($id, $userId);
+
         return response()->json(['message' => 'Member has been removed successfully.', 'data' => $group]);
     }
 
@@ -81,27 +94,13 @@ class TravelOrderGroupController extends Controller
 
     public function users(): JsonResponse
     {
-        $users = User::query()
-            ->with('roles:id,name')
-            ->where('status', 1)
-            ->whereDoesntHave('roles', fn ($query) => $query->where('name', 'Admin'))
-            ->orderBy('name')
-            ->get(['id', 'name', 'email']);
+        $users = $this->userRepository->groupTripCandidateUsers();
 
-        $userIds = $users->pluck('id');
+        $userIds = $users->pluck('id')->all();
 
-        $sections = Section::query()
-            ->with('department:id,name')
-            ->where('status', 1)
-            ->whereIn('section_head_id', $userIds)
-            ->get()
-            ->keyBy('section_head_id');
+        $sections = $this->sectionRepository->activeHeadSectionsWithDepartmentIndexed($userIds);
 
-        $departments = Department::query()
-            ->where('status', 1)
-            ->whereIn('dept_head_id', $userIds)
-            ->get()
-            ->keyBy('dept_head_id');
+        $departments = $this->departmentRepository->findActiveByHeadsIndexed($userIds);
 
         $data = $users->map(function (User $user) use ($sections, $departments) {
             $roleNames = $user->roles->pluck('name');

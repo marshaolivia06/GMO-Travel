@@ -14,18 +14,17 @@ class UploadTravelOrderETicketRequest extends FormRequest
 
     public function rules(): array
     {
-    return [
-        'e_ticket' => [
-            'nullable',
-            'required_without:hotel_reservation',
-            File::types(['pdf', 'jpg', 'jpeg', 'png'])->max(10 * 1024),
-        ],
-        'hotel_reservation' => [
-            'nullable',
-            'required_without:e_ticket',
-            File::types(['pdf', 'jpg', 'jpeg', 'png'])->max(10 * 1024),
-        ],
-    ];
-}
-
+        return [
+            'e_ticket' => [
+                'nullable',
+                'required_without:hotel_reservation',
+                File::types(['pdf', 'jpg', 'jpeg', 'png'])->max(10 * 1024),
+            ],
+            'hotel_reservation' => [
+                'nullable',
+                'required_without:e_ticket',
+                File::types(['pdf', 'jpg', 'jpeg', 'png'])->max(10 * 1024),
+            ],
+        ];
+    }
 }

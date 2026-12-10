@@ -21,6 +21,7 @@ class StoreAnnualTicketRequest extends FormRequest
         }
     }
 
+    /** @return array<string, mixed> */
     public function rules(): array
     {
         return [
@@ -40,7 +41,7 @@ class StoreAnnualTicketRequest extends FormRequest
                 'array',
                 'min:1',
                 function (string $attribute, mixed $value, \Closure $fail) {
-                    $children = collect($value)->filter(
+                    $children = collect(is_array($value) ? $value : [])->filter(
                         fn ($traveler) => ($traveler['type'] ?? '') === 'dependent' && ($traveler['relationship'] ?? '') !== 'Spouse',
                     );
 

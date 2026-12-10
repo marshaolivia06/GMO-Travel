@@ -6,15 +6,17 @@ namespace Modules\TravelExpenseReport\Services;
 
 use Modules\TravelExpenseReport\Models\MasterOtherLimit;
 use Modules\TravelExpenseReport\Models\MasterSkRule;
-use Modules\TravelOrder\Models\MasterRegion;
+use Modules\TravelOrder\Repositories\MasterRegionRepository;
 
 class TerConfigService
 {
+    public function __construct(private MasterRegionRepository $regions) {}
+
     // Aturan TER untuk satu perjalanan - sumber: Master SK Rules & Master Other Limit
     // regionId nullable: tanpa region tetap mengembalikan aturan global (mis. ter_max_days_after_return)
     public function get(?int $regionId): array
     {
-        $region = $regionId ? MasterRegion::find($regionId) : null;
+        $region = $regionId ? $this->regions->find($regionId) : null;
         $code = $region?->code ?? '';
 
         // Urutan scope: kode region spesifik -> DN/LN generik -> ALL

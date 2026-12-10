@@ -40,10 +40,17 @@ const popperContentStyles = ref({
 
 })
 
+const getPopperPlacement = () => {
+  if (!props.popperInlineEnd)
+    return 'bottom-start'
+
+  return props.isRtl ? 'left-start' : 'right-start'
+}
+
 const updatePopper = async () => {
   if (refPopperContainer.value !== undefined && refPopper.value !== undefined) {
     const { x, y } = await computePosition(refPopperContainer.value, refPopper.value, {
-      placement: props.popperInlineEnd ? props.isRtl ? 'left-start' : 'right-start' : 'bottom-start',
+      placement: getPopperPlacement(),
       middleware: [
         ...configStore.horizontalNavPopoverOffset ? [offset(configStore.horizontalNavPopoverOffset)] : [],
         flip({
@@ -155,7 +162,6 @@ watch(() => route.fullPath, hideContent)
         </div>
       </Component>
     </template>
-
   </div>
 </template>
 

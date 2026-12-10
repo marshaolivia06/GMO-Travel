@@ -7,29 +7,32 @@ namespace Modules\TravelExpenseReport\Services;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Validation\ValidationException;
 use Modules\TravelExpenseReport\Models\MasterSkRule;
+use Modules\TravelExpenseReport\Repositories\MasterSkRuleRepository;
 
 class MasterSkRuleService
 {
+    public function __construct(private MasterSkRuleRepository $repository) {}
+
     public function getAll(): Collection
     {
-        return MasterSkRule::orderBy('key')->get();
+        return $this->repository->all();
     }
 
     public function findById(int $id): MasterSkRule
     {
-        return MasterSkRule::findOrFail($id);
+        return $this->repository->findOrFail($id);
     }
 
     public function create(array $data): MasterSkRule
     {
         $this->assertUniqueKey($data['key']);
 
-        return MasterSkRule::create($data);
+        return $this->repository->create($data);
     }
 
     public function update(int $id, array $data): MasterSkRule
     {
-        $rule = MasterSkRule::findOrFail($id);
+        $rule = $this->repository->findOrFail($id);
         $this->assertUniqueKey($data['key'], $id);
         $rule->update($data);
 
@@ -38,16 +41,12 @@ class MasterSkRuleService
 
     public function delete(int $id): void
     {
-        MasterSkRule::findOrFail($id)->delete();
+        $this->repository->delete($id);
     }
 
     private function assertUniqueKey(string $key, ?int $ignoreId = null): void
     {
-        $exists = MasterSkRule::where('key', $key)
-            ->when($ignoreId, fn ($query, $id) => $query->where('id', '!=', $id))
-            ->exists();
-
-        if ($exists) {
+        if ($this->repository->keyExists($key, $ignoreId)) {
             throw ValidationException::withMessages(['key' => 'The rule key is already used.']);
         }
     }

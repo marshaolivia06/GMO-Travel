@@ -2,10 +2,11 @@
 
 namespace Modules\AnnualTicket\Repositories;
 
-use Modules\UserManagement\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Modules\AnnualTicket\Models\AnnualTicket;
+use Modules\UserManagement\Models\User;
 
 class AnnualTicketRepository
 {
@@ -35,6 +36,7 @@ class AnnualTicketRepository
         'processed_by_gmo',
     ];
 
+    /** @return Collection<int, AnnualTicket> */
     public function allForEmployee(User $user): Collection
     {
         return AnnualTicket::with(['legs', 'employee.employee', 'fareReferences', 'fareReferenceAttachments', 'booking', 'bookingDocuments', 'legCancellations', 'emails'])
@@ -43,6 +45,7 @@ class AnnualTicketRepository
             ->get();
     }
 
+    /** @return Collection<int, AnnualTicket> */
     public function allVisibleFor(User $user): Collection
     {
         return AnnualTicket::with(['legs', 'employee.employee', 'fareReferences', 'fareReferenceAttachments', 'booking', 'bookingDocuments', 'legCancellations', 'emails'])
@@ -58,6 +61,7 @@ class AnnualTicketRepository
             ->findOrFail($id);
     }
 
+    /** @return \Closure(Builder<AnnualTicket>): void */
     private function visibilityScope(User $user): \Closure
     {
         return function ($query) use ($user) {
@@ -90,6 +94,15 @@ class AnnualTicketRepository
             ->findOrFail($id);
     }
 
+    public function existsForEmployeeAndQuotaYear(int $employeeId, int $quotaYear): bool
+    {
+        return AnnualTicket::query()->where('employee_id', $employeeId)->where('quota_year', $quotaYear)->where('status', '!=', 'cancelled')->exists();
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @param  array<int, array<string, mixed>>  $travelers
+     */
     public function create(User $user, array $data, string $evidencePath, array $travelers): AnnualTicket
     {
         return DB::transaction(function () use ($user, $data, $evidencePath, $travelers) {
@@ -114,13 +127,17 @@ class AnnualTicketRepository
     // Format sama seperti Travel Order: AT-<Ym>-<0001>, nomor urut per bulan
     private function generateDocumentNumber(): string
     {
-        $prefix = 'AT-' . now()->format('Ym') . '-';
-        $last = AnnualTicket::where('document_number', 'like', $prefix . '%')->orderByDesc('document_number')->value('document_number');
+        $prefix = 'AT-'.now()->format('Ym').'-';
+        $last = AnnualTicket::where('document_number', 'like', $prefix.'%')->orderByDesc('document_number')->value('document_number');
         $next = $last ? (int) substr($last, -4) + 1 : 1;
 
-        return $prefix . str_pad((string) $next, 4, '0', STR_PAD_LEFT);
+        return $prefix.str_pad((string) $next, 4, '0', STR_PAD_LEFT);
     }
 
+    /**
+     * @param  array<string, mixed>  $data
+     * @param  array<int, array<string, mixed>>  $travelers
+     */
     public function resubmit(AnnualTicket $ticket, array $data, ?string $evidencePath, array $travelers): AnnualTicket
     {
         return DB::transaction(function () use ($ticket, $data, $evidencePath, $travelers) {
@@ -139,6 +156,7 @@ class AnnualTicketRepository
         });
     }
 
+    /** @param array<int, array<string, mixed>> $travelers */
     private function createLegs(AnnualTicket $ticket, array $travelers): void
     {
         foreach ($travelers as $traveler) {

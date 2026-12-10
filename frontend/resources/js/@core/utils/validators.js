@@ -1,6 +1,6 @@
 import { isEmpty, isEmptyArray, isNullOrUndefined } from './helpers'
 
-// 👉 Required Validator
+// Required Validator
 export const requiredValidator = value => {
   if (isNullOrUndefined(value) || isEmptyArray(value) || value === false)
     return 'This field is required'
@@ -8,36 +8,39 @@ export const requiredValidator = value => {
   return !!String(value).trim().length || 'This field is required'
 }
 
-// 👉 Email Validator
+// Email Validator
 export const emailValidator = value => {
   if (isEmpty(value))
     return true
-  const re = /^(?:[^<>()[\]\\.,;:\s@"]+(?:\.[^<>()[\]\\.,;:\s@"]+)*|".+")@(?:\[\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\]|(?:[a-z\-\d]+\.)+[a-z]{2,})$/i
+  const re = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i
   if (Array.isArray(value))
     return value.every(val => re.test(String(val))) || 'The Email field must be a valid email'
   
   return re.test(String(value)) || 'The Email field must be a valid email'
 }
 
-// 👉 Password Validator
+// Password Validator
 export const passwordValidator = password => {
-  const regExp = /(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[!@#$%&*()]).{8,}/
-  const validPassword = regExp.test(password)
+  const hasDigit = /\d/.test(password)
+  const hasLower = /[a-z]/.test(password)
+  const hasUpper = /[A-Z]/.test(password)
+  const hasSpecial = /[!@#$%&*()]/.test(password)
+  const validPassword = password.length >= 8 && hasDigit && hasLower && hasUpper && hasSpecial
   
   return validPassword || 'Field must contain at least one uppercase, lowercase, special character and digit with min 8 chars'
 }
 
-// 👉 Confirm Password Validator
+// Confirm Password Validator
 export const confirmedValidator = (value, target) => value === target || 'The Confirm Password field confirmation does not match'
 
-// 👉 Between Validator
+// Between Validator
 export const betweenValidator = (value, min, max) => {
   const valueAsNumber = Number(value)
   
   return (Number(min) <= valueAsNumber && Number(max) >= valueAsNumber) || `Enter number between ${min} and ${max}`
 }
 
-// 👉 Integer Validator
+// Integer Validator
 export const integerValidator = value => {
   if (isEmpty(value))
     return true
@@ -47,7 +50,7 @@ export const integerValidator = value => {
   return /^-?\d+$/.test(String(value)) || 'This field must be an integer'
 }
 
-// 👉 Regex Validator
+// Regex Validator
 export const regexValidator = (value, regex) => {
   if (isEmpty(value))
     return true
@@ -60,7 +63,7 @@ export const regexValidator = (value, regex) => {
   return regeX.test(String(value)) || 'The Regex field format is invalid'
 }
 
-// 👉 Alpha Validator
+// Alpha Validator
 export const alphaValidator = value => {
   if (isEmpty(value))
     return true
@@ -68,7 +71,7 @@ export const alphaValidator = value => {
   return /^[A-Z]*$/i.test(String(value)) || 'The Alpha field may only contain alphabetic characters'
 }
 
-// 👉 URL Validator
+// URL Validator
 export const urlValidator = value => {
   if (isEmpty(value))
     return true
@@ -77,7 +80,7 @@ export const urlValidator = value => {
   return re.test(String(value)) || 'URL is invalid'
 }
 
-// 👉 Length Validator
+// Length Validator
 export const lengthValidator = (value, length) => {
   if (isEmpty(value))
     return true
@@ -85,7 +88,7 @@ export const lengthValidator = (value, length) => {
   return String(value).length === length || `"The length of the Characters field must be ${length} characters."`
 }
 
-// 👉 Alpha-dash Validator
+// Alpha-dash Validator
 export const alphaDashValidator = value => {
   if (isEmpty(value))
     return true

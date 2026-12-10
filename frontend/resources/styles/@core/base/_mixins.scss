@@ -6,7 +6,7 @@
 }
 
 // #region before-pseudo
-// ℹ️ This mixin is inspired from vuetify for adding hover styles via before pseudo element
+// This mixin is inspired from vuetify for adding hover styles via before pseudo element
 @mixin before-pseudo() {
   position: relative;
 
@@ -34,7 +34,7 @@
 }
 
 // #region selected-states
-// ℹ️ Inspired from vuetify's active-states mixin
+// Inspired from vuetify's active-states mixin
 // focus => 0.12 & selected => 0.08
 @mixin selected-states($selector) {
   #{$selector} {

@@ -16,8 +16,7 @@ class MasterSkRuleController extends Controller
 {
     public function __construct(
         private MasterSkRuleService $masterSkRuleService
-    ) {
-    }
+    ) {}
 
     public function index(): JsonResponse
     {

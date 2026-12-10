@@ -18,6 +18,7 @@ export const useMasterSkRuleStore = defineStore('masterSkRule', () => {
 
     try {
       const response = await getMasterSkRules()
+
       masterSkRules.value = response.data ?? response
     } catch (err) {
       error.value =

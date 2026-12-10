@@ -82,13 +82,13 @@ const permissionGroups = computed(() => {
 
 function getPermissionByAction(group, action) {
   return group.permissions.find(
-    permission => getAction(permission) === action
+    permission => getAction(permission) === action,
   )
 }
 
 function getActionPermissions(action) {
   return permissions.value.filter(
-    permission => getAction(permission) === action
+    permission => getAction(permission) === action,
   )
 }
 
@@ -98,7 +98,7 @@ function isActionSelected(action) {
   return (
     list.length > 0 &&
     list.every(permission =>
-      form.permissions.includes(permission.id)
+      form.permissions.includes(permission.id),
     )
   )
 }
@@ -109,7 +109,7 @@ function toggleAction(action) {
 
   if (isActionSelected(action)) {
     form.permissions = form.permissions.filter(
-      id => !ids.includes(id)
+      id => !ids.includes(id),
     )
 
     return
@@ -127,7 +127,7 @@ const isAllSelected = computed(() => {
   return (
     permissions.value.length > 0 &&
     permissions.value.every(permission =>
-      form.permissions.includes(permission.id)
+      form.permissions.includes(permission.id),
     )
   )
 })
@@ -165,6 +165,7 @@ async function submitRole() {
 
   if (!form.name) {
     errors.name = 'Role name is required.'
+    
     return
   }
 
@@ -213,22 +214,48 @@ onMounted(fetchPermissions)
 
 <template>
   <VDialog
-    :model-value="true"
+    model-value
     max-width="700"
     persistent
   >
-    <VCard rounded="lg" class="d-flex flex-column" style="max-height: 90vh">
-      <div class="d-flex align-center justify-space-between px-5 bg-primary rounded-t-lg flex-shrink-0" style="height: 60px">
+    <VCard
+      rounded="lg"
+      class="d-flex flex-column"
+      style="max-height: 90vh"
+    >
+      <div
+        class="d-flex align-center justify-space-between px-5 bg-primary rounded-t-lg flex-shrink-0"
+        style="height: 60px"
+      >
         <span class="text-title-large font-weight-bold text-white">Edit Role</span>
-        <VBtn icon="ri-close-line" variant="text" color="white" density="comfortable" @click="close" />
+        <VBtn
+          icon="ri-close-line"
+          variant="text"
+          color="white"
+          density="comfortable"
+          @click="close"
+        />
       </div>
 
-      <VForm class="d-flex flex-column" style="min-height: 0; flex: 1 1 auto" @submit.prevent="submitRole">
-        <VCardText class="pa-5" style="overflow-y: auto; flex: 1 1 auto">
-
+      <VForm
+        class="d-flex flex-column"
+        style="min-height: 0; flex: 1 1 auto"
+        @submit.prevent="submitRole"
+      >
+        <VCardText
+          class="pa-5"
+          style="overflow-y: auto; flex: 1 1 auto"
+        >
           <div class="mb-4">
-<label class="text-body-medium font-weight-600 d-block mb-1">Role Name</label>
-<VTextField v-model="form.name" placeholder="Example: Admin" :disabled="loading" :error-messages=" errors.name ? [errors.name] : [] " hide-details="auto"/></div>
+            <label class="text-body-medium font-weight-600 d-block mb-1">Role Name</label>
+            <VTextField
+              v-model="form.name"
+              placeholder="Example: Admin"
+              :disabled="loading"
+              :error-messages=" errors.name ? [errors.name] : [] "
+              hide-details="auto"
+            />
+          </div>
 
           <div class="d-flex align-center justify-space-between mb-3">
             <div>
@@ -247,8 +274,8 @@ onMounted(fetchPermissions)
               variant="flat"
               :disabled="
                 permissionsLoading ||
-                !permissions.length ||
-                loading
+                  !permissions.length ||
+                  loading
               "
               @click="toggleAll"
             >
@@ -288,22 +315,18 @@ onMounted(fetchPermissions)
                   :key="action"
                   class="text-center"
                 >
-                  <div
-                    class="d-flex flex-column align-center justify-center py-2"
-                  >
+                  <div class="d-flex flex-column align-center justify-center py-2">
                     <input
                       type="checkbox"
                       :checked="isActionSelected(action)"
                       :disabled="
                         !getActionPermissions(action).length ||
-                        loading
+                          loading
                       "
                       @change="toggleAction(action)"
-                    />
-
-                    <span
-                      class="text-caption text-uppercase font-weight-bold mt-1"
                     >
+
+                    <span class="text-caption text-uppercase font-weight-bold mt-1">
                       {{ action }}
                     </span>
                   </div>
@@ -336,7 +359,7 @@ onMounted(fetchPermissions)
                         getPermissionByAction(group, action).id
                       "
                       :disabled="loading"
-                    />
+                    >
 
                     <span
                       v-else

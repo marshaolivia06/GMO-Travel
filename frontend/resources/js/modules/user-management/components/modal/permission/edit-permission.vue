@@ -72,7 +72,7 @@ function loadPermission(permission) {
           .toLowerCase()
       })
       .filter(action =>
-        ACTIONS.some(item => item.value === action)
+        ACTIONS.some(item => item.value === action),
       )
   }
 }
@@ -85,7 +85,7 @@ watch(
   {
     immediate: true,
     deep: true,
-  }
+  },
 )
 
 function handleClose() {
@@ -104,16 +104,21 @@ async function openConfirmation() {
 
   if (!form.value.module) {
     moduleError.value = 'Module is required.'
+    
     return
   }
 
-  if (!/^[A-Za-z0-9]+([ -][A-Za-z0-9]+)*$/.test(form.value.module)) {
+  const moduleParts = String(form.value.module).split(/[ -]/)
+
+  if (!moduleParts.every(part => part && /^[A-Z0-9]+$/.test(part))) {
     moduleError.value = 'Module may only contain letters, numbers, spaces, or "-" (no dots). Select actions with the checkboxes.'
+    
     return
   }
 
   if (!form.value.actions.length) {
     actionsError.value = 'Please select at least one action.'
+    
     return
   }
 
@@ -150,7 +155,7 @@ async function handleSubmit() {
     await updatePermissionsByModule(
       oldModule,
       newModule,
-      actions
+      actions,
     )
 
     toast.success('Permission has been updated successfully.')
@@ -184,21 +189,49 @@ async function handleSubmit() {
 
 <template>
   <VDialog
-    :model-value="true"
+    model-value
     max-width="480"
     persistent
   >
-    <VCard rounded="lg" class="d-flex flex-column" style="max-height: 90vh">
-      <div class="d-flex align-center justify-space-between px-5 bg-primary rounded-t-lg flex-shrink-0" style="height: 60px">
+    <VCard
+      rounded="lg"
+      class="d-flex flex-column"
+      style="max-height: 90vh"
+    >
+      <div
+        class="d-flex align-center justify-space-between px-5 bg-primary rounded-t-lg flex-shrink-0"
+        style="height: 60px"
+      >
         <span class="text-title-large font-weight-bold text-white">Edit Permission</span>
-        <VBtn icon="ri-close-line" variant="text" color="white" density="comfortable" @click="handleClose" />
+        <VBtn
+          icon="ri-close-line"
+          variant="text"
+          color="white"
+          density="comfortable"
+          @click="handleClose"
+        />
       </div>
 
-      <VForm class="d-flex flex-column" style="min-height: 0; flex: 1 1 auto" @submit.prevent="openConfirmation">
-        <VCardText class="pa-5" style="overflow-y: auto; flex: 1 1 auto">
+      <VForm
+        class="d-flex flex-column"
+        style="min-height: 0; flex: 1 1 auto"
+        @submit.prevent="openConfirmation"
+      >
+        <VCardText
+          class="pa-5"
+          style="overflow-y: auto; flex: 1 1 auto"
+        >
           <div class="mb-4">
-<label class="text-body-medium font-weight-600 d-block mb-1">Module</label>
-<VTextField v-model="form.module" placeholder="Example: User Management" density="compact" :disabled="loading" :error-messages="moduleError ? [moduleError] : []" hide-details="auto"/></div>
+            <label class="text-body-medium font-weight-600 d-block mb-1">Module</label>
+            <VTextField
+              v-model="form.module"
+              placeholder="Example: User Management"
+              density="compact"
+              :disabled="loading"
+              :error-messages="moduleError ? [moduleError] : []"
+              hide-details="auto"
+            />
+          </div>
 
           <div class="mb-2">
             <div class="text-subtitle-2 font-weight-semibold">
@@ -211,37 +244,37 @@ async function handleSubmit() {
           </div>
 
           <VRow
-  class="mt-0"
-  no-gutters
->
-  <VCol
-    v-for="action in ACTIONS"
-    :key="action.value"
-    cols="4"
-    class="py-1"
-  >
-    <div class="d-flex align-center ga-2">
-      <input
-        v-model="form.actions"
-        type="checkbox"
-        :value="action.value"
-        :disabled="loading"
-        class="flex-shrink-0"
-      />
+            class="mt-0"
+            no-gutters
+          >
+            <VCol
+              v-for="action in ACTIONS"
+              :key="action.value"
+              cols="4"
+              class="py-1"
+            >
+              <div class="d-flex align-center ga-2">
+                <input
+                  v-model="form.actions"
+                  type="checkbox"
+                  :value="action.value"
+                  :disabled="loading"
+                  class="flex-shrink-0"
+                >
 
-      <span class="text-body-2">
-        {{ action.label }}
-      </span>
-    </div>
-  </VCol>
-</VRow>
+                <span class="text-body-2">
+                  {{ action.label }}
+                </span>
+              </div>
+            </VCol>
+          </VRow>
 
-<div
-  v-if="actionsError"
-  class="text-error text-caption mt-1"
->
-  {{ actionsError }}
-</div>
+          <div
+            v-if="actionsError"
+            class="text-error text-caption mt-1"
+          >
+            {{ actionsError }}
+          </div>
         </VCardText>
 
         <VDivider class="flex-shrink-0" />

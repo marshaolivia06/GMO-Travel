@@ -12,7 +12,13 @@ class RoleRepository
 {
     public function __construct(
         private PermissionRegistrar $permissionRegistrar
-    ) {
+    ) {}
+
+    public function idByName(string $name): ?int
+    {
+        return DB::table('roles')
+            ->where('name', $name)
+            ->value('id');
     }
 
     public function getAll(): Collection
@@ -32,7 +38,7 @@ class RoleRepository
             ->where('id', $id)
             ->first();
 
-        if (!$role) {
+        if (! $role) {
             abort(404);
         }
 
@@ -55,7 +61,7 @@ class RoleRepository
 
             $id = DB::table('roles')->insertGetId($data);
 
-            if (!empty($permissionIds)) {
+            if (! empty($permissionIds)) {
                 $permissions = DB::table('permissions')
                     ->whereIn('id', $permissionIds)
                     ->pluck('id');
@@ -67,7 +73,7 @@ class RoleRepository
                     ])
                     ->toArray();
 
-                if (!empty($insertData)) {
+                if (! empty($insertData)) {
                     DB::table('role_has_permissions')
                         ->insert($insertData);
                 }
@@ -96,7 +102,7 @@ class RoleRepository
                     ->where('role_id', $id)
                     ->delete();
 
-                if (!empty($data['permissions'])) {
+                if (! empty($data['permissions'])) {
                     $permissions = DB::table('permissions')
                         ->whereIn('id', $data['permissions'])
                         ->pluck('id');
@@ -108,7 +114,7 @@ class RoleRepository
                         ])
                         ->toArray();
 
-                    if (!empty($insertData)) {
+                    if (! empty($insertData)) {
                         DB::table('role_has_permissions')
                             ->insert($insertData);
                     }

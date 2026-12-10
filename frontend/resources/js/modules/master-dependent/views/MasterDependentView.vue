@@ -48,26 +48,31 @@ function calcAge(dob) {
   let age = today.getFullYear() - birth.getFullYear()
   const month = today.getMonth() - birth.getMonth()
   if (month < 0 || (month === 0 && today.getDate() < birth.getDate())) age--
+  
   return age
 }
 
 function formatDate(value) {
   const date = new Date(value)
+  
   return isNaN(date.getTime()) ? '-' : date.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' })
 }
 
 const withAge = dependent => {
   const age = calcAge(dependent.dob)
+  
   return { ...dependent, age, eligible: dependent.relationship === 'Spouse' || age < MAX_ELIGIBLE_AGE }
 }
 
 const rows = computed(() => employees.value.map(employee => {
   const dependents = employee.dependents.map(withAge)
+  
   return { ...employee, dependents, spouse: dependents.find(d => d.relationship === 'Spouse')?.name || '-', children: dependents.filter(d => d.relationship === 'Child').length, total: dependents.length }
 }))
 
 const filteredRows = computed(() => {
   const query = search.value.trim().toLowerCase()
+  
   return rows.value.filter(row => !query || row.name.toLowerCase().includes(query) || row.dependents.some(d => d.name.toLowerCase().includes(query)))
 })
 
@@ -152,39 +157,118 @@ const dependentHeaders = [
 <template>
   <BrandCard>
     <template #action>
-      <VBtn variant="flat" color="primary" prepend-icon="ri-add-line" :disabled="!canCreate" @click="openAdd">Add Dependent</VBtn>
+      <VBtn
+        variant="flat"
+        color="primary"
+        prepend-icon="ri-add-line"
+        :disabled="!canCreate"
+        @click="openAdd"
+      >
+        Add Dependent
+      </VBtn>
     </template>
 
     <template #search>
-      <VTextField v-model="search" prepend-inner-icon="ri-search-line" placeholder="Search employee / dependent..." variant="outlined" density="comfortable" hide-details clearable style="min-width: 260px; max-width: 320px" />
+      <VTextField
+        v-model="search"
+        prepend-inner-icon="ri-search-line"
+        placeholder="Search employee / dependent..."
+        variant="outlined"
+        density="comfortable"
+        hide-details
+        clearable
+        style="min-width: 260px; max-width: 320px"
+      />
     </template>
 
-    <VDataTable class="text-no-wrap" :headers="headers" :items="filteredRows" :loading="loading" item-value="id" hover>
+    <VDataTable
+      class="text-no-wrap"
+      :headers="headers"
+      :items="filteredRows"
+      :loading="loading"
+      item-value="id"
+      hover
+    >
       <template #item.actions="{ item }">
         <div class="d-flex align-center ga-1 flex-nowrap">
-          <VBtn icon="ri-eye-line" size="small" variant="text" color="info" @click="openDetail(item)" />
-          <VBtn icon="ri-edit-line" size="small" variant="text" color="primary" :disabled="!canUpdate" @click="openEdit(item)" />
-          <VBtn icon="ri-delete-bin-line" size="small" variant="text" color="error" :disabled="!item.total || !canDelete" :loading="deletingId === item.id" @click="deleteDependents(item)" />
+          <VBtn
+            icon="ri-eye-line"
+            size="small"
+            variant="text"
+            color="info"
+            @click="openDetail(item)"
+          />
+          <VBtn
+            icon="ri-edit-line"
+            size="small"
+            variant="text"
+            color="primary"
+            :disabled="!canUpdate"
+            @click="openEdit(item)"
+          />
+          <VBtn
+            icon="ri-delete-bin-line"
+            size="small"
+            variant="text"
+            color="error"
+            :disabled="!item.total || !canDelete"
+            :loading="deletingId === item.id"
+            @click="deleteDependents(item)"
+          />
         </div>
       </template>
     </VDataTable>
   </BrandCard>
 
-  <VDialog v-model="detailDialog" max-width="900">
-    <VCard v-if="selectedEmployee" rounded="lg" class="d-flex flex-column" style="max-height: 90vh">
-      <div class="d-flex align-center justify-space-between px-5 bg-primary rounded-t-lg flex-shrink-0" style="height: 60px">
+  <VDialog
+    v-model="detailDialog"
+    max-width="900"
+  >
+    <VCard
+      v-if="selectedEmployee"
+      rounded="lg"
+      class="d-flex flex-column"
+      style="max-height: 90vh"
+    >
+      <div
+        class="d-flex align-center justify-space-between px-5 bg-primary rounded-t-lg flex-shrink-0"
+        style="height: 60px"
+      >
         <div class="d-flex flex-column">
           <span class="text-title-large font-weight-bold text-white">Family Members</span>
           <span class="text-body-small text-white">{{ selectedEmployee.name }}</span>
         </div>
-        <VBtn icon="ri-close-line" variant="text" color="white" density="comfortable" @click="detailDialog = false" />
+        <VBtn
+          icon="ri-close-line"
+          variant="text"
+          color="white"
+          density="comfortable"
+          @click="detailDialog = false"
+        />
       </div>
 
       <div style="overflow-y: auto; flex: 1 1 auto">
-        <VDataTable class="text-no-wrap" :headers="dependentHeaders" :items="selectedEmployee.dependents" :items-per-page="-1" item-value="id" hover hide-default-footer no-data-text="No dependents registered.">
-          <template #item.dob="{ item }">{{ formatDate(item.dob) }}</template>
+        <VDataTable
+          class="text-no-wrap"
+          :headers="dependentHeaders"
+          :items="selectedEmployee.dependents"
+          :items-per-page="-1"
+          item-value="id"
+          hover
+          hide-default-footer
+          no-data-text="No dependents registered."
+        >
+          <template #item.dob="{ item }">
+            {{ formatDate(item.dob) }}
+          </template>
           <template #item.eligible="{ item }">
-            <VChip size="small" variant="tonal" :color="item.eligible ? 'success' : 'error'">{{ item.eligible ? 'Eligible' : 'Not Eligible' }}</VChip>
+            <VChip
+              size="small"
+              variant="tonal"
+              :color="item.eligible ? 'success' : 'error'"
+            >
+              {{ item.eligible ? 'Eligible' : 'Not Eligible' }}
+            </VChip>
           </template>
         </VDataTable>
       </div>
@@ -192,11 +276,26 @@ const dependentHeaders = [
       <VDivider class="flex-shrink-0" />
       <VCardActions class="pa-5 flex-shrink-0">
         <VSpacer />
-        <VBtn variant="tonal" @click="detailDialog = false">Close</VBtn>
+        <VBtn
+          variant="tonal"
+          @click="detailDialog = false"
+        >
+          Close
+        </VBtn>
       </VCardActions>
     </VCard>
   </VDialog>
 
-  <AddMasterDependent v-if="showAddModal" :employees="employeeOptions" @close="showAddModal = false" @submit="addDependent" />
-  <EditMasterDependent v-if="showEditModal" :employee="editingEmployee" @close="closeEdit" @submit="updateDependents" />
+  <AddMasterDependent
+    v-if="showAddModal"
+    :employees="employeeOptions"
+    @close="showAddModal = false"
+    @submit="addDependent"
+  />
+  <EditMasterDependent
+    v-if="showEditModal"
+    :employee="editingEmployee"
+    @close="closeEdit"
+    @submit="updateDependents"
+  />
 </template>

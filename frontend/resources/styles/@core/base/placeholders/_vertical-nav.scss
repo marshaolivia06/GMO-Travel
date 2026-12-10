@@ -28,14 +28,14 @@
 }
 
 // Common styles for nav item icon styles
-// ℹ️ Nav group's children icon styles are not here (Adjusts height, width & margin)
+// Nav group's children icon styles are not here (Adjusts height, width & margin)
 %vertical-nav-items-icon {
   flex-shrink: 0;
   font-size: variables.$vertical-nav-items-icon-size;
   margin-inline-end: variables.$vertical-nav-items-icon-margin-inline-end;
 }
 
-// ℹ️ Icon styling for icon nested inside another nav item (2nd level)
+// Icon styling for icon nested inside another nav item (2nd level)
 %vertical-nav-items-nested-icon {
   /*
     ℹ️ `margin-inline` will be (normal icon font-size - small icon font-size) / 2
@@ -57,7 +57,7 @@
 }
 
 // Section title
-// ℹ️ Setting height will prevent jerking when text & icon is toggled
+// Setting height will prevent jerking when text & icon is toggled
 %vertical-nav-section-title {
   block-size: 1.5rem;
   color: rgba(var(--v-theme-on-surface), var(--v-disabled-opacity));

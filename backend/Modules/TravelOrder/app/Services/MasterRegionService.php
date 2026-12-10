@@ -6,19 +6,25 @@ namespace Modules\TravelOrder\Services;
 
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
-use Modules\TravelOrder\Models\MasterRate;
 use Modules\TravelOrder\Models\MasterRegion;
+use Modules\TravelOrder\Repositories\MasterRateRepository;
+use Modules\TravelOrder\Repositories\MasterRegionRepository;
 
 class MasterRegionService
 {
+    public function __construct(
+        private MasterRegionRepository $repository,
+        private MasterRateRepository $rateRepository
+    ) {}
+
     public function getAll(): Collection
     {
-        return MasterRegion::with('destinations')->orderBy('id')->get();
+        return $this->repository->getAllWithDestinations();
     }
 
     public function findById(int $id): MasterRegion
     {
-        return MasterRegion::with('destinations')->findOrFail($id);
+        return $this->repository->findOrFailWithDestinations($id);
     }
 
     public function create(array $data): MasterRegion
@@ -27,7 +33,7 @@ class MasterRegionService
             $destinations = $data['destinations'] ?? [];
             unset($data['destinations']);
 
-            $region = MasterRegion::create($data);
+            $region = $this->repository->create($data);
             $this->syncDestinations($region, $destinations);
 
             return $region->load('destinations');
@@ -37,7 +43,7 @@ class MasterRegionService
     public function update(int $id, array $data): MasterRegion
     {
         return DB::transaction(function () use ($id, $data) {
-            $region = MasterRegion::findOrFail($id);
+            $region = $this->repository->findOrFail($id);
             $hasDestinations = array_key_exists('destinations', $data);
             $destinations = $data['destinations'] ?? [];
             unset($data['destinations']);
@@ -54,12 +60,12 @@ class MasterRegionService
 
     public function hasRates(int $id): bool
     {
-        return MasterRate::where('region_id', $id)->exists();
+        return $this->rateRepository->existsForRegion($id);
     }
 
     public function delete(int $id): void
     {
-        MasterRegion::findOrFail($id)->delete();
+        $this->repository->deleteById($id);
     }
 
     private function syncDestinations(MasterRegion $region, array $names): void

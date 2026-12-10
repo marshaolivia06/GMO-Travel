@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\MasterManagement\Services;
 
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Modules\MasterManagement\Models\Category;
 use Modules\MasterManagement\Repositories\CategoryRepositoryInterface;
 
@@ -13,7 +14,8 @@ class CategoryService
         private CategoryRepositoryInterface $categoryRepository
     ) {}
 
-    public function paginate(int $perPage = 15, ?string $search = null)
+    /** @return LengthAwarePaginator<int, Category> */
+    public function paginate(int $perPage = 15, ?string $search = null): LengthAwarePaginator
     {
         return $this->categoryRepository->paginate($perPage, $search);
     }
@@ -23,11 +25,13 @@ class CategoryService
         return $this->categoryRepository->findById($id);
     }
 
+    /** @param array<string, mixed> $data */
     public function create(array $data): Category
     {
         return $this->categoryRepository->create($data);
     }
 
+    /** @param array<string, mixed> $data */
     public function update(int $id, array $data): Category
     {
         return $this->categoryRepository->update($id, $data);

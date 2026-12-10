@@ -16,8 +16,7 @@ class MasterRegionController extends Controller
 {
     public function __construct(
         private MasterRegionService $masterRegionService
-    ) {
-    }
+    ) {}
 
     public function index(): JsonResponse
     {

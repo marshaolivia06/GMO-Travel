@@ -14,8 +14,7 @@ class TravelOrderAdvanceOpenRequestMail extends Mailable
     public function __construct(
         public TravelOrder $order,
         public string $remarks
-    ) {
-    }
+    ) {}
 
     public function build(): self
     {

@@ -23,6 +23,14 @@ class TravelExpenseReportController extends Controller
         return response()->json(['data' => $this->terConfigService->get(isset($validated['region_id']) ? (int) $validated['region_id'] : null)]);
     }
 
+    // Rate per anggota group untuk menghitung eligible Pay for Others secara live di form TER
+    public function payForOthersRates(Request $request): JsonResponse
+    {
+        $validated = $request->validate(['travel_order_id' => ['required', 'integer', 'exists:travel_orders,id']]);
+
+        return response()->json(['data' => $this->service->payForOthersRates($request->user(), (int) $validated['travel_order_id'])]);
+    }
+
     public function index(Request $request): JsonResponse
     {
         return response()->json(

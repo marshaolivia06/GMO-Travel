@@ -38,7 +38,7 @@ class PermissionRepository
             ->where('id', $id)
             ->first();
 
-        if (!$permission) {
+        if (! $permission) {
             abort(404);
         }
 
@@ -98,88 +98,88 @@ class PermissionRepository
     }
 
     public function syncPermissions(array $data): array
-{
-    $oldModule = trim($data['old_module']);
-    $newModule = trim($data['module']);
+    {
+        $oldModule = trim($data['old_module']);
+        $newModule = trim($data['module']);
 
-    $actions = array_values(
-        array_unique($data['actions'])
-    );
-
-    if (in_array($oldModule, self::SYSTEM_MODULES, true)) {
-        return [
-            'message' => 'Permission not found.',
-        ];
-    }
-
-    return DB::transaction(function () use (
-        $oldModule,
-        $newModule,
-        $actions
-    ) {
-        $moduleName = strtolower(
-            preg_replace('/\s+/', '-', $newModule)
+        $actions = array_values(
+            array_unique($data['actions'])
         );
 
-        $permissions = DB::table('permissions')
-            ->where('module', $oldModule)
-            ->where('guard_name', 'web')
-            ->get();
-
-        if ($permissions->isEmpty()) {
+        if (in_array($oldModule, self::SYSTEM_MODULES, true)) {
             return [
                 'message' => 'Permission not found.',
             ];
         }
 
-        $existingByAction = [];
-
-        foreach ($permissions as $permission) {
-            $action = strtolower(
-                last(explode('.', $permission->name))
+        return DB::transaction(function () use (
+            $oldModule,
+            $newModule,
+            $actions
+        ) {
+            $moduleName = strtolower(
+                preg_replace('/\s+/', '-', $newModule)
             );
 
-            $existingByAction[$action] = $permission;
-        }
+            $permissions = DB::table('permissions')
+                ->where('module', $oldModule)
+                ->where('guard_name', 'web')
+                ->get();
 
-        foreach ($actions as $action) {
-            if (isset($existingByAction[$action])) {
-                $permission = $existingByAction[$action];
+            if ($permissions->isEmpty()) {
+                return [
+                    'message' => 'Permission not found.',
+                ];
+            }
 
-                $this->update(
-                    $permission->id,
-                    [
+            $existingByAction = [];
+
+            foreach ($permissions as $permission) {
+                $action = strtolower(
+                    last(explode('.', $permission->name))
+                );
+
+                $existingByAction[$action] = $permission;
+            }
+
+            foreach ($actions as $action) {
+                if (isset($existingByAction[$action])) {
+                    $permission = $existingByAction[$action];
+
+                    $this->update(
+                        $permission->id,
+                        [
+                            'name' => "{$moduleName}.{$action}",
+                            'module' => $newModule,
+                            'guard_name' => 'web',
+                            'status' => 1,
+                        ]
+                    );
+                } else {
+                    $this->create([
                         'name' => "{$moduleName}.{$action}",
                         'module' => $newModule,
                         'guard_name' => 'web',
                         'status' => 1,
-                    ]
-                );
-            } else {
-                $this->create([
-                    'name' => "{$moduleName}.{$action}",
-                    'module' => $newModule,
-                    'guard_name' => 'web',
-                    'status' => 1,
-                ]);
-            }
-        }
-
-        foreach ($existingByAction as $action => $permission) {
-            if (!in_array($action, $actions, true)) {
-                DB::table('permissions')
-                    ->where('id', $permission->id)
-                    ->update([
-                        'status' => 0,
-                        'updated_at' => now(),
                     ]);
+                }
             }
-        }
 
-        return [
-            'message' => 'Permission updated successfully.',
-            'data' => $this->getByModule($newModule),
-        ];
-    });
-}
+            foreach ($existingByAction as $action => $permission) {
+                if (! in_array($action, $actions, true)) {
+                    DB::table('permissions')
+                        ->where('id', $permission->id)
+                        ->update([
+                            'status' => 0,
+                            'updated_at' => now(),
+                        ]);
+                }
+            }
+
+            return [
+                'message' => 'Permission updated successfully.',
+                'data' => $this->getByModule($newModule),
+            ];
+        });
+    }
 }

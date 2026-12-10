@@ -24,10 +24,17 @@ const form = reactive({
 
 // "Maks hari biaya harian" -> "maks_hari_biaya_harian"
 function slugify(name) {
-  return name
+  let slug = name
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '_')
-    .replace(/^_+|_+$/g, '')
+
+  while (slug.startsWith('_'))
+    slug = slug.slice(1)
+
+  while (slug.endsWith('_'))
+    slug = slug.slice(0, -1)
+
+  return slug
 }
 
 function clearErrors() {
@@ -60,9 +67,15 @@ async function submitParameter() {
 
   clearErrors()
 
-  if (!form.name) { errors.name = 'Rule is required.'; return }
-  if (form.value === '' || form.value === null) { errors.value = 'Value is required.'; return }
-  if (!form.unit) { errors.unit = 'Unit is required.'; return }
+  if (!form.name) { errors.name = 'Rule is required.' 
+
+    return }
+  if (form.value === '' || form.value === null) { errors.value = 'Value is required.' 
+
+    return }
+  if (!form.unit) { errors.unit = 'Unit is required.' 
+
+    return }
 
   const confirmed = await confirm({ title: 'Add Rule', text: 'Are you sure you want to add this rule?' })
   if (!confirmed) return
@@ -95,29 +108,88 @@ function close() {
 </script>
 
 <template>
-  <VDialog :model-value="true" max-width="520" scrollable persistent>
-    <VCard rounded="lg" class="d-flex flex-column">
-      <div class="d-flex align-center justify-space-between px-5 bg-primary rounded-t-lg flex-shrink-0" style="height: 60px">
+  <VDialog
+    model-value
+    max-width="520"
+    scrollable
+    persistent
+  >
+    <VCard
+      rounded="lg"
+      class="d-flex flex-column"
+    >
+      <div
+        class="d-flex align-center justify-space-between px-5 bg-primary rounded-t-lg flex-shrink-0"
+        style="height: 60px"
+      >
         <span class="text-title-large font-weight-bold text-white">Add Rule</span>
-        <VBtn icon="ri-close-line" variant="text" color="white" density="comfortable" @click="close" />
+        <VBtn
+          icon="ri-close-line"
+          variant="text"
+          color="white"
+          density="comfortable"
+          @click="close"
+        />
       </div>
 
-      <VForm class="d-flex flex-column" style="min-height: 0; flex: 1 1 auto" @submit.prevent="submitParameter">
-        <VCardText class="pa-5" style="overflow-y: auto; flex: 1 1 auto">
-          <VAlert v-if="generalError" type="error" class="mb-4">{{ generalError }}</VAlert>
+      <VForm
+        class="d-flex flex-column"
+        style="min-height: 0; flex: 1 1 auto"
+        @submit.prevent="submitParameter"
+      >
+        <VCardText
+          class="pa-5"
+          style="overflow-y: auto; flex: 1 1 auto"
+        >
+          <VAlert
+            v-if="generalError"
+            type="error"
+            class="mb-4"
+          >
+            {{ generalError }}
+          </VAlert>
 
           <VRow dense>
             <VCol cols="12">
               <label class="text-body-medium font-weight-600 d-block mb-1">Parameter</label>
-              <VTextField v-model="form.name" placeholder="e.g. Maks hari biaya harian" hide-details="auto" :disabled="loading" :error-messages="errors.name ? [errors.name] : []" />
+              <VTextField
+                v-model="form.name"
+                placeholder="e.g. Maks hari biaya harian"
+                hide-details="auto"
+                :disabled="loading"
+                :error-messages="errors.name ? [errors.name] : []"
+              />
             </VCol>
-            <VCol cols="12" sm="8">
+            <VCol
+              cols="12"
+              sm="8"
+            >
               <label class="text-body-medium font-weight-600 d-block mb-1">Value</label>
-              <VTextField :model-value="formatNumber(form.value)" placeholder="0" type="text" inputmode="decimal" hide-details="auto" class="text-right-input" :disabled="loading" :error-messages="errors.value ? [errors.value] : []" @input="handleNumberInput" />
+              <VTextField
+                :model-value="formatNumber(form.value)"
+                placeholder="0"
+                type="text"
+                inputmode="decimal"
+                hide-details="auto"
+                class="text-right-input"
+                :disabled="loading"
+                :error-messages="errors.value ? [errors.value] : []"
+                @input="handleNumberInput"
+              />
             </VCol>
-            <VCol cols="12" sm="4">
+            <VCol
+              cols="12"
+              sm="4"
+            >
               <label class="text-body-medium font-weight-600 d-block mb-1">Unit</label>
-              <VSelect v-model="form.unit" :items="unitOptions" placeholder="Unit" hide-details="auto" :disabled="loading" :error-messages="errors.unit ? [errors.unit] : []" />
+              <VSelect
+                v-model="form.unit"
+                :items="unitOptions"
+                placeholder="Unit"
+                hide-details="auto"
+                :disabled="loading"
+                :error-messages="errors.unit ? [errors.unit] : []"
+              />
             </VCol>
           </VRow>
         </VCardText>
@@ -125,8 +197,21 @@ function close() {
         <VDivider class="flex-shrink-0" />
         <VCardActions class="pa-5 flex-shrink-0">
           <VSpacer />
-          <VBtn variant="tonal" :disabled="loading" @click="close">Close</VBtn>
-          <VBtn type="submit" color="primary" variant="flat" :loading="loading">Add</VBtn>
+          <VBtn
+            variant="tonal"
+            :disabled="loading"
+            @click="close"
+          >
+            Close
+          </VBtn>
+          <VBtn
+            type="submit"
+            color="primary"
+            variant="flat"
+            :loading="loading"
+          >
+            Add
+          </VBtn>
         </VCardActions>
       </VForm>
     </VCard>

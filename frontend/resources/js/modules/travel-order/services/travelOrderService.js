@@ -48,18 +48,23 @@ export const declineAdvanceOpen = (id, remark = '') => http.post(`${BASE}/${id}/
 
 export const cancelTravelOrder = (id, remark, evidence) => {
   const formData = new FormData()
+
   formData.append('remark', remark)
   formData.append('evidence', evidence)
+  
   return http.post(`${BASE}/${id}/cancel`, formData).then(res => res.data)
 }
 
 export const revisionTravelOrder = (id, remark, evidence = null) => {
   if (evidence) {
     const formData = new FormData()
+
     formData.append('remark', remark)
     formData.append('evidence', evidence)
+    
     return http.post(`${BASE}/${id}/revision`, formData).then(res => res.data)
   }
+  
   return http.post(`${BASE}/${id}/revision`, { remark }).then(res => res.data)
 }
 

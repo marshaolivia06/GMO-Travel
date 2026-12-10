@@ -18,11 +18,11 @@ return new class extends Migration
         $counters = [];
 
         foreach (DB::table('annual_tickets')->whereNull('document_number')->orderBy('id')->get(['id', 'created_at']) as $row) {
-            $prefix = 'AT-' . Carbon::parse($row->created_at)->format('Ym') . '-';
+            $prefix = 'AT-'.Carbon::parse($row->created_at)->format('Ym').'-';
             $counters[$prefix] = ($counters[$prefix] ?? 0) + 1;
 
             DB::table('annual_tickets')->where('id', $row->id)->update([
-                'document_number' => $prefix . str_pad((string) $counters[$prefix], 4, '0', STR_PAD_LEFT),
+                'document_number' => $prefix.str_pad((string) $counters[$prefix], 4, '0', STR_PAD_LEFT),
             ]);
         }
     }

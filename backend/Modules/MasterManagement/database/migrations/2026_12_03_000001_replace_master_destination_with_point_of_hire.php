@@ -16,7 +16,7 @@ return new class extends Migration
         });
 
         // Salin kota & derivasi region dari master_destinations sebelum FK dibongkar.
-        // Pakai query builder, bukan "UPDATE ... JOIN ... SET" (sintaks MySQL saja —
+        // Pakai query builder, bukan "UPDATE ... JOIN ... SET" (sintaks MySQL saja -
         // PostgreSQL memakai "UPDATE ... SET ... FROM"), supaya portabel di dua driver.
         $employees = DB::table('master_employees as me')
             ->join('master_destinations as md', 'md.id', '=', 'me.eligible_destination_id')

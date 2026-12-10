@@ -25,6 +25,7 @@ export const useCategoryStore = defineStore('masterManagement/category', () => {
       })
 
       const meta = response.data
+
       categories.value = meta.data
       page.value = meta.current_page
       lastPage.value = meta.last_page

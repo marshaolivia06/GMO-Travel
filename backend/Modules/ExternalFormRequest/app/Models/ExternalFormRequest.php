@@ -5,6 +5,7 @@ namespace Modules\ExternalFormRequest\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 use Modules\UserManagement\Models\User;
 
 class ExternalFormRequest extends Model
@@ -81,7 +82,7 @@ class ExternalFormRequest extends Model
     {
         $path = $this->emails->firstWhere('attachment_path')?->attachment_path;
 
-        return $path ? \Illuminate\Support\Facades\Storage::disk('public')->url($path) : null;
+        return $path ? Storage::disk('public')->url($path) : null;
     }
 
     public function employee(): BelongsTo

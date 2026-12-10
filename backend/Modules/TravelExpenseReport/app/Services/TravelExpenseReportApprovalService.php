@@ -5,17 +5,22 @@ namespace Modules\TravelExpenseReport\Services;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
-use Modules\AuthorityMatrix\Models\AuthorityMatrix;
 use Modules\AuthorityMatrix\Services\MatrixStepApproverResolver;
 use Modules\MasterManagement\Models\Department;
 use Modules\MasterManagement\Models\MasterDivision;
 use Modules\MasterManagement\Models\Section;
+use Modules\MasterManagement\Repositories\DepartmentRepository;
+use Modules\MasterManagement\Repositories\MasterDivisionRepository;
+use Modules\MasterManagement\Repositories\SectionRepository;
 use Modules\TravelExpenseReport\Emails\TravelExpenseReportAwaitingApprovalMail;
 use Modules\TravelExpenseReport\Emails\TravelExpenseReportProgressMail;
 use Modules\TravelExpenseReport\Emails\TravelExpenseReportRevisionMail;
 use Modules\TravelExpenseReport\Models\TravelExpenseReport;
+use Modules\TravelExpenseReport\Repositories\ActivityLogRepository;
+use Modules\TravelExpenseReport\Repositories\OrganizationalRepository;
 use Modules\UserManagement\Models\User;
-use Spatie\Activitylog\Models\Activity;
+use Modules\UserManagement\Repositories\RoleRepository;
+use Modules\UserManagement\Repositories\UserRepository;
 
 // Alur approval TER mengikuti authority matrix "Travel Expense Report" (dinamis sesuai role requester).
 // Status per tahap: action check -> awaiting_review_<role>, approve -> awaiting_approval_<role>.
@@ -24,35 +29,22 @@ class TravelExpenseReportApprovalService
 {
     private const DOCUMENT_TYPE = 'Travel Expense Report';
 
-    public function __construct(private MatrixStepApproverResolver $resolver) {}
+    public function __construct(
+        private MatrixStepApproverResolver $resolver,
+        private ActivityLogRepository $activityLogs,
+        private DepartmentRepository $departments,
+        private SectionRepository $sections,
+        private MasterDivisionRepository $divisions,
+        private RoleRepository $roles,
+        private UserRepository $users,
+        private OrganizationalRepository $organizational,
+    ) {}
 
     private function resolveMatrix(User $submitter, ?string $travelRegion = null)
     {
-        $roleIds = $submitter->roles->pluck('id');
+        $matrix = $this->organizational->activeMatrixFor($submitter->roles->pluck('id')->all(), $travelRegion);
 
-        $matrix = AuthorityMatrix::with('steps.role')
-            ->where('document_type', 'Travel Expense Report')
-            ->where('status', 1)
-            ->where(function ($query) use ($roleIds) {
-                $query->whereNull('requester_role_id')->orWhereIn('requester_role_id', $roleIds);
-            })
-            // Business trip (Travel Order): matrix dibedakan per travel region -
-            // kandidat = matrix region tsb + generic (tanpa region), yang spesifik region diprioritaskan
-            ->where(function ($query) use ($travelRegion) {
-                $query->whereNull('travel_region')->orWhere('travel_region', '');
-                if ($travelRegion) {
-                    $query->orWhere('travel_region', $travelRegion);
-                }
-            })
-            // matrix spesifik region diprioritaskan - COALESCE agar baris NULL tidak
-            // ikut mengganggu urutan (NULL = 'x' menghasilkan NULL yang diurutkan
-            // paling depan saat DESC di PostgreSQL, tidak seperti MySQL)
-            ->when($travelRegion, fn ($query) => $query->orderByRaw("(COALESCE(travel_region, '') = ?) DESC", [$travelRegion]))
-            // matrix spesifik requester role diprioritaskan di atas matrix generik
-            ->orderByRaw('requester_role_id IS NULL')
-            ->first();
-
-        if (!$matrix || $matrix->steps->isEmpty()) {
+        if (! $matrix || $matrix->steps->isEmpty()) {
             throw new \RuntimeException('The "Travel Expense Report" authority matrix has not been created or does not yet have any steps defined.');
         }
 
@@ -77,12 +69,77 @@ class TravelExpenseReportApprovalService
         };
     }
 
+    // Special case: departemen pemohon tidak punya Dept Head -> tahap Dept Head dilewati.
+    // Posisi Div Head di TER berada di belakang: setelah GMO & OC, tepat sebelum blok Finance
+    // (beda dengan Travel Order yang di depan). Untuk Overseas, Presdir mengikuti setelah Div Head
+    // karena step-nya sudah ada di matrix. (data-driven, bukan hardcode user tertentu)
+    private function applyMissingDeptHeadCase($stages, User $submitter)
+    {
+        $department = $this->submitterDepartment($submitter);
+
+        if (! $department || $department->dept_head_id) {
+            return $stages;
+        }
+
+        $deptHeadRoleId = $this->roles->idByName('Dept Head');
+        $divHeadRoleId = $this->roles->idByName('Div Head');
+
+        // BaseCollection: stage Div Head pengganti berupa stdClass (bukan model),
+        // sedangkan merge() Eloquent Collection mengindeks item per model key
+        $filtered = collect($stages)
+            ->reject(fn ($stage) => $stage->role_id == $deptHeadRoleId)
+            ->values();
+
+        if (! $divHeadRoleId || $filtered->contains(fn ($stage) => $stage->role_id == $divHeadRoleId)) {
+            return $filtered;
+        }
+
+        // Sisipkan Div Head tepat sebelum blok Finance - jika blok Finance tidak ditemukan, paling belakang
+        $divHeadStage = (object) ['role_id' => $divHeadRoleId, 'matrix_step_id' => null, 'action_type' => 'approve'];
+        $index = $filtered->search(fn ($stage) => $this->isFinanceStage($stage));
+
+        if ($index === false) {
+            return $filtered->push($divHeadStage)->values();
+        }
+
+        return $filtered->slice(0, $index)
+            ->push($divHeadStage)
+            ->merge($filtered->slice($index))
+            ->values();
+    }
+
+    // Tahap Finance: step matrix dengan unit Finance (department/section/area mengandung "finance")
+    private function isFinanceStage($stage): bool
+    {
+        $haystack = strtolower(trim(
+            ($stage->section?->name ?? '').' '.
+            ($stage->department?->name ?? '').' '.
+            ($stage->area ?? '')
+        ));
+
+        return str_contains($haystack, 'finance');
+    }
+
+    // Departemen pemohon: dept head/admin -> dept-nya, section head -> dept dari section-nya
+    // (mirip resolveDepartmentLock TravelOrder - TER tidak menyimpan department_id)
+    private function submitterDepartment(User $employee): ?Department
+    {
+        return $this->departments->findActiveByHeadOrAdmin($employee->id)
+            ?? $this->sections->findActiveHeadSectionWithDepartment($employee->id)?->department;
+    }
+
+    // Divisi pemohon dari departemen hasil submitterDepartment
+    private function submitterDivision(?Department $department): ?MasterDivision
+    {
+        return $department?->division_head_id ? $this->divisions->find($department->division_head_id) : null;
+    }
+
     public function initFlow(TravelExpenseReport $report): void
     {
-        $submitter = User::with('roles')->find($report->employee_id);
+        $submitter = $this->users->findWithRolesById($report->employee_id);
         $submitterRole = $submitter?->roles->first();
 
-        if (!$submitterRole) {
+        if (! $submitterRole) {
             throw new \RuntimeException('The applicant does not yet have a role.');
         }
 
@@ -93,7 +150,15 @@ class TravelExpenseReportApprovalService
             : $this->travelRegionForAnnualTicket($report->loadMissing('annualTicket.employee')->annualTicket->employee);
         $stages = $this->resolveMatrix($submitter, $travelRegion);
 
-        DB::transaction(function () use ($report, $submitter, $submitterRole, $stages) {
+        // Special case (sama dengan Travel Order): departemen pemohon tanpa Dept Head ->
+        // tahap Dept Head dilewati, Div Head mengambil alih posisinya (mis. Sect Head Werehouse)
+        $stages = $this->applyMissingDeptHeadCase($stages, $submitter);
+
+        if ($stages->isEmpty()) {
+            throw new \RuntimeException('There is no approval stage after the requester role.');
+        }
+
+        DB::transaction(function () use ($report, $submitterRole, $stages) {
             // Riwayat putaran sebelumnya dipertahankan, putaran baru lanjut dari sequence terakhir
             $sequence = ($report->approvals()->max('sequence') ?? 0) + 1;
 
@@ -102,7 +167,8 @@ class TravelExpenseReportApprovalService
             foreach ($stages as $stage) {
                 $report->approvals()->create([
                     'sequence' => $sequence++,
-                    'authority_matrix_step_id' => $stage->id,
+                    // Stage hasil special case (Div Head pengganti) tanpa step matrix -> null
+                    'authority_matrix_step_id' => $stage->matrix_step_id ?? ($stage->id ?? null),
                     'action_type' => $stage->action_type,
                     'role_id' => $stage->role_id,
                     'status' => 'pending',
@@ -150,7 +216,7 @@ class TravelExpenseReportApprovalService
 
     public function currentStage(TravelExpenseReport $report)
     {
-        if (!str_starts_with($report->status, 'awaiting_')) {
+        if (! str_starts_with($report->status, 'awaiting_')) {
             return null;
         }
 
@@ -159,11 +225,7 @@ class TravelExpenseReportApprovalService
 
     public function currentRound(TravelExpenseReport $report): int
     {
-        return Activity::where('log_name', 'travel-expense-report')
-            ->where('subject_type', $report->getMorphClass())
-            ->where('subject_id', $report->id)
-            ->where('event', 'submitted')
-            ->count();
+        return $this->activityLogs->submittedCountFor($report);
     }
 
     // Activity log TER - submit membuka round baru
@@ -183,13 +245,32 @@ class TravelExpenseReportApprovalService
     {
         $stage = $this->currentStage($report);
 
-        if (!$stage) {
+        if (! $stage) {
             return false;
         }
 
         // Mengikuti pengaturan step matrix: section/department/area/supervisor spesifik
         // menentukan siapa approver-nya; step tanpa batasan -> semua pemilik role
         $stage->loadMissing('matrixStep.section', 'matrixStep.department');
+
+        // Stage tanpa step matrix (hasil special case departemen tanpa Dept Head) ->
+        // approver ditentukan dari struktur organisasi pemohon, bukan resolver matrix
+        if (! $stage->matrixStep) {
+            $roleName = $stage->role->name;
+            $department = $this->submitterDepartment($report->employee);
+
+            if ($roleName === 'Div Head') {
+                $division = $this->submitterDivision($department);
+
+                return $division && $division->division_head_id == $user->id;
+            }
+
+            if ($roleName === 'Dept Head') {
+                return $department !== null && $this->departments->isHeadOf($department->id, $user->id);
+            }
+
+            return $user->hasRole($roleName);
+        }
 
         return $this->resolver->canAct($stage->matrixStep, $stage->role->name, $user);
     }
@@ -208,7 +289,7 @@ class TravelExpenseReportApprovalService
     {
         $stage = $this->currentStage($report);
 
-        abort_if(!$stage, 422, 'The Travel Expense Report cannot be processed at the current stage.');
+        abort_if(! $stage, 422, 'The Travel Expense Report cannot be processed at the current stage.');
         abort_if($stage->action_type !== $expectedAction, 422, 'The current stage requires a "'.$expectedAction.'" action.');
         abort_unless($this->canProcess($report, $user), 403, 'You are not allowed to process this Travel Expense Report.');
 
@@ -221,7 +302,7 @@ class TravelExpenseReportApprovalService
                 'sequence' => $stage->sequence,
                 'role' => $stage->role->name,
                 'note' => $note,
-                'final' => !$next,
+                'final' => ! $next,
             ]);
 
             if ($next) {
@@ -247,7 +328,7 @@ class TravelExpenseReportApprovalService
     {
         $stage = $this->currentStage($report);
 
-        abort_if(!$stage, 422, 'The Travel Expense Report cannot be processed at the current stage.');
+        abort_if(! $stage, 422, 'The Travel Expense Report cannot be processed at the current stage.');
         abort_unless($this->canProcess($report, $user), 403, 'You are not allowed to process this Travel Expense Report.');
         abort_if(trim($remark) === '', 422, 'Remark is required.');
 
@@ -270,22 +351,39 @@ class TravelExpenseReportApprovalService
     {
         $stage = $this->currentStage($report);
 
-        if (!$stage) {
+        if (! $stage) {
             return;
         }
 
         $report->loadMissing('employee');
 
-        foreach ($this->approversOf($stage) as $approver) {
+        foreach ($this->approversOf($report, $stage) as $approver) {
             if ($approver?->email) {
                 Mail::to($approver->email)->queue(new TravelExpenseReportAwaitingApprovalMail($report, $stage->role->name));
             }
         }
     }
 
-    private function approversOf($stage)
+    private function approversOf(TravelExpenseReport $report, $stage)
     {
         $stage->loadMissing('role', 'matrixStep');
+
+        // Stage tanpa step matrix (hasil special case departemen tanpa Dept Head) ->
+        // kirim email ke approver struktur organisasi pemohon (div head / dept head)
+        if (! $stage->matrixStep) {
+            $roleName = $stage->role->name;
+            $department = $this->submitterDepartment($report->employee);
+
+            if ($roleName === 'Div Head') {
+                return $this->organizational->usersById($this->submitterDivision($department)?->division_head_id);
+            }
+
+            if ($roleName === 'Dept Head') {
+                return $this->organizational->usersById($department?->dept_head_id);
+            }
+
+            return $this->organizational->usersByRoleName($roleName);
+        }
 
         // Step matrix TER selalu punya authority_matrix_step_id, resolver menentukan approver-nya
         return $this->resolver->approversFor($stage->matrixStep, $stage->role->name);
@@ -296,7 +394,7 @@ class TravelExpenseReportApprovalService
     {
         $requestor = $report->employee;
 
-        if (!$requestor?->email) {
+        if (! $requestor?->email) {
             return;
         }
 
@@ -304,7 +402,7 @@ class TravelExpenseReportApprovalService
 
         $ccEmails = $this->ccEmailsForStage($requestor, $stage);
 
-        if (!empty($ccEmails)) {
+        if (! empty($ccEmails)) {
             $mail->cc($ccEmails);
         }
 
@@ -316,7 +414,7 @@ class TravelExpenseReportApprovalService
     {
         $requestor = $report->employee;
 
-        if (!$requestor?->email) {
+        if (! $requestor?->email) {
             return;
         }
 
@@ -329,7 +427,7 @@ class TravelExpenseReportApprovalService
             ->values()
             ->all();
 
-        if (!empty($ccEmails)) {
+        if (! empty($ccEmails)) {
             $mail->cc($ccEmails);
         }
 
@@ -388,19 +486,14 @@ class TravelExpenseReportApprovalService
     private function requesterOrgChain(User $requestor): array
     {
         // Section tempat requestor menjadi pimpinan (sect head / supervisor)
-        $sections = Section::query()
-            ->where('status', 1)
-            ->where(fn ($query) => $query
-                ->where('section_head_id', $requestor->id)
-                ->orWhere('supervisor_id', $requestor->id))
-            ->get();
+        $sections = $this->organizational->sectionsLedBy($requestor->id);
 
         // Requestor bukan pimpinan section (mis. Dept Head) -> pakai section-section di departemen-nya
         if ($sections->isEmpty()) {
-            $departmentId = Department::query()->where('status', 1)->where('dept_head_id', $requestor->id)->value('id');
+            $departmentId = $this->departments->activeIdByHead($requestor->id);
 
             if ($departmentId) {
-                $sections = Section::query()->where('status', 1)->where('department_id', $departmentId)->get();
+                $sections = $this->sections->findActiveByDepartmentId($departmentId);
             }
         }
 
@@ -412,21 +505,21 @@ class TravelExpenseReportApprovalService
 
         $leadership = $leadershipIds->isEmpty()
             ? collect()
-            : User::query()->whereIn('id', $leadershipIds)->where('status', 1)->get();
+            : $this->users->findActiveByIds($leadershipIds->all());
 
         $department = $sections->first()?->department;
 
         $manager = filled($department?->dept_head_id) && (int) $department->dept_head_id !== (int) $requestor->id
-            ? User::find($department->dept_head_id)
+            ? $this->users->findUserById($department->dept_head_id)
             : null;
 
         $director = null;
 
         if (filled($department?->division_head_id)) {
-            $directorId = MasterDivision::where('id', $department->division_head_id)->value('division_head_id');
+            $directorId = $this->divisions->headIdById($department->division_head_id);
 
             $director = filled($directorId) && (int) $directorId !== (int) $requestor->id
-                ? User::find($directorId)
+                ? $this->users->findUserById($directorId)
                 : null;
         }
 

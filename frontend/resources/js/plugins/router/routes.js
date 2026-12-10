@@ -21,7 +21,7 @@ import { useAuthStore } from '../../stores/auth'
 import { firstAccessibleNavPath } from '../../utils/navItems'
 
 const routes = [
-  // ─── Blank layout (login) ───────────────────────────────
+  // --- Blank layout (login) -------------------------------
   {
     path: '/login',
     component: BlankLayout,
@@ -30,7 +30,7 @@ const routes = [
     ],
   },
 
-  // ─── Default layout (app pages) ─────────────────────────
+  // --- Default layout (app pages) -------------------------
   {
     path: '/',
     component: DefaultLayoutWithVerticalNav,
@@ -44,6 +44,7 @@ const routes = [
       {
         path: 'home',
         name: 'home',
+
         // Komponen tidak pernah dirender - beforeEnter selalu mengalihkan ke menu yang diizinkan
         component: { render: () => null },
         meta: { requiresAuth: true },
@@ -76,7 +77,7 @@ const routes = [
     ],
   },
 
-  // ─── Error pages ────────────────────────────────────────
+  // --- Error pages ----------------------------------------
   {
     path: '/error',
     component: BlankLayout,

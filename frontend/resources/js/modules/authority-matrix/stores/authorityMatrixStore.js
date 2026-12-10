@@ -18,6 +18,7 @@ export const useAuthorityMatrixStore = defineStore('authorityMatrix', () => {
 
     try {
       const response = await getAuthorityMatrices()
+
       authorityMatrices.value = response.data ?? response
     } catch (err) {
       error.value =

@@ -20,14 +20,14 @@ const isOverlayNavActive = ref(false)
 const isLayoutOverlayVisible = ref(false)
 const toggleIsOverlayNavActive = useToggle(isOverlayNavActive)
 
-// ℹ️ This is alternative to below two commented watcher
+// This is alternative to below two commented watcher
 
 // We want to show overlay if overlay nav is visible and want to hide overlay if overlay is hidden and vice versa.
 syncRef(isOverlayNavActive, isLayoutOverlayVisible)
 
 // })
 
-// ℹ️ Hide overlay if user open overlay nav in <md and increase the window width without closing overlay nav
+// Hide overlay if user open overlay nav in <md and increase the window width without closing overlay nav
 watch(windowWidth, () => {
   if (!configStore.isLessThanOverlayNavBreakpoint && isLayoutOverlayVisible.value)
     isLayoutOverlayVisible.value = false
@@ -162,12 +162,12 @@ const verticalNavAttrs = computed(() => {
     @extend %layout-navbar-hidden;
   }
 
-  // 👉 Footer
+  // Footer
   .layout-footer {
     @include mixins.boxed-content;
   }
 
-  // 👉 Layout overlay
+  // Layout overlay
   .layout-overlay {
     position: fixed;
     z-index: variables.$layout-overlay-z-index;
@@ -192,7 +192,7 @@ const verticalNavAttrs = computed(() => {
     }
   }
 
-  // 👉 Content height fixed
+  // Content height fixed
   &.layout-content-height-fixed {
     .layout-content-wrapper {
       max-block-size: 100dvh;

@@ -6,12 +6,12 @@ export const getRoles = () => {
 }
 
 // CREATE ROLE
-export const createRole = (role) => {
+export const createRole = role => {
   return http.post('/v1/roles', role).then(res => res.data)
 }
 
 // GET ROLE BY ID
-export const getRole = (id) => {
+export const getRole = id => {
   return http.get(`/v1/roles/${id}`).then(res => res.data)
 }
 
@@ -21,6 +21,6 @@ export const updateRole = (id, role) => {
 }
 
 // DELETE ROLE
-export const deleteRole = (id) => {
+export const deleteRole = id => {
   return http.delete(`/v1/roles/${id}`).then(res => res.data)
 }

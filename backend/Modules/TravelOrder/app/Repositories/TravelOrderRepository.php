@@ -19,39 +19,38 @@ class TravelOrderRepository
             'advance',
             'currentApproval.role:id,name',
         ])
-            
-->when(
-    $filters['manager_id'] ?? null,
-    function ($query, $managerId) use ($filters) {
-        $departmentId = $filters['department_id'] ?? null;
+            ->when(
+                $filters['manager_id'] ?? null,
+                function ($query, $managerId) use ($filters) {
+                    $departmentId = $filters['department_id'] ?? null;
 
-        $query->where(function ($q) use ($managerId, $departmentId) {
-            $q->where('user_id', $managerId);
+                    $query->where(function ($q) use ($managerId, $departmentId) {
+                        $q->where('user_id', $managerId);
 
-            if ($departmentId) {
-                $q->orWhere(function ($staffQuery) use ($departmentId) {
-                    $staffQuery
-                        ->where('department_id', $departmentId)
-                        ->whereHas('approvals', function ($approvalQuery) {
-                            $approvalQuery
-                                ->where('status', 'pending')
-                                // Hanya tahap yang sedang berjalan - step pending lebih awal tidak dihitung
-                                ->whereNotExists(function ($sub) {
-                                    $sub->select(DB::raw(1))
-                                        ->from('travel_order_approvals as prev2')
-                                        ->whereColumn('prev2.travel_order_id', 'travel_order_approvals.travel_order_id')
-                                        ->where('prev2.status', 'pending')
-                                        ->whereColumn('prev2.sequence', '<', 'travel_order_approvals.sequence');
-                                })
-                                ->whereHas('role', function ($roleQuery) {
-                                    $roleQuery->where('name', 'Dept Head');
-                                });
-                        });
-                });
-            }
-        });
-    }
-)
+                        if ($departmentId) {
+                            $q->orWhere(function ($staffQuery) use ($departmentId) {
+                                $staffQuery
+                                    ->where('department_id', $departmentId)
+                                    ->whereHas('approvals', function ($approvalQuery) {
+                                        $approvalQuery
+                                            ->where('status', 'pending')
+                                            // Hanya tahap yang sedang berjalan - step pending lebih awal tidak dihitung
+                                            ->whereNotExists(function ($sub) {
+                                                $sub->select(DB::raw(1))
+                                                    ->from('travel_order_approvals as prev2')
+                                                    ->whereColumn('prev2.travel_order_id', 'travel_order_approvals.travel_order_id')
+                                                    ->where('prev2.status', 'pending')
+                                                    ->whereColumn('prev2.sequence', '<', 'travel_order_approvals.sequence');
+                                            })
+                                            ->whereHas('role', function ($roleQuery) {
+                                                $roleQuery->where('name', 'Dept Head');
+                                            });
+                                    });
+                            });
+                        }
+                    });
+                }
+            )
             ->when(
                 $filters['requester_or_div_head_id'] ?? null,
                 function ($query, $userId) {
@@ -107,22 +106,22 @@ class TravelOrderRepository
                 fn ($query, $userId) => $query->where('user_id', $userId)
             )
             ->when(
-                ($filters['department_id'] ?? null) && !($filters['manager_id'] ?? null),
+                ($filters['department_id'] ?? null) && ! ($filters['manager_id'] ?? null),
                 fn ($query, $departmentId) => $query->where('department_id', $departmentId)
             )
             ->when(
                 $filters['exclude_draft'] ?? null,
                 fn ($query) => $query->where('status', '!=', 'draft')
             )
-            
+
             ->when(
-        $filters['gmo'] ?? false,
-    fn ($query) => $query->whereIn('status', [
-                'awaiting_approval_gmo',
-                'awaiting_gmo_processing',
-                'awaiting_gmo_booking_document_issuance',
-                'processed_by_gmo',
-            ])
+                $filters['gmo'] ?? false,
+                fn ($query) => $query->whereIn('status', [
+                    'awaiting_approval_gmo',
+                    'awaiting_gmo_processing',
+                    'awaiting_gmo_booking_document_issuance',
+                    'processed_by_gmo',
+                ])
             )
             ->when(
                 $filters['gmo_status'] ?? null,
@@ -193,6 +192,17 @@ class TravelOrderRepository
         ])->findOrFail($id);
     }
 
+    public function findOrFail(int $id): TravelOrder
+    {
+        return TravelOrder::findOrFail($id);
+    }
+
+    /** @param array<int, string> $relations */
+    public function findOrFailWith(int $id, array $relations): TravelOrder
+    {
+        return TravelOrder::with($relations)->findOrFail($id);
+    }
+
     public function create(array $data): TravelOrder
     {
         return TravelOrder::create($data);
@@ -201,7 +211,7 @@ class TravelOrderRepository
     public function lastOrderNumberWithPrefix(string $prefix): ?string
     {
         return TravelOrder::withTrashed()
-            ->where('order_number', 'like', $prefix . '%')
+            ->where('order_number', 'like', $prefix.'%')
             ->lockForUpdate()
             ->orderByDesc('order_number')
             ->value('order_number');

@@ -78,6 +78,7 @@ function dateError(direction, item) {
 }
 
 const allLegs = computed(() => directions.flatMap(entry => legs[entry.key].map(item => ({ direction: entry.key, item }))))
+
 // Array kosong (belum ada traveler/leg) dianggap tidak valid - every() pada array kosong selalu true
 const isValid = computed(() => allLegs.value.length > 0 && allLegs.value.every(({ direction, item }) => item.date && item.from.trim() && item.to.trim() && !dateError(direction, item)))
 
@@ -90,7 +91,12 @@ function next() {
 
 <template>
   <VCardText class="px-6 py-6">
-    <VAlert type="warning" variant="tonal" density="compact" class="mt-4 mb-6">
+    <VAlert
+      type="warning"
+      variant="tonal"
+      density="compact"
+      class="mt-4 mb-6"
+    >
       <strong>Departure Date policy:</strong> The earliest eligible departure is <strong>{{ minDate }}</strong> and the latest is <strong>{{ maxDate }}</strong> (inclusive), calculated from the Date Created. The Return Date must not precede departure.
     </VAlert>
 
@@ -98,40 +104,103 @@ function next() {
       <span class="text-h6 font-weight-bold">Departure & Return Legs</span>
     </div>
 
-    <VCard variant="outlined" class="px-5 py-4 mb-6">
-      <div class="text-caption text-medium-emphasis">Annual Ticket Quota Year</div>
-      <div class="text-subtitle-1 font-weight-bold">{{ props.quotaYear }}</div>
+    <VCard
+      variant="outlined"
+      class="px-5 py-4 mb-6"
+    >
+      <div class="text-caption text-medium-emphasis">
+        Annual Ticket Quota Year
+      </div>
+      <div class="text-subtitle-1 font-weight-bold">
+        {{ props.quotaYear }}
+      </div>
     </VCard>
 
     <VRow>
-      <VCol v-for="entry in directions" :key="entry.key" cols="12" md="6">
-        <VCard variant="outlined" class="pa-4">
+      <VCol
+        v-for="entry in directions"
+        :key="entry.key"
+        cols="12"
+        md="6"
+      >
+        <VCard
+          variant="outlined"
+          class="pa-4"
+        >
           <div class="d-flex align-center justify-space-between mb-4">
             <span class="text-h6 font-weight-bold">{{ entry.title }}</span>
-            <VChip size="small" color="primary" variant="tonal">{{ legs[entry.key].length }} Travelers</VChip>
+            <VChip
+              size="small"
+              color="primary"
+              variant="tonal"
+            >
+              {{ legs[entry.key].length }} Travelers
+            </VChip>
           </div>
 
-          <VCard v-for="item in legs[entry.key]" :key="`${entry.key}-${item.type}-${item.id}`" variant="outlined" class="px-4 py-3 mb-4">
+          <VCard
+            v-for="item in legs[entry.key]"
+            :key="`${entry.key}-${item.type}-${item.id}`"
+            variant="outlined"
+            class="px-4 py-3 mb-4"
+          >
             <div class="d-flex align-center justify-space-between mb-3">
               <div class="d-flex align-baseline ga-2">
                 <span class="text-subtitle-2 font-weight-bold">{{ item.name }}</span>
                 <span class="text-caption text-medium-emphasis">{{ item.type === 'employee' ? 'Employee' : item.relationship }}</span>
               </div>
-              <VChip size="small" :color="isSameRoute(entry.key, item) ? 'success' : 'warning'" variant="tonal">{{ isSameRoute(entry.key, item) ? 'Same Route' : 'Different Route' }}</VChip>
+              <VChip
+                size="small"
+                :color="isSameRoute(entry.key, item) ? 'success' : 'warning'"
+                variant="tonal"
+              >
+                {{ isSameRoute(entry.key, item) ? 'Same Route' : 'Different Route' }}
+              </VChip>
             </div>
 
             <VRow dense>
-              <VCol cols="12" md="4">
-                <div class="text-caption text-medium-emphasis mb-1">{{ entry.dateLabel }} *</div>
-                <VTextField :model-value="item.date" type="date" :min="floorOf(entry.key, item)" :max="maxDate" :error-messages="dateError(entry.key, item)" density="comfortable" @update:model-value="change(entry.key, item, 'date', $event)" />
+              <VCol
+                cols="12"
+                md="4"
+              >
+                <div class="text-caption text-medium-emphasis mb-1">
+                  {{ entry.dateLabel }} *
+                </div>
+                <VTextField
+                  :model-value="item.date"
+                  type="date"
+                  :min="floorOf(entry.key, item)"
+                  :max="maxDate"
+                  :error-messages="dateError(entry.key, item)"
+                  density="comfortable"
+                  @update:model-value="change(entry.key, item, 'date', $event)"
+                />
               </VCol>
-              <VCol cols="12" md="4">
-                <div class="text-caption text-medium-emphasis mb-1">Travel From *</div>
-                <VTextField :model-value="item.from" density="comfortable" @update:model-value="change(entry.key, item, 'from', $event)" />
+              <VCol
+                cols="12"
+                md="4"
+              >
+                <div class="text-caption text-medium-emphasis mb-1">
+                  Travel From *
+                </div>
+                <VTextField
+                  :model-value="item.from"
+                  density="comfortable"
+                  @update:model-value="change(entry.key, item, 'from', $event)"
+                />
               </VCol>
-              <VCol cols="12" md="4">
-                <div class="text-caption text-medium-emphasis mb-1">Travel To *</div>
-                <VTextField :model-value="item.to" density="comfortable" @update:model-value="change(entry.key, item, 'to', $event)" />
+              <VCol
+                cols="12"
+                md="4"
+              >
+                <div class="text-caption text-medium-emphasis mb-1">
+                  Travel To *
+                </div>
+                <VTextField
+                  :model-value="item.to"
+                  density="comfortable"
+                  @update:model-value="change(entry.key, item, 'to', $event)"
+                />
               </VCol>
             </VRow>
           </VCard>
@@ -144,6 +213,13 @@ function next() {
 
   <VCardActions class="px-6 py-4 ga-2">
     <VSpacer />
-    <VBtn variant="flat" color="primary" :disabled="!isValid" @click="next">Review Annual Ticket Request</VBtn>
+    <VBtn
+      variant="flat"
+      color="primary"
+      :disabled="!isValid"
+      @click="next"
+    >
+      Review Annual Ticket Request
+    </VBtn>
   </VCardActions>
 </template>

@@ -1,9 +1,8 @@
-FROM postgres:18.6-alpine AS base
+FROM gitea.ads.ecogreenoleo.co.id/ad/golden/postgres:18.6-alpine AS base
 
 ARG SECURITY_REFRESH=""
 
 RUN echo "security refresh: ${SECURITY_REFRESH}" \
-    && apk upgrade --no-cache \
     && apk add --no-cache su-exec \
     && rm -f /usr/local/bin/gosu \
     && ln -s /sbin/su-exec /usr/local/bin/gosu

@@ -8,7 +8,7 @@ export const travelOrderRoutes = [
     meta: {
       title: 'Travel Order',
       requiresAuth: true,
-      permission: 'travel-order.view'
-    }
-  }
+      permission: 'travel-order.view',
+    },
+  },
 ]

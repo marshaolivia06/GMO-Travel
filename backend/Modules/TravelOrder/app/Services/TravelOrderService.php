@@ -5,21 +5,35 @@ namespace Modules\TravelOrder\Services;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
-use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\{DB, Mail, Storage};
-use Modules\MasterManagement\Models\{Department, MasterDivision, Section};
-use Modules\TravelOrder\Emails\{TravelOrderAdvanceOpenRequestMail, TravelOrderDeclinedMail};
-use Modules\TravelOrder\Models\{MasterRegion, TravelOrder, TravelOrderGroup};
 use Illuminate\Database\Eloquent\Collection;
-use Modules\TravelOrder\Repositories\{TravelOrderAdvanceRepository, TravelOrderGroupRepository, TravelOrderRepository};
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
+use Modules\MasterManagement\Repositories\DepartmentRepository;
+use Modules\MasterManagement\Repositories\MasterDivisionRepository;
+use Modules\MasterManagement\Repositories\SectionRepository;
+use Modules\TravelOrder\Emails\TravelOrderAdvanceOpenRequestMail;
+use Modules\TravelOrder\Emails\TravelOrderDeclinedMail;
+use Modules\TravelOrder\Models\TravelOrder;
+use Modules\TravelOrder\Repositories\MasterRegionRepository;
+use Modules\TravelOrder\Repositories\TravelOrderAdvanceRepository;
+use Modules\TravelOrder\Repositories\TravelOrderGroupRepository;
+use Modules\TravelOrder\Repositories\TravelOrderRepository;
 use Modules\UserManagement\Models\User;
+use Modules\UserManagement\Repositories\UserRepository;
 
 class TravelOrderService
 {
     public function __construct(
         private TravelOrderRepository $repository, private TravelOrderAdvanceRepository $advanceRepository,
         private MasterRateLimitService $rateLimitService, private TravelOrderApprovalService $approvalService,
-        private TravelOrderGroupRepository $groupRepository
+        private TravelOrderGroupRepository $groupRepository,
+        private UserRepository $userRepository,
+        private DepartmentRepository $departmentRepository,
+        private SectionRepository $sectionRepository,
+        private MasterDivisionRepository $divisionRepository,
+        private MasterRegionRepository $masterRegionRepository
     ) {}
 
     public function list(User $user, array $filters = [], int $perPage = 10): LengthAwarePaginator
@@ -37,7 +51,7 @@ class TravelOrderService
             $filters['gmo_status'] = ['awaiting_approval_gmo', 'awaiting_gmo_open_travel_advance', 'awaiting_gmo_processing', 'awaiting_gmo_booking_document_issuance', 'processed_by_gmo', 'cancelled'];
             $filters['gmo_user_id'] = $user->id;
         } elseif ($isDeptHead) {
-            $department = Department::where('dept_head_id', $user->id)->first();
+            $department = $this->departmentRepository->findByHead($user->id);
 
             if ($department) {
                 $filters['manager_id'] = $user->id;
@@ -57,7 +71,7 @@ class TravelOrderService
         $orders = $this->repository->paginate($filters, $perPage);
 
         $orders->getCollection()->each(function ($order) use ($user) {
-            $requester = User::find($order->created_by ?? $order->user_id);
+            $requester = $this->userRepository->findUserById($order->created_by ?? $order->user_id);
             $roles = $requester?->getRoleNames() ?? collect();
 
             $requesterRole = $roles->contains('Div Head') ? 'Div Head'
@@ -65,7 +79,7 @@ class TravelOrderService
                 : ($roles->contains('Sect Head') ? 'Sect Head' : null));
 
             $order->setAttribute('requester_role', $requesterRole);
-            $order->setAttribute('requester_division_name', $requesterRole === 'Div Head' ? MasterDivision::where('division_head_id', $requester->id)->value('division_name') : null);
+            $order->setAttribute('requester_division_name', $requesterRole === 'Div Head' ? $this->divisionRepository->divisionNameByHead($requester->id) : null);
             $order->setAttribute('can_approve', $this->approvalService->canApprove($order, $user));
         });
 
@@ -81,8 +95,8 @@ class TravelOrderService
             $this->groupRepository->attachDepartments(new Collection([$order->group]));
         }
 
-        $order->setAttribute('requester_section_name', Section::where('section_head_id', $order->created_by)->value('name'));
-        $order->setAttribute('requester_division_name', MasterDivision::where('division_head_id', $order->created_by)->value('division_name'));
+        $order->setAttribute('requester_section_name', $this->sectionRepository->sectionNameByHead($order->created_by));
+        $order->setAttribute('requester_division_name', $this->divisionRepository->divisionNameByHead($order->created_by));
         $order->setAttribute('can_approve', $user ? $this->approvalService->canApprove($order, $user) : false);
 
         return $order;
@@ -141,192 +155,170 @@ class TravelOrderService
             return ['locked' => false, 'department' => null];
         }
 
-        $section = Section::where('section_head_id', $user->id)->first();
+        $section = $this->sectionRepository->findHeadSection($user->id);
         $department = $section
-            ? Department::where('id', $section->department_id)->where('status', 1)->first()
-            : Department::where('status', 1)->where(fn ($query) => $query->where('dept_head_id', $user->id)->orWhere('dept_admin_id', $user->id))->first();
+            ? $this->departmentRepository->findActiveById($section->department_id)
+            : $this->departmentRepository->findActiveByHeadOrAdmin($user->id);
 
-        if (!$department && $section) {
-            $department = Department::where('status', 1)->where(fn ($query) => $query->where('dept_head_id', $user->id)->orWhere('dept_admin_id', $user->id))->first();
+        if (! $department && $section) {
+            $department = $this->departmentRepository->findActiveByHeadOrAdmin($user->id);
         }
 
         return $department ? ['locked' => true, 'department' => ['id' => $department->id, 'name' => $department->name]] : ['locked' => false, 'department' => null];
     }
 
-private function getGroupTripMembers(array $memberIds): array
-{
-    $memberIds = array_values(array_unique(array_map('intval', $memberIds)));
+    private function getGroupTripMembers(array $memberIds): array
+    {
+        $memberIds = array_values(array_unique(array_map('intval', $memberIds)));
 
-    abort_if(empty($memberIds), 422, 'Select at least one member for the Group Trip.');
+        abort_if(empty($memberIds), 422, 'Select at least one member for the Group Trip.');
 
-    $members = User::query()
-        ->whereIn('id', $memberIds)
-        ->where('status', 1)
-        ->get()
-        ->keyBy('id');
+        $members = $this->userRepository->findActiveByIdsIndexed($memberIds);
 
-    abort_if($members->count() !== count($memberIds), 422, 'One or more members are invalid or inactive.');
+        abort_if($members->count() !== count($memberIds), 422, 'One or more members are invalid or inactive.');
 
-    $sections = Section::query()
-        ->with('department')
-        ->where('status', 1)
-        ->whereIn('section_head_id', $memberIds)
-        ->whereHas('department', fn ($query) => $query->where('status', 1))
-        ->get()
-        ->unique('section_head_id')
-        ->keyBy('section_head_id');
+        $sections = $this->sectionRepository->findActiveHeadSectionsWithDepartment($memberIds)
+            ->unique('section_head_id')
+            ->keyBy('section_head_id');
 
-    return collect($memberIds)->map(function ($memberId) use ($members, $sections) {
-        $member = $members->get($memberId);
-        $roles = $member->getRoleNames();
+        return collect($memberIds)->map(function ($memberId) use ($members, $sections) {
+            $member = $members->get($memberId);
+            $roles = $member->getRoleNames();
 
-        abort_if($roles->contains('Admin'), 422, "User ID {$memberId} with Admin role cannot be a Group Trip member.");
+            abort_if($roles->contains('Admin'), 422, "User ID {$memberId} with Admin role cannot be a Group Trip member.");
 
-        if ($roles->contains('Div Head')) {
-            return ['user_id' => $memberId, 'department_id' => null];
-        }
+            if ($roles->contains('Div Head')) {
+                return ['user_id' => $memberId, 'department_id' => null];
+            }
 
-        if ($roles->contains('Sect Head')) {
-            $section = $sections->get($memberId);
+            if ($roles->contains('Sect Head')) {
+                $section = $sections->get($memberId);
 
-            abort_if(!$section, 422, "No active section or department found for user ID {$memberId}.");
+                abort_if(! $section, 422, "No active section or department found for user ID {$memberId}.");
 
-            return ['user_id' => $memberId, 'department_id' => $section->department_id];
-        }
+                return ['user_id' => $memberId, 'department_id' => $section->department_id];
+            }
 
-        if ($roles->contains('Dept Head')) {
-            $department = Department::query()
-                ->where('status', 1)
-                ->where('dept_head_id', $memberId)
-                ->first();
+            if ($roles->contains('Dept Head')) {
+                $department = $this->departmentRepository->findActiveByHead($memberId);
 
-            abort_if(!$department, 422, "No active department found for user ID {$memberId}.");
+                abort_if(! $department, 422, "No active department found for user ID {$memberId}.");
 
-            return ['user_id' => $memberId, 'department_id' => $department->id];
-        }
+                return ['user_id' => $memberId, 'department_id' => $department->id];
+            }
 
-        $department = Department::query()
-            ->where('status', 1)
-            ->where(fn ($query) => $query
-                ->where('dept_admin_id', $memberId)
-                ->orWhere('dept_head_id', $memberId))
-            ->first();
+            $department = $this->departmentRepository->findActiveByHeadOrAdmin($memberId);
 
-        if (!$department) {
-            $section = Section::query()
-                ->with('department')
-                ->where('section_head_id', $memberId)
-                ->where('status', 1)
-                ->whereHas('department', fn ($query) => $query->where('status', 1))
-                ->first();
+            if (! $department) {
+                $section = $this->sectionRepository->findActiveHeadSectionWithDepartment($memberId);
 
-            $department = $section?->department;
-        }
+                $department = $section?->department;
+            }
 
-        return [
-            'user_id' => $memberId,
-            'department_id' => $department?->id,
-        ];
-    })->all();
-}
-private function assertGroupMember(array $data, User $user): void
-{
-    $groupId = $data['travel_order_group_id'] ?? null;
-
-    abort_if(!$groupId, 422, 'Group Trip is required.');
-
-    $group = TravelOrderGroup::query()->whereKey($groupId)->where('status', 'open')->first();
-
-    abort_if(!$group, 422, 'Group Trip not found or inactive.');
-    abort_if(!$group->members()->where('user_id', $user->id)->exists(), 403, 'You are not a member of this Group Trip.');
-}
-private function getGroupTripMemberIds(array $data): array
-{
-    $groupId = $data['travel_order_group_id'] ?? null;
-
-    abort_if(!$groupId, 422, 'Group Trip is required.');
-
-    $group = TravelOrderGroup::query()
-        ->whereKey($groupId)
-        ->where('status', 'open')
-        ->first();
-
-    abort_if(!$group, 422, 'Group Trip not found or inactive.');
-
-    $memberIds = $group->members()
-        ->pluck('user_id')
-        ->unique()
-        ->values()
-        ->all();
-
-    return $memberIds;
-}
-
-    
-public function create(array $data, User $user): TravelOrder
-{
-    $tripType = $data['trip_type'] ?? 'individual';
-    $isGroupTrip = $tripType === 'group';
-
-    if ($isGroupTrip) $this->assertGroupMember($data, $user);
-
-    $lockInfo = $this->getDepartmentLockInfo($user);
-    $isDivHead = $user->getRoleNames()->contains('Div Head');
-
-    $departmentId = $lockInfo['locked'] ? $lockInfo['department']['id'] : ($isDivHead ? null : ($data['department_id'] ?? null));
-
-    $data = $this->applyRegion($data);
-
-    $status = $data['status'] ?? 'draft';
-    $isDomestic = ($data['travel_region'] ?? '') === 'Domestic';
-    $isAdvanceOpenRequest = $status === 'awaiting_gmo_open_travel_advance';
-
-    abort_if($isAdvanceOpenRequest && !$isDomestic, 422, 'Travel Advance open request is only available for Domestic trips.');
-
-    $data['advance_status'] = $isDomestic ? 'locked' : 'open';
-
-    if ($status === 'submitted') {
-        $days = max(1, (int) Carbon::parse($data['departure_date'])->startOfDay()->diffInDays(Carbon::parse($data['return_date'])->startOfDay(), true) + 1);
-
-        $validation = $this->rateLimitService->validateAdvance((int) ($data['region_id'] ?? 0), $data['travel_to'] ?? null, (float) ($data['pocket_money'] ?? 0), (float) ($data['meal_allowance'] ?? 0), (int) ($user->employee?->grade ?? 0), $days, $data['departure_date']);
-
-        abort_if(!$validation['valid'], 422, $validation['message']);
+            return [
+                'user_id' => $memberId,
+                'department_id' => $department?->id,
+            ];
+        })->all();
     }
 
-    return DB::transaction(function () use ($data, $user, $departmentId, $tripType, $isAdvanceOpenRequest) {
-        $data['order_number'] = $this->generateOrderNumber();
-        $data['trip_type'] = $tripType;
-        $data['user_id'] = $user->id;
-        $data['department_id'] = $departmentId;
-        $data['created_by'] = $user->id;
+    private function assertGroupMember(array $data, User $user): void
+    {
+        $groupId = $data['travel_order_group_id'] ?? null;
 
-        $advanceData = [
-            'meal_allowance' => $data['meal_allowance'] ?? null,
-            'pocket_money' => $data['pocket_money'] ?? null,
-            'currency' => $data['currency'] ?? null,
-        ];
+        abort_if(! $groupId, 422, 'Group Trip is required.');
 
-        $advanceOpenRemarks = $data['advance_open_remarks'] ?? null;
-        unset($data['meal_allowance'], $data['pocket_money'], $data['currency'], $data['members'], $data['advance_open_remarks']);
+        $group = $this->groupRepository->findOpenById($groupId);
 
-        $travelOrder = $this->repository->create($data);
+        abort_if(! $group, 422, 'Group Trip not found or inactive.');
+        abort_if(! $group->members()->where('user_id', $user->id)->exists(), 403, 'You are not a member of this Group Trip.');
+    }
 
-        $advanceData['travel_order_id'] = $travelOrder->id;
-        $this->advanceRepository->create($advanceData);
+    private function getGroupTripMemberIds(array $data): array
+    {
+        $groupId = $data['travel_order_group_id'] ?? null;
 
-        if ($isAdvanceOpenRequest) {
-            $this->approvalService->logGmoActivity($travelOrder, $user, 'advance_open_requested', 'Travel Advance open request sent to Admin-GMO', ['role' => $user->getRoleNames()->first(), 'remark' => $advanceOpenRemarks]);
+        abort_if(! $groupId, 422, 'Group Trip is required.');
 
-            $this->notifyAdvanceOpenRequest($travelOrder, $advanceOpenRemarks);
+        $group = $this->groupRepository->findOpenById($groupId);
+
+        abort_if(! $group, 422, 'Group Trip not found or inactive.');
+
+        $memberIds = $group->members()
+            ->pluck('user_id')
+            ->unique()
+            ->values()
+            ->all();
+
+        return $memberIds;
+    }
+
+    public function create(array $data, User $user): TravelOrder
+    {
+        $tripType = $data['trip_type'] ?? 'individual';
+        $isGroupTrip = $tripType === 'group';
+
+        if ($isGroupTrip) {
+            $this->assertGroupMember($data, $user);
         }
 
-        if (($data['status'] ?? 'draft') === 'submitted') {
-            $this->approvalService->initFlow($travelOrder);
+        $lockInfo = $this->getDepartmentLockInfo($user);
+        $isDivHead = $user->getRoleNames()->contains('Div Head');
+
+        $departmentId = $lockInfo['locked'] ? $lockInfo['department']['id'] : ($isDivHead ? null : ($data['department_id'] ?? null));
+
+        $data = $this->applyRegion($data);
+
+        $status = $data['status'] ?? 'draft';
+        $isDomestic = ($data['travel_region'] ?? '') === 'Domestic';
+        $isAdvanceOpenRequest = $status === 'awaiting_gmo_open_travel_advance';
+
+        abort_if($isAdvanceOpenRequest && ! $isDomestic, 422, 'Travel Advance open request is only available for Domestic trips.');
+
+        $data['advance_status'] = $isDomestic ? 'locked' : 'open';
+
+        if ($status === 'submitted') {
+            $days = max(1, (int) Carbon::parse($data['departure_date'])->startOfDay()->diffInDays(Carbon::parse($data['return_date'])->startOfDay(), true) + 1);
+
+            $validation = $this->rateLimitService->validateAdvance((int) ($data['region_id'] ?? 0), $data['travel_to'] ?? null, (float) ($data['pocket_money'] ?? 0), (float) ($data['meal_allowance'] ?? 0), (int) ($user->employee?->grade ?? 0), $days, $data['departure_date']);
+
+            abort_if(! $validation['valid'], 422, $validation['message']);
         }
 
-        return $travelOrder->fresh()->load('group.members.user');
-    });
-}
+        return DB::transaction(function () use ($data, $user, $departmentId, $tripType, $isAdvanceOpenRequest) {
+            $data['order_number'] = $this->generateOrderNumber();
+            $data['trip_type'] = $tripType;
+            $data['user_id'] = $user->id;
+            $data['department_id'] = $departmentId;
+            $data['created_by'] = $user->id;
+
+            $advanceData = [
+                'meal_allowance' => $data['meal_allowance'] ?? null,
+                'pocket_money' => $data['pocket_money'] ?? null,
+                'currency' => $data['currency'] ?? null,
+            ];
+
+            $advanceOpenRemarks = $data['advance_open_remarks'] ?? null;
+            unset($data['meal_allowance'], $data['pocket_money'], $data['currency'], $data['members'], $data['advance_open_remarks']);
+
+            $travelOrder = $this->repository->create($data);
+
+            $advanceData['travel_order_id'] = $travelOrder->id;
+            $this->advanceRepository->create($advanceData);
+
+            if ($isAdvanceOpenRequest) {
+                $this->approvalService->logGmoActivity($travelOrder, $user, 'advance_open_requested', 'Travel Advance open request sent to Admin-GMO', ['role' => $user->getRoleNames()->first(), 'remark' => $advanceOpenRemarks]);
+
+                $this->notifyAdvanceOpenRequest($travelOrder, $advanceOpenRemarks);
+            }
+
+            if (($data['status'] ?? 'draft') === 'submitted') {
+                $this->approvalService->initFlow($travelOrder);
+            }
+
+            return $travelOrder->fresh()->load('group.members.user');
+        });
+    }
 
     public function update(int $id, array $data, User $user): TravelOrder
     {
@@ -339,54 +331,65 @@ public function create(array $data, User $user): TravelOrder
         $isEditablePlain = in_array($from, ['draft', 'revision_required'], true);
         $allowedTargets = $isAdvanceFlow ? ['submitted', $from] : ['submitted', $from, 'awaiting_gmo_open_travel_advance'];
 
-        abort_if(!$isAdvanceFlow && !$isEditablePlain, 422, 'Only Travel Orders with draft, revision required, or awaiting travel advance input status can be modified.');
+        abort_if(! $isAdvanceFlow && ! $isEditablePlain, 422, 'Only Travel Orders with draft, revision required, or awaiting travel advance input status can be modified.');
 
         $status = $data['status'] ?? $from;
 
-        abort_if(!in_array($status, $allowedTargets, true), 422, 'The Travel Order status transition is not allowed.');
+        abort_if(! in_array($status, $allowedTargets, true), 422, 'The Travel Order status transition is not allowed.');
 
         $tripType = $data['trip_type'] ?? $travelOrder->trip_type ?? 'individual';
-$isGroupTrip = $tripType === 'group';
+        $isGroupTrip = $tripType === 'group';
 
-if ($isGroupTrip) $this->assertGroupMember($data, $user);
+        if ($isGroupTrip) {
+            $this->assertGroupMember($data, $user);
+        }
 
-$lockInfo = $this->getDepartmentLockInfo($user);
-$isDivHead = $user->getRoleNames()->contains('Div Head');
+        $lockInfo = $this->getDepartmentLockInfo($user);
+        $isDivHead = $user->getRoleNames()->contains('Div Head');
 
-$departmentId = $lockInfo['locked'] ? $lockInfo['department']['id'] : ($isDivHead ? null : ($data['department_id'] ?? $travelOrder->department_id ?? null));
+        $departmentId = $lockInfo['locked'] ? $lockInfo['department']['id'] : ($isDivHead ? null : ($data['department_id'] ?? $travelOrder->department_id ?? null));
 
-$data = $this->applyRegion($data);
+        $data = $this->applyRegion($data);
 
-$isDomestic = ($data['travel_region'] ?? $travelOrder->travel_region) === 'Domestic';
+        $isDomestic = ($data['travel_region'] ?? $travelOrder->travel_region) === 'Domestic';
 
-if ($isAdvanceFlow) {
-    abort_if(!$isDomestic, 422, 'Travel region cannot be changed during the travel advance process.');
-    abort_if(isset($data['region_id']) && (int) $data['region_id'] !== (int) $travelOrder->region_id, 422, 'Travel region cannot be changed during the travel advance process.');
+        if ($isAdvanceFlow) {
+            abort_if(! $isDomestic, 422, 'Travel region cannot be changed during the travel advance process.');
+            abort_if(isset($data['region_id']) && (int) $data['region_id'] !== (int) $travelOrder->region_id, 422, 'Travel region cannot be changed during the travel advance process.');
 
-    unset($data['advance_status']);
+            unset($data['advance_status']);
 
-    if ($from === 'awaiting_submit_without_travel_advance') $data['meal_allowance'] = $data['pocket_money'] = $data['currency'] = null;
-} elseif ($from === 'draft') {
-    if ($status === 'awaiting_gmo_open_travel_advance') abort_if(!$isDomestic, 422, 'Travel Advance open request is only available for Domestic trips.');
+            if ($from === 'awaiting_submit_without_travel_advance') {
+                $data['meal_allowance'] = $data['pocket_money'] = $data['currency'] = null;
+            }
+        } elseif ($from === 'draft') {
+            if ($status === 'awaiting_gmo_open_travel_advance') {
+                abort_if(! $isDomestic, 422, 'Travel Advance open request is only available for Domestic trips.');
+            }
 
-    $data['advance_status'] = $isDomestic ? 'locked' : 'open';
-} elseif ($from === 'revision_required') {
-    if ($status === 'awaiting_gmo_open_travel_advance') abort_if(!$isDomestic, 422, 'Travel Advance open request is only available for Domestic trips.');
+            $data['advance_status'] = $isDomestic ? 'locked' : 'open';
+        } elseif ($from === 'revision_required') {
+            if ($status === 'awaiting_gmo_open_travel_advance') {
+                abort_if(! $isDomestic, 422, 'Travel Advance open request is only available for Domestic trips.');
+            }
 
-    $regionChanged = isset($data['region_id']) && (int) $data['region_id'] !== (int) $travelOrder->region_id;
+            $regionChanged = isset($data['region_id']) && (int) $data['region_id'] !== (int) $travelOrder->region_id;
 
-    if ($regionChanged) $data['advance_status'] = $isDomestic ? 'locked' : 'open';
-    else unset($data['advance_status']);
-} else {
-    unset($data['advance_status']);
-}
+            if ($regionChanged) {
+                $data['advance_status'] = $isDomestic ? 'locked' : 'open';
+            } else {
+                unset($data['advance_status']);
+            }
+        } else {
+            unset($data['advance_status']);
+        }
 
         if ($status === 'submitted') {
             $days = max(1, (int) Carbon::parse($data['departure_date'])->startOfDay()->diffInDays(Carbon::parse($data['return_date'])->startOfDay(), true) + 1);
 
             $validation = $this->rateLimitService->validateAdvance((int) ($data['region_id'] ?? 0), $data['travel_to'] ?? null, (float) ($data['pocket_money'] ?? 0), (float) ($data['meal_allowance'] ?? 0), (int) ($user->employee?->grade ?? 0), $days, $data['departure_date']);
 
-            abort_if(!$validation['valid'], 422, $validation['message']);
+            abort_if(! $validation['valid'], 422, $validation['message']);
         }
 
         return DB::transaction(function () use ($travelOrder, $data, $departmentId, $tripType, $status, $user) {
@@ -448,16 +451,11 @@ if ($isAdvanceFlow) {
     private function notifyAdvanceOpenRequest(TravelOrder $travelOrder, ?string $remarks): void
     {
         DB::afterCommit(function () use ($travelOrder, $remarks) {
-            $recipients = User::query()
-                ->whereHas('roles', fn ($query) => $query->where('name', 'Admin-GMO'))
-                ->where('status', 1)
-                ->pluck('email')
-                ->filter()
-                ->unique()
-                ->values()
-                ->all();
+            $recipients = $this->userRepository->activeEmailsByRoleName('Admin-GMO');
 
-            if (!$recipients) return;
+            if (! $recipients) {
+                return;
+            }
 
             Mail::to($recipients)->queue(new TravelOrderAdvanceOpenRequestMail($travelOrder, (string) $remarks));
         });
@@ -465,22 +463,26 @@ if ($isAdvanceFlow) {
 
     private function applyRegion(array $data): array
     {
-    if (empty($data['region_id'])) return $data;
+        if (empty($data['region_id'])) {
+            return $data;
+        }
 
-    $region = MasterRegion::findOrFail($data['region_id']);
-    $data['travel_region'] = match ($region->code) { 'DN' => 'Domestic', 'LN-SG' => 'Singapore', default => 'Overseas' };
-    $data['currency'] = $region->currency;
+        $region = $this->masterRegionRepository->findOrFail((int) $data['region_id']);
+        $data['travel_region'] = match ($region->code) {
+            'DN' => 'Domestic', 'LN-SG' => 'Singapore', default => 'Overseas'
+        };
+        $data['currency'] = $region->currency;
 
-    return $data;
-}
+        return $data;
+    }
 
     private function generateOrderNumber(): string
     {
-        $prefix = 'TO-' . now()->format('Ym') . '-';
+        $prefix = 'TO-'.now()->format('Ym').'-';
         $last = $this->repository->lastOrderNumberWithPrefix($prefix);
         $next = $last ? (int) substr($last, -4) + 1 : 1;
 
-        return $prefix . str_pad((string) $next, 4, '0', STR_PAD_LEFT);
+        return $prefix.str_pad((string) $next, 4, '0', STR_PAD_LEFT);
     }
 
     public function cancel(int $id, User $user, string $remark, UploadedFile $evidence): TravelOrder
@@ -499,7 +501,7 @@ if ($isAdvanceFlow) {
         $remark = trim($remark);
 
         abort_unless($user->hasRole('Admin-GMO'), 403, 'You are not authorized to process this Travel Order.');
-        abort_if(!in_array($travelOrder->status, ['awaiting_gmo_processing', 'awaiting_gmo_booking_document_issuance'], true), 422, 'The Travel Order cannot be processed in its current status.');
+        abort_if(! in_array($travelOrder->status, ['awaiting_gmo_processing', 'awaiting_gmo_booking_document_issuance'], true), 422, 'The Travel Order cannot be processed in its current status.');
         abort_if($remark === '', 422, 'Remark is required.');
 
         $evidencePath = $evidence?->store('travel-order/gmo-evidence', 'public');
@@ -513,8 +515,10 @@ if ($isAdvanceFlow) {
                 $this->approvalService->logGmoActivity($travelOrder, $user, $action, $description, ['role' => 'Admin-GMO', 'remark' => $remark, 'evidence' => $evidencePath]);
 
                 DB::afterCommit(function () use ($travelOrder, $user, $remark, $action) {
-                    $requester = User::find($travelOrder->user_id);
-                    if (!$requester?->email) return;
+                    $requester = $this->userRepository->findUserById($travelOrder->user_id);
+                    if (! $requester?->email) {
+                        return;
+                    }
 
                     $roundStart = $travelOrder->approvals()->where('status', 'submitted')->max('sequence') ?? 0;
                     $ccEmails = $travelOrder->approvals()->with('user')->where('status', 'approved')->where('sequence', '>', $roundStart)->get()
@@ -523,13 +527,17 @@ if ($isAdvanceFlow) {
                         ->values()->all();
 
                     $mail = Mail::to($requester->email);
-                    if ($ccEmails) $mail->cc($ccEmails);
+                    if ($ccEmails) {
+                        $mail->cc($ccEmails);
+                    }
 
                     $mail->queue(new TravelOrderDeclinedMail($travelOrder, $action, $user->name, 'Admin-GMO', $remark));
                 });
             });
         } catch (\Throwable $e) {
-            if ($evidencePath) Storage::disk('public')->delete($evidencePath);
+            if ($evidencePath) {
+                Storage::disk('public')->delete($evidencePath);
+            }
             throw $e;
         }
 

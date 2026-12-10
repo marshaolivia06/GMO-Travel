@@ -10,8 +10,7 @@ class RoleService
 {
     public function __construct(
         private RoleRepository $roleRepository
-    ) {
-    }
+    ) {}
 
     public function updateRole(int $id, array $data): Role
     {

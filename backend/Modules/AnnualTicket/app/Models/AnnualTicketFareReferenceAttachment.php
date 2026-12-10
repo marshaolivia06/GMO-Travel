@@ -32,6 +32,7 @@ class AnnualTicketFareReferenceAttachment extends Model
         return $this->file_path ? Storage::disk('public')->url($this->file_path) : null;
     }
 
+    /** @return BelongsTo<AnnualTicket, $this> */
     public function request(): BelongsTo
     {
         return $this->belongsTo(AnnualTicket::class, 'request_id');

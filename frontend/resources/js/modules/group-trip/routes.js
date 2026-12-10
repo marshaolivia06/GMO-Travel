@@ -8,7 +8,7 @@ export const groupTripRoutes = [
     meta: {
       title: 'Group Trip',
       requiresAuth: true,
-      permission: 'group-trip.view'
-    }
-  }
+      permission: 'group-trip.view',
+    },
+  },
 ]

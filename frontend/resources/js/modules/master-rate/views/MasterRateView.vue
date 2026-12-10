@@ -39,10 +39,12 @@ async function deleteRate(item) {
   if (deletingId.value !== null) return
 
   const regionName = item.region ? `${item.region.code} - ${item.region.name}` : 'this region'
+
   const confirmed = await confirm({
     title: 'Delete Master Rate',
     text: `Are you sure you want to delete the rate for ${regionName}, grade ${item.grade_min} - ${item.grade_max}?`,
   })
+
   if (!confirmed) return
 
   deletingId.value = item.id
@@ -79,6 +81,7 @@ const flightClassLabel = { economy: 'Economy', economy_business: 'Economy / Busi
 
 function formatAmount(value) {
   if (value === null || value === undefined || value === '') return '-'
+  
   return Number(value).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 }
 
@@ -95,7 +98,10 @@ onMounted(() => {
 <template>
   <BrandCard>
     <template #action>
-      <div class="d-flex align-center" style="gap: 12px">
+      <div
+        class="d-flex align-center"
+        style="gap: 12px"
+      >
         <VBtn
           variant="flat"
           color="primary"
@@ -105,7 +111,18 @@ onMounted(() => {
         >
           Add Master Rate
         </VBtn>
-        <VSelect v-model="regionFilter" :items="masterRegionStore.masterRegions" item-title="name" item-value="id" label="Region" placeholder="All Regions" clearable density="comfortable" hide-details min-width="200" />
+        <VSelect
+          v-model="regionFilter"
+          :items="masterRegionStore.masterRegions"
+          item-title="name"
+          item-value="id"
+          label="Region"
+          placeholder="All Regions"
+          clearable
+          density="comfortable"
+          hide-details
+          min-width="200"
+        />
       </div>
     </template>
 
@@ -122,28 +139,79 @@ onMounted(() => {
       />
     </template>
 
-        <VDataTable class="text-no-wrap" :headers="headers" :items="masterRateStore.masterRates" :loading="masterRateStore.loading" :search="search" item-value="id" hover>
+    <VDataTable
+      class="text-no-wrap"
+      :headers="headers"
+      :items="masterRateStore.masterRates"
+      :loading="masterRateStore.loading"
+      :search="search"
+      item-value="id"
+      hover
+    >
+      <template #item.region="{ item }">
+        {{ item.region ? `${item.region.code} - ${item.region.name}` : '-' }}
+      </template>
+      <template #item.grade_min="{ item }">
+        {{ item.grade_min }} - {{ item.grade_max }}
+      </template>
+      <template #item.hotel_rate="{ item }">
+        {{ item.hotel_rate_currency }} {{ formatAmount(item.hotel_rate) }}
+      </template>
+      <template #item.meal_basis="{ item }">
+        {{ mealBasisLabel[item.meal_basis] || item.meal_basis }}
+      </template>
+      <template #item.meal_limit_per_meal="{ item }">
+        {{ formatAmount(item.meal_limit_per_meal) }}
+      </template>
+      <template #item.daily_allowance="{ item }">
+        {{ formatAmount(item.daily_allowance) }}
+      </template>
+      <template #item.daily_allowance_max_days="{ item }">
+        {{ item.daily_allowance_max_days ?? '-' }}
+      </template>
+      <template #item.daily_allowance_max_per_trip="{ item }">
+        {{ formatAmount(item.daily_allowance_max_per_trip) }}
+      </template>
+      <template #item.flight_class="{ item }">
+        {{ flightClassLabel[item.flight_class] || item.flight_class }}
+      </template>
+      <template #item.effective_to="{ item }">
+        {{ item.effective_to || '-' }}
+      </template>
 
-        <template #item.region="{ item }">{{ item.region ? `${item.region.code} - ${item.region.name}` : '-' }}</template>
-        <template #item.grade_min="{ item }">{{ item.grade_min }} - {{ item.grade_max }}</template>
-        <template #item.hotel_rate="{ item }">{{ item.hotel_rate_currency }} {{ formatAmount(item.hotel_rate) }}</template>
-        <template #item.meal_basis="{ item }">{{ mealBasisLabel[item.meal_basis] || item.meal_basis }}</template>
-        <template #item.meal_limit_per_meal="{ item }">{{ formatAmount(item.meal_limit_per_meal) }}</template>
-        <template #item.daily_allowance="{ item }">{{ formatAmount(item.daily_allowance) }}</template>
-        <template #item.daily_allowance_max_days="{ item }">{{ item.daily_allowance_max_days ?? '-' }}</template>
-        <template #item.daily_allowance_max_per_trip="{ item }">{{ formatAmount(item.daily_allowance_max_per_trip) }}</template>
-        <template #item.flight_class="{ item }">{{ flightClassLabel[item.flight_class] || item.flight_class }}</template>
-        <template #item.effective_to="{ item }">{{ item.effective_to || '-' }}</template>
-
-        <template #item.actions="{ item }">
-  <div class="d-flex align-center ga-1 flex-nowrap">
-    <VBtn icon="ri-edit-line" size="small" variant="text" color="primary" :disabled="!canUpdate" @click="openEdit(item)" />
-    <VBtn icon="ri-delete-bin-line" size="small" variant="text" color="error" :disabled="!canDelete" :loading="deletingId === item.id" @click="deleteRate(item)" />
-  </div>
-</template>
-      </VDataTable>
+      <template #item.actions="{ item }">
+        <div class="d-flex align-center ga-1 flex-nowrap">
+          <VBtn
+            icon="ri-edit-line"
+            size="small"
+            variant="text"
+            color="primary"
+            :disabled="!canUpdate"
+            @click="openEdit(item)"
+          />
+          <VBtn
+            icon="ri-delete-bin-line"
+            size="small"
+            variant="text"
+            color="error"
+            :disabled="!canDelete"
+            :loading="deletingId === item.id"
+            @click="deleteRate(item)"
+          />
+        </div>
+      </template>
+    </VDataTable>
   </BrandCard>
 
-  <AddMasterRate v-if="showAddMasterRateModal" :region-filter="regionFilter" @close="showAddMasterRateModal = false" />
-<EditMasterRate v-if="showEditMasterRateModal" :master-rate="selectedMasterRate" :region-filter="regionFilter" @close="closeEdit" />
+  <AddMasterRate
+    v-if="showAddMasterRateModal"
+    :region-filter="regionFilter"
+    @close="showAddMasterRateModal = false"
+  />
+  <EditMasterRate
+    v-if="showEditMasterRateModal"
+    :master-rate="selectedMasterRate"
+    :region-filter="regionFilter"
+    @close="closeEdit"
+  />
 </template>

@@ -14,6 +14,7 @@ class MasterDependent extends Model
         'date_of_birth' => 'date',
     ];
 
+    /** @return BelongsTo<User, $this> */
     public function employee(): BelongsTo
     {
         return $this->belongsTo(User::class, 'employee_id');

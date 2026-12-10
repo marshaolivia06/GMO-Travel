@@ -18,6 +18,7 @@ export const useMasterOtherLimitStore = defineStore('masterOtherLimit', () => {
 
     try {
       const response = await getMasterOtherLimits(itemCode)
+
       masterOtherLimits.value = response.data ?? response
     } catch (err) {
       error.value =

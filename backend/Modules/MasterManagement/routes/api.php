@@ -12,17 +12,14 @@ Route::middleware(['auth:sanctum'])
     ->prefix('v1')
     ->group(function () {
 
-        // CATEGORIES - dikelola Admin saja
         Route::apiResource(
             'master-management/categories',
             CategoryController::class
         )->middlewareFor(['index', 'show'], 'permission:master-management.view')
             ->middlewareFor('store', 'permission:master-management.create')
-            ->middlewareFor('update', 'permission:master-management.update')
-            ->middlewareFor('destroy', 'permission:master-management.delete');
+            ->middlewareFor('update', ['permission:master-management.update', 'can:master-management.update,category'])
+            ->middlewareFor('destroy', ['permission:master-management.delete', 'can:master-management.delete,category']);
 
-        // DEPARTMENTS
-        // options dipakai form Travel Order - longgar untuk pembuat travel order
         Route::get(
             'master-management/departments/options',
             [DepartmentController::class, 'options']
@@ -33,17 +30,14 @@ Route::middleware(['auth:sanctum'])
             DepartmentController::class
         )->middlewareFor(['index', 'show'], 'permission:master-management.view')
             ->middlewareFor('store', 'permission:master-management.create')
-            ->middlewareFor('update', 'permission:master-management.update')
-            ->middlewareFor('destroy', 'permission:master-management.delete');
+            ->middlewareFor('update', ['permission:master-management.update', 'can:master-management.update,department'])
+            ->middlewareFor('destroy', ['permission:master-management.delete', 'can:master-management.delete,department']);
 
-        // SECTIONS
-        // my-section dipakai form Travel Order - longgar untuk pembuat travel order
         Route::get(
             'master-management/sections/my-section',
             [SectionController::class, 'mySection']
         )->middleware('permission:travel-order.create');
 
-        // options dipakai form Authority Matrix - admin saja
         Route::get(
             'master-management/sections/options',
             [SectionController::class, 'options']
@@ -54,13 +48,12 @@ Route::middleware(['auth:sanctum'])
             SectionController::class
         )->middlewareFor(['index', 'show'], 'permission:master-management.view')
             ->middlewareFor('store', 'permission:master-management.create')
-            ->middlewareFor('update', 'permission:master-management.update')
-            ->middlewareFor('destroy', 'permission:master-management.delete');
+            ->middlewareFor('update', ['permission:master-management.update', 'can:master-management.update,section'])
+            ->middlewareFor('destroy', ['permission:master-management.delete', 'can:master-management.delete,section']);
 
-        // MASTER EMPLOYEE - dikelola Admin saja
         Route::apiResource('master-employees', MasterEmployeeController::class)
             ->middlewareFor(['index', 'show'], 'permission:master-employee.view')
             ->middlewareFor('store', 'permission:master-employee.create')
-            ->middlewareFor('update', 'permission:master-employee.update')
-            ->middlewareFor('destroy', 'permission:master-employee.delete');
+            ->middlewareFor('update', ['permission:master-employee.update', 'can:master-employee.update,master_employee'])
+            ->middlewareFor('destroy', ['permission:master-employee.delete', 'can:master-employee.delete,master_employee']);
     });

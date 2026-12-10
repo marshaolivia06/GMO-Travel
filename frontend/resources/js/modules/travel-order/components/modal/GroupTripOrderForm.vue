@@ -7,7 +7,6 @@ import { useConfirm } from '../../../../composables/useConfirm'
 import { getMySection } from '../../../master-management/services/sectionService'
 import NoteModal from './NoteModal.vue'
 
-const emit = defineEmits(['cancel', 'submit', 'summary-change', 'approve', 'reject'])
 const props = defineProps({
   loading: { type: Boolean, default: false },
   initialData: { type: Object, default: null },
@@ -15,6 +14,8 @@ const props = defineProps({
   viewOnly: { type: Boolean, default: false },
   canDecideAdvance: { type: Boolean, default: false },
 })
+
+const emit = defineEmits(['cancel', 'submit', 'summaryChange', 'approve', 'reject'])
 const authStore = useAuthStore()
 const { confirm } = useConfirm()
 const sectionName = ref('')
@@ -23,6 +24,7 @@ const reviewDialog = ref(false)
 const confirmInfo = ref(false)
 const acknowledgeTer = ref(false)
 const advanceNoteDialog = ref(false)
+
 const advanceNoteMeta = {
   action: 'advance_request',
   title: 'Request Travel Advance',
@@ -31,6 +33,7 @@ const advanceNoteMeta = {
   button: 'Request Travel Advance',
   color: 'primary',
 }
+
 const departmentLocked = ref(false)
 const departmentOptions = ref([])
 const regionOptions = ref([])
@@ -58,7 +61,17 @@ const form = reactive({
 
 // ===== MASTER RATE (region, mata uang, limit) =====
 const selectedRegion = computed(() => regionOptions.value.find(item => item.id === form.regionId) || null)
-const regionGroup = computed(() => !selectedRegion.value ? '' : selectedRegion.value.code === 'DN' ? 'Domestic' : selectedRegion.value.code === 'LN-SG' ? 'Singapore' : 'Overseas')
+
+const regionGroup = computed(() => {
+  if (!selectedRegion.value)
+    return ''
+  if (selectedRegion.value.code === 'DN')
+    return 'Domestic'
+  if (selectedRegion.value.code === 'LN-SG')
+    return 'Singapore'
+  
+  return 'Overseas'
+})
 
 // ===== TRAVEL ADVANCE STATE (sama seperti form individu) =====
 const initialStatus = computed(() => props.initialData?.status || '')
@@ -90,8 +103,10 @@ const groupRegionId = computed(() => {
   if (direct) return direct
   if (groupRegion.value === 'Domestic') return regionOptions.value.find(item => item.code === 'DN')?.id ?? null
   if (groupRegion.value === 'Singapore') return regionOptions.value.find(item => item.code === 'LN-SG')?.id ?? null
+  
   return null
 })
+
 const regionLocked = computed(() => locked.value && !!groupRegionId.value)
 
 const sourceDepartments = computed(() => (props.group?.departments || []).map(department => typeof department === 'object' ? department?.name : department).filter(Boolean))
@@ -139,6 +154,7 @@ function normalizeRegion(region) {
   if (value.includes('non singapore') || value.includes('overseas')) return 'Overseas'
   if (value.includes('singapore')) return 'Singapore'
   if (value.includes('domestic') || value === 'indonesia') return 'Domestic'
+  
   return ''
 }
 
@@ -157,6 +173,7 @@ function applyGroup(group) {
 const summaryCountry = computed(() => {
   if (regionGroup.value === 'Domestic') return 'Indonesia'
   if (regionGroup.value === 'Singapore') return 'Singapore'
+  
   return form.country || '-'
 })
 
@@ -166,6 +183,7 @@ function normalizeDate(value) {
   if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str
   const date = new Date(str)
   if (isNaN(date.getTime())) return ''
+  
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
 }
 
@@ -174,6 +192,7 @@ function normalizeTime(value) {
   const str = String(value)
   if (/^\d{2}:\d{2}$/.test(str)) return str
   const match = str.match(/^(\d{2}):(\d{2})(?::\d{2})?$/)
+  
   return match ? `${match[1]}:${match[2]}` : ''
 }
 
@@ -203,6 +222,7 @@ const isAccommodationReimbursable = computed(() => form.accommodationArrangement
 const travelDays = computed(() => {
   if (!form.departureDate || !form.returnDate) return 0
   const start = new Date(form.departureDate), end = new Date(form.returnDate), diff = end - start
+  
   return isNaN(diff) || diff < 0 ? 0 : Math.floor(diff / 86400000) + 1
 })
 
@@ -210,8 +230,25 @@ const mealMax = computed(() => rateLimits.value?.meal_allowance_limit ?? null)
 const pocketMax = computed(() => rateLimits.value?.pocket_money_limit ?? null)
 const mealExceeded = computed(() => mealMax.value !== null && form.mealAllowance !== '' && Number(form.mealAllowance) > mealMax.value)
 const pocketExceeded = computed(() => pocketMax.value !== null && form.pocketMoney !== '' && Number(form.pocketMoney) > pocketMax.value)
-const mealHint = computed(() => rateLimits.value?.meal_basis === 'at_cost' ? 'At cost: no maximum, the actual amount is claimed through TER.' : mealMax.value !== null && travelDays.value ? `Maximum ${formatNumberByCurrency(mealMax.value, advanceCurrency.value)} ${advanceCurrency.value} for ${travelDays.value} day(s)` : 'Maximum travel advance based on travel duration.')
-const pocketHint = computed(() => pocketMax.value === 0 ? 'No daily allowance for this destination.' : pocketMax.value !== null && travelDays.value ? `Maximum ${formatNumberByCurrency(pocketMax.value, advanceCurrency.value)} ${advanceCurrency.value} for ${travelDays.value} day(s)` : 'Maximum travel advance based on travel duration.')
+
+const mealHint = computed(() => {
+  if (rateLimits.value?.meal_basis === 'at_cost')
+    return 'At cost: no maximum, the actual amount is claimed through TER.'
+  if (mealMax.value !== null && travelDays.value)
+    return `Maximum ${formatNumberByCurrency(mealMax.value, advanceCurrency.value)} ${advanceCurrency.value} for ${travelDays.value} day(s)`
+  
+  return 'Maximum travel advance based on travel duration.'
+})
+
+const pocketHint = computed(() => {
+  if (pocketMax.value === 0)
+    return 'No daily allowance for this destination.'
+  if (pocketMax.value !== null && travelDays.value)
+    return `Maximum ${formatNumberByCurrency(pocketMax.value, advanceCurrency.value)} ${advanceCurrency.value} for ${travelDays.value} day(s)`
+  
+  return 'Maximum travel advance based on travel duration.'
+})
+
 const canSubmit = computed(() => confirmInfo.value && acknowledgeTer.value && !props.loading)
 
 const mealAllowanceDisplay = computed({
@@ -231,14 +268,16 @@ function formatNumberByCurrency(value, currency) {
   if (currency === 'IDR') return new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(number)
   if (currency === 'EUR') return new Intl.NumberFormat('de-DE', { maximumFractionDigits: 2 }).format(number)
   if (currency === 'JPY') return new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(number)
+  
   return new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(number)
 }
 
 function parseNumberInput(value, currency) {
   if (!value) return ''
   let result = String(value)
-  if (currency === 'IDR') return result.replace(/[^0-9]/g, '')
+  if (currency === 'IDR') return result.replace(/\D/g, '')
   result = currency === 'EUR' ? result.replace(/\./g, '').replace(',', '.') : result.replace(/,/g, '')
+  
   return result.replace(/[^0-9.]/g, '')
 }
 
@@ -254,12 +293,14 @@ function blockOverMax(event, max, currency) {
 function formatReviewDate(date) {
   if (!date) return '-'
   const value = new Date(date)
+  
   return isNaN(value.getTime()) ? '-' : value.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
 }
 
 async function loadMySection() {
   try {
     const data = await getMySection()
+
     sectionName.value = data?.name || ''
   } catch (error) {
     sectionName.value = ''
@@ -286,13 +327,27 @@ async function loadDepartmentInfo() {
   }
 }
 
+const unwrapRegionList = res => {
+  if (Array.isArray(res?.data?.data))
+    return res.data.data
+
+  if (Array.isArray(res?.data))
+    return res.data
+
+  if (Array.isArray(res))
+    return res
+
+  return []
+}
+
 async function loadRegions() {
   try {
     const response = await getMasterRegions()
-    const regions = Array.isArray(response?.data?.data) ? response.data.data
-      : Array.isArray(response?.data) ? response.data
-        : Array.isArray(response) ? response : []
+
+    const regions = unwrapRegionList(response)
+
     const duplicatedIds = regions.filter(item => regions.some(other => other.id !== item.id && other.name === item.name)).map(item => item.id)
+
     regionOptions.value = regions.map(item => ({
       ...item,
       label: duplicatedIds.includes(item.id) ? `${item.name} — ${item.coverage}` : item.name,
@@ -309,6 +364,7 @@ async function loadRateLimits() {
   loadingTravelAdvanceLimit.value = true
   try {
     const response = await getMasterRateLimits({ region_id: form.regionId, destination: form.travelTo, departure_date: form.departureDate, return_date: form.returnDate })
+
     rateLimits.value = response.data || response
   } catch (error) {
     generalError.value = error?.response?.data?.message || 'Failed to load Master Rate limits.'
@@ -319,7 +375,7 @@ async function loadRateLimits() {
 
 function selectRegion(id) {
   form.regionId = id
-  form.country = regionGroup.value === 'Domestic' ? 'Indonesia' : regionGroup.value === 'Singapore' ? 'Singapore' : ''
+  form.country = { Domestic: 'Indonesia', Singapore: 'Singapore' }[regionGroup.value] ?? ''
   form.pocketMoney = form.mealAllowance = ''
   errors.pocketMoney = errors.mealAllowance = errors.country = ''
 }
@@ -395,13 +451,13 @@ async function handleAdvanceRequestSubmit({ text }) {
 function submitForm() {
   if (props.loading || !validate(true)) return
   reviewDialog.value = true
-  emit('summary-change', true)
+  emit('summaryChange', true)
 }
 
 function backToEdit() {
   if (props.loading) return
   reviewDialog.value = false
-  emit('summary-change', false)
+  emit('summaryChange', false)
 }
 
 function handleSummaryBack() {
@@ -466,27 +522,64 @@ onMounted(() => {
 
 <template>
   <div>
-    <div v-if="!reviewDialog" class="text-primary text-body-2 font-weight-bold mb-4">BUSINESS TRIP - GROUP TRIP</div>
+    <div
+      v-if="!reviewDialog"
+      class="text-primary text-body-2 font-weight-bold mb-4"
+    >
+      BUSINESS TRIP - GROUP TRIP
+    </div>
 
     <template v-if="!reviewDialog && group">
-        <VCard rounded="lg" elevation="0" color="white" border class="mb-4">
+      <VCard
+        rounded="lg"
+        elevation="0"
+        color="white"
+        border
+        class="mb-4"
+      >
         <VCardItem class="py-3">
-          <VCardTitle class="text-subtitle-1 font-weight-bold">Group Trip Source</VCardTitle>
-          <template #append><VChip size="small" variant="tonal" color="success">Selected</VChip></template>
+          <VCardTitle class="text-subtitle-1 font-weight-bold">
+            Group Trip Source
+          </VCardTitle>
+          <template #append>
+            <VChip
+              size="small"
+              variant="tonal"
+              color="success"
+            >
+              Selected
+            </VChip>
+          </template>
         </VCardItem>
         <VDivider />
         <VCardText class="pa-4">
           <VRow dense>
-            <VCol v-for="i in [
-              { l: 'Trip Name', v: group.trip_name, md: 4 },
-              { l: 'Route', v: `${group.travel_from || '-'} - ${group.travel_to || '-'}`, md: 4 },
-              { l: 'Period', v: sourcePeriod, md: 4 },
-              { l: 'Departments', v: sourceDepartments.join(', '), md: 12 },
-            ]" :key="i.l" cols="12" sm="6" :md="i.md">
-             <VCard variant="flat" color="grey-lighten-4" border rounded="lg" class="locked-look">
+            <VCol
+              v-for="i in [
+                { l: 'Trip Name', v: group.trip_name, md: 4 },
+                { l: 'Route', v: `${group.travel_from || '-'} - ${group.travel_to || '-'}`, md: 4 },
+                { l: 'Period', v: sourcePeriod, md: 4 },
+                { l: 'Departments', v: sourceDepartments.join(', '), md: 12 },
+              ]"
+              :key="i.l"
+              cols="12"
+              sm="6"
+              :md="i.md"
+            >
+              <VCard
+                variant="flat"
+                color="grey-lighten-4"
+                border
+                rounded="lg"
+                class="locked-look"
+              >
                 <VCardText class="pa-3">
-                  <div class="text-caption text-medium-emphasis">{{ i.l }}</div>
-                  <div class="text-body-2 font-weight-bold mt-1">{{ i.v || '-' }}</div>
+                  <div class="text-caption text-medium-emphasis">
+                    {{ i.l }}
+                  </div>
+                  <div class="text-body-2 font-weight-bold mt-1">
+                    {{ i.v || '-' }}
+                  </div>
                 </VCardText>
               </VCard>
             </VCol>
@@ -494,143 +587,644 @@ onMounted(() => {
         </VCardText>
       </VCard>
 
-      <VCard rounded="lg" elevation="0" color="white" border class="mb-4">
+      <VCard
+        rounded="lg"
+        elevation="0"
+        color="white"
+        border
+        class="mb-4"
+      >
         <VCardItem class="py-3">
-          <VCardTitle class="text-subtitle-1 font-weight-bold">Other Employees in Group Trip</VCardTitle>
-          <template #append></template>
+          <VCardTitle class="text-subtitle-1 font-weight-bold">
+            Other Employees in Group Trip
+          </VCardTitle>
+          <template #append />
         </VCardItem>
         <VDivider />
         <VCardText class="pa-4 d-flex flex-column ga-3">
-            <VCard v-for="entry in otherMembersByDepartment" :key="entry.department" variant="flat" color="grey-lighten-4" border rounded="lg">
+          <VCard
+            v-for="entry in otherMembersByDepartment"
+            :key="entry.department"
+            variant="flat"
+            color="grey-lighten-4"
+            border
+            rounded="lg"
+          >
             <VCardText class="pa-4">
               <div class="d-flex align-center justify-space-between mb-3">
-                <div class="text-body-2 font-weight-bold text-primary">{{ entry.department }}</div>
-                <VChip size="small" variant="tonal" color="primary">{{ entry.members.length }} {{ entry.members.length === 1 ? 'Member' : 'Members' }}</VChip>
+                <div class="text-body-2 font-weight-bold text-primary">
+                  {{ entry.department }}
+                </div>
+                <VChip
+                  size="small"
+                  variant="tonal"
+                  color="primary"
+                >
+                  {{ entry.members.length }} {{ entry.members.length === 1 ? 'Member' : 'Members' }}
+                </VChip>
               </div>
               <VRow dense>
-                <VCol v-for="member in entry.members" :key="member.id" cols="12" sm="6" md="4">
-                    <VCard variant="flat" color="white" border rounded="lg" class="locked-look h-100">
+                <VCol
+                  v-for="member in entry.members"
+                  :key="member.id"
+                  cols="12"
+                  sm="6"
+                  md="4"
+                >
+                  <VCard
+                    variant="flat"
+                    color="white"
+                    border
+                    rounded="lg"
+                    class="locked-look h-100"
+                  >
                     <VCardText class="pa-3">
-                      <div class="text-body-2 font-weight-bold">{{ member.name }}</div>
-                      <div class="text-caption text-medium-emphasis">{{ entry.department }}</div>
+                      <div class="text-body-2 font-weight-bold">
+                        {{ member.name }}
+                      </div>
+                      <div class="text-caption text-medium-emphasis">
+                        {{ entry.department }}
+                      </div>
                     </VCardText>
                   </VCard>
                 </VCol>
               </VRow>
             </VCardText>
           </VCard>
-          <div v-if="!otherMembersByDepartment.length" class="text-center text-medium-emphasis py-4">There are no other employees in this Group Trip.</div>
+          <div
+            v-if="!otherMembersByDepartment.length"
+            class="text-center text-medium-emphasis py-4"
+          >
+            There are no other employees in this Group Trip.
+          </div>
         </VCardText>
       </VCard>
     </template>
 
-    <VCard v-if="!reviewDialog" rounded="lg" elevation="1">
+    <VCard
+      v-if="!reviewDialog"
+      rounded="lg"
+      elevation="1"
+    >
       <VForm @submit.prevent="submitForm">
         <VCardText class="pa-6">
-          <VAlert v-if="generalError" type="error" variant="tonal" class="mb-6">{{ generalError }}</VAlert>
+          <VAlert
+            v-if="generalError"
+            type="error"
+            variant="tonal"
+            class="mb-6"
+          >
+            {{ generalError }}
+          </VAlert>
 
-          <div class="text-subtitle-2 font-weight-bold mb-4">Travel Order Information</div>
+          <div class="text-subtitle-2 font-weight-bold mb-4">
+            Travel Order Information
+          </div>
           <VRow>
-            <VCol cols="12" md="4"><div class="text-caption mb-1">1. Travel From</div><VTextField v-model="form.travelFrom" placeholder="Enter Travel From" variant="outlined" density="comfortable" hide-details="auto" :disabled="formDisabled || locked" :error-messages="errors.travelFrom ? [errors.travelFrom] : []" /></VCol>
-            <VCol cols="12" md="4"><div class="text-caption mb-1">2. Travel To</div><VTextField v-model="form.travelTo" placeholder="Enter Travel To" variant="outlined" density="comfortable" hide-details="auto" :disabled="formDisabled || locked" :error-messages="errors.travelTo ? [errors.travelTo] : []" /></VCol>
-            <VCol cols="12" md="4"><div class="text-caption mb-1">3. Departure Date</div><VTextField v-model="form.departureDate" type="date" variant="outlined" density="comfortable" prepend-inner-icon="mdi-calendar" hide-details="auto" :disabled="formDisabled || locked" :error-messages="errors.departureDate ? [errors.departureDate] : []" /></VCol>
-            <VCol cols="12" md="4"><div class="text-caption mb-1">4. Estimated Departure Time (ETD)</div><VTextField v-model="form.departureTime" type="time" variant="outlined" density="comfortable" prepend-inner-icon="mdi-clock-outline" hide-details="auto" :disabled="formDisabled" :error-messages="errors.departureTime ? [errors.departureTime] : []" /></VCol>
-            <VCol cols="12" md="4"><div class="text-caption mb-1">5. Return Date</div><VTextField v-model="form.returnDate" type="date" variant="outlined" density="comfortable" prepend-inner-icon="mdi-calendar" hide-details="auto" :disabled="formDisabled || locked" :error-messages="errors.returnDate ? [errors.returnDate] : []" /></VCol>
-            <VCol cols="12" md="4"><div class="text-caption mb-1">6. Estimated Arrival Time (ETA)</div><VTextField v-model="form.returnTime" type="time" variant="outlined" density="comfortable" prepend-inner-icon="mdi-clock-outline" hide-details="auto" :disabled="formDisabled" :error-messages="errors.returnTime ? [errors.returnTime] : []" /></VCol>
-            <VCol cols="12" md="6"><div class="text-caption mb-1">7. Travelling Purpose</div><VTextarea v-model="form.purpose" placeholder="Enter Travelling Purpose" variant="outlined" density="comfortable" rows="3" hide-details="auto" :disabled="formDisabled || locked" :error-messages="errors.purpose ? [errors.purpose] : []" /></VCol>
-            <VCol cols="12" md="6"><div class="text-caption mb-1">8. Remarks </div><VTextarea v-model="form.remarks" placeholder="Enter Remarks (Optional)" variant="outlined" density="comfortable" rows="3" hide-details="auto" :disabled="formDisabled" /></VCol>
+            <VCol
+              cols="12"
+              md="4"
+            >
+              <div class="text-caption mb-1">
+                1. Travel From
+              </div><VTextField
+                v-model="form.travelFrom"
+                placeholder="Enter Travel From"
+                variant="outlined"
+                density="comfortable"
+                hide-details="auto"
+                :disabled="formDisabled || locked"
+                :error-messages="errors.travelFrom ? [errors.travelFrom] : []"
+              />
+            </VCol>
+            <VCol
+              cols="12"
+              md="4"
+            >
+              <div class="text-caption mb-1">
+                2. Travel To
+              </div><VTextField
+                v-model="form.travelTo"
+                placeholder="Enter Travel To"
+                variant="outlined"
+                density="comfortable"
+                hide-details="auto"
+                :disabled="formDisabled || locked"
+                :error-messages="errors.travelTo ? [errors.travelTo] : []"
+              />
+            </VCol>
+            <VCol
+              cols="12"
+              md="4"
+            >
+              <div class="text-caption mb-1">
+                3. Departure Date
+              </div><VTextField
+                v-model="form.departureDate"
+                type="date"
+                variant="outlined"
+                density="comfortable"
+                prepend-inner-icon="mdi-calendar"
+                hide-details="auto"
+                :disabled="formDisabled || locked"
+                :error-messages="errors.departureDate ? [errors.departureDate] : []"
+              />
+            </VCol>
+            <VCol
+              cols="12"
+              md="4"
+            >
+              <div class="text-caption mb-1">
+                4. Estimated Departure Time (ETD)
+              </div><VTextField
+                v-model="form.departureTime"
+                type="time"
+                variant="outlined"
+                density="comfortable"
+                prepend-inner-icon="mdi-clock-outline"
+                hide-details="auto"
+                :disabled="formDisabled"
+                :error-messages="errors.departureTime ? [errors.departureTime] : []"
+              />
+            </VCol>
+            <VCol
+              cols="12"
+              md="4"
+            >
+              <div class="text-caption mb-1">
+                5. Return Date
+              </div><VTextField
+                v-model="form.returnDate"
+                type="date"
+                variant="outlined"
+                density="comfortable"
+                prepend-inner-icon="mdi-calendar"
+                hide-details="auto"
+                :disabled="formDisabled || locked"
+                :error-messages="errors.returnDate ? [errors.returnDate] : []"
+              />
+            </VCol>
+            <VCol
+              cols="12"
+              md="4"
+            >
+              <div class="text-caption mb-1">
+                6. Estimated Arrival Time (ETA)
+              </div><VTextField
+                v-model="form.returnTime"
+                type="time"
+                variant="outlined"
+                density="comfortable"
+                prepend-inner-icon="mdi-clock-outline"
+                hide-details="auto"
+                :disabled="formDisabled"
+                :error-messages="errors.returnTime ? [errors.returnTime] : []"
+              />
+            </VCol>
+            <VCol
+              cols="12"
+              md="6"
+            >
+              <div class="text-caption mb-1">
+                7. Travelling Purpose
+              </div><VTextarea
+                v-model="form.purpose"
+                placeholder="Enter Travelling Purpose"
+                variant="outlined"
+                density="comfortable"
+                rows="3"
+                hide-details="auto"
+                :disabled="formDisabled || locked"
+                :error-messages="errors.purpose ? [errors.purpose] : []"
+              />
+            </VCol>
+            <VCol
+              cols="12"
+              md="6"
+            >
+              <div class="text-caption mb-1">
+                8. Remarks
+              </div><VTextarea
+                v-model="form.remarks"
+                placeholder="Enter Remarks (Optional)"
+                variant="outlined"
+                density="comfortable"
+                rows="3"
+                hide-details="auto"
+                :disabled="formDisabled"
+              />
+            </VCol>
           </VRow>
 
           <VRow>
-            <VCol cols="12" md="3">
-              <div class="text-caption mb-1">9. Travel Region</div>
-              <VSelect :model-value="form.regionId" :items="regionOptions" item-title="label" item-value="id" variant="outlined" density="comfortable" hide-details="auto" :disabled="formDisabled || regionLocked" :error-messages="errors.regionId ? [errors.regionId] : []" @update:model-value="selectRegion">
-                <template #selection="{ item }"><span v-if="form.regionId">{{ item.title }}</span><span v-else class="text-medium-emphasis" style="font-size:13px">Select travel region</span></template>
+            <VCol
+              cols="12"
+              md="3"
+            >
+              <div class="text-caption mb-1">
+                9. Travel Region
+              </div>
+              <VSelect
+                :model-value="form.regionId"
+                :items="regionOptions"
+                item-title="label"
+                item-value="id"
+                variant="outlined"
+                density="comfortable"
+                hide-details="auto"
+                :disabled="formDisabled || regionLocked"
+                :error-messages="errors.regionId ? [errors.regionId] : []"
+                @update:model-value="selectRegion"
+              >
+                <template #selection="{ item }">
+                  <span v-if="form.regionId">{{ item.title }}</span><span
+                    v-else
+                    class="text-medium-emphasis"
+                    style="font-size:13px"
+                  >Select travel region</span>
+                </template>
                 <template #item="{ props: itemProps, item }">
-                  <VListItem v-bind="itemProps" :title="item.title" :subtitle="item.raw.subtitle" />
+                  <VListItem
+                    v-bind="itemProps"
+                    :title="item.title"
+                    :subtitle="item.raw.subtitle"
+                  />
                 </template>
               </VSelect>
             </VCol>
 
-            <VCol v-if="showCountry" cols="12" md="3">
-              <div class="text-caption mb-1">Country</div>
-              <VTextField v-model="form.country" placeholder="Input country" variant="outlined" density="comfortable" hide-details="auto" :disabled="formDisabled || lockCountry" :error-messages="errors.country ? [errors.country] : []" />
+            <VCol
+              v-if="showCountry"
+              cols="12"
+              md="3"
+            >
+              <div class="text-caption mb-1">
+                Country
+              </div>
+              <VTextField
+                v-model="form.country"
+                placeholder="Input country"
+                variant="outlined"
+                density="comfortable"
+                hide-details="auto"
+                :disabled="formDisabled || lockCountry"
+                :error-messages="errors.country ? [errors.country] : []"
+              />
             </VCol>
           </VRow>
 
           <VRow class="mt-2">
             <VCol cols="12">
-              <div class="text-caption mb-1">10. Ticket, Accommodation & Travel Advance</div>
+              <div class="text-caption mb-1">
+                10. Ticket, Accommodation & Travel Advance
+              </div>
             </VCol>
           </VRow>
           <VRow>
-            <VCol cols="12" md="4">
-              <VCard rounded="lg" elevation="2" color="grey-lighten-5" class="h-100">
+            <VCol
+              cols="12"
+              md="4"
+            >
+              <VCard
+                rounded="lg"
+                elevation="2"
+                color="grey-lighten-5"
+                class="h-100"
+              >
                 <VCardItem>
-                  <template #append><VChip variant="tonal" :color="isFerryReimbursable ? 'success' : 'error'" size="small">{{ isFerryReimbursable ? 'Reimbursable' : 'Not Reimbursable' }}</VChip></template>
-                  <VCardTitle class="text-subtitle-2 font-weight-bold pa-0">Ferry Ticket <VTooltip text="Employee pays first and claims eligible expense through TER."><template #activator="{ props }"><VIcon v-bind="props" icon="ri-information-line" size="16" class="ms-1 text-medium-emphasis" /></template></VTooltip></VCardTitle>
-                  <div class="text-caption text-medium-emphasis mt-1">Select transport type, arranger, and payer.</div>
+                  <template #append>
+                    <VChip
+                      variant="tonal"
+                      :color="isFerryReimbursable ? 'success' : 'error'"
+                      size="small"
+                    >
+                      {{ isFerryReimbursable ? 'Reimbursable' : 'Not Reimbursable' }}
+                    </VChip>
+                  </template>
+                  <VCardTitle class="text-subtitle-2 font-weight-bold pa-0">
+                    Ferry Ticket <VTooltip text="Employee pays first and claims eligible expense through TER.">
+                      <template #activator="{ props }">
+                        <VIcon
+                          v-bind="props"
+                          icon="ri-information-line"
+                          size="16"
+                          class="ms-1 text-medium-emphasis"
+                        />
+                      </template>
+                    </VTooltip>
+                  </VCardTitle>
+                  <div class="text-caption text-medium-emphasis mt-1">
+                    Select transport type, arranger, and payer.
+                  </div>
                 </VCardItem>
                 <VCardText>
                   <VRow>
-                    <VCol cols="6"><div class="text-caption mb-1">Ticket Type</div><VSelect v-model="form.ferryTicketType" :items="ferryTicketTypes" variant="outlined" density="comfortable" hide-details="auto" :disabled="formDisabled" :error-messages="errors.ferryTicketType ? [errors.ferryTicketType] : []"><template #selection="{ item }"><span v-if="form.ferryTicketType">{{ item.title }}</span><span v-else class="text-medium-emphasis" style="font-size:13px">Select ticket type</span></template></VSelect></VCol>
-                    <VCol cols="6"><div class="text-caption mb-1">Arrangement</div><VSelect v-model="form.ferryArrangement" :items="ferryArrangements" variant="outlined" density="comfortable" hide-details="auto" :disabled="formDisabled" :error-messages="errors.ferryArrangement ? [errors.ferryArrangement] : []"><template #selection="{ item }"><span v-if="form.ferryArrangement">{{ item.title }}</span><span v-else class="text-medium-emphasis" style="font-size:13px">Select arrangement</span></template></VSelect></VCol>
+                    <VCol cols="6">
+                      <div class="text-caption mb-1">
+                        Ticket Type
+                      </div><VSelect
+                        v-model="form.ferryTicketType"
+                        :items="ferryTicketTypes"
+                        variant="outlined"
+                        density="comfortable"
+                        hide-details="auto"
+                        :disabled="formDisabled"
+                        :error-messages="errors.ferryTicketType ? [errors.ferryTicketType] : []"
+                      >
+                        <template #selection="{ item }">
+                          <span v-if="form.ferryTicketType">{{ item.title }}</span><span
+                            v-else
+                            class="text-medium-emphasis"
+                            style="font-size:13px"
+                          >Select ticket type</span>
+                        </template>
+                      </VSelect>
+                    </VCol>
+                    <VCol cols="6">
+                      <div class="text-caption mb-1">
+                        Arrangement
+                      </div><VSelect
+                        v-model="form.ferryArrangement"
+                        :items="ferryArrangements"
+                        variant="outlined"
+                        density="comfortable"
+                        hide-details="auto"
+                        :disabled="formDisabled"
+                        :error-messages="errors.ferryArrangement ? [errors.ferryArrangement] : []"
+                      >
+                        <template #selection="{ item }">
+                          <span v-if="form.ferryArrangement">{{ item.title }}</span><span
+                            v-else
+                            class="text-medium-emphasis"
+                            style="font-size:13px"
+                          >Select arrangement</span>
+                        </template>
+                      </VSelect>
+                    </VCol>
                   </VRow>
                 </VCardText>
               </VCard>
             </VCol>
 
-            <VCol cols="12" md="4">
-              <VCard rounded="lg" elevation="2" color="grey-lighten-5" class="h-100">
+            <VCol
+              cols="12"
+              md="4"
+            >
+              <VCard
+                rounded="lg"
+                elevation="2"
+                color="grey-lighten-5"
+                class="h-100"
+              >
                 <VCardItem>
-                  <template #append><VChip variant="tonal" :color="isAccommodationReimbursable ? 'success' : 'error'" size="small">{{ isAccommodationReimbursable ? 'Reimbursable' : 'Not Reimbursable' }}</VChip></template>
-                  <VCardTitle class="text-subtitle-2 font-weight-bold pa-0">Accommodation <VTooltip text="Employee pays first and claims eligible expense through TER."><template #activator="{ props }"><VIcon v-bind="props" icon="ri-information-line" size="16" class="ms-1 text-medium-emphasis" /></template></VTooltip></VCardTitle>
-                  <div class="text-caption text-medium-emphasis mt-1">Select accommodation arrangement.</div>
+                  <template #append>
+                    <VChip
+                      variant="tonal"
+                      :color="isAccommodationReimbursable ? 'success' : 'error'"
+                      size="small"
+                    >
+                      {{ isAccommodationReimbursable ? 'Reimbursable' : 'Not Reimbursable' }}
+                    </VChip>
+                  </template>
+                  <VCardTitle class="text-subtitle-2 font-weight-bold pa-0">
+                    Accommodation <VTooltip text="Employee pays first and claims eligible expense through TER.">
+                      <template #activator="{ props }">
+                        <VIcon
+                          v-bind="props"
+                          icon="ri-information-line"
+                          size="16"
+                          class="ms-1 text-medium-emphasis"
+                        />
+                      </template>
+                    </VTooltip>
+                  </VCardTitle>
+                  <div class="text-caption text-medium-emphasis mt-1">
+                    Select accommodation arrangement.
+                  </div>
                 </VCardItem>
                 <VCardText>
-                  <div class="text-caption mb-1">Arrangement</div>
-                  <VSelect v-model="form.accommodationArrangement" :items="accommodationArrangements" variant="outlined" density="comfortable" hide-details="auto" :disabled="formDisabled" :error-messages="errors.accommodationArrangement ? [errors.accommodationArrangement] : []"><template #selection="{ item }"><span v-if="form.accommodationArrangement">{{ item.title }}</span><span v-else class="text-medium-emphasis" style="font-size:13px">Select arrangement</span></template></VSelect>
+                  <div class="text-caption mb-1">
+                    Arrangement
+                  </div>
+                  <VSelect
+                    v-model="form.accommodationArrangement"
+                    :items="accommodationArrangements"
+                    variant="outlined"
+                    density="comfortable"
+                    hide-details="auto"
+                    :disabled="formDisabled"
+                    :error-messages="errors.accommodationArrangement ? [errors.accommodationArrangement] : []"
+                  >
+                    <template #selection="{ item }">
+                      <span v-if="form.accommodationArrangement">{{ item.title }}</span><span
+                        v-else
+                        class="text-medium-emphasis"
+                        style="font-size:13px"
+                      >Select arrangement</span>
+                    </template>
+                  </VSelect>
                 </VCardText>
               </VCard>
             </VCol>
 
-            <VCol v-if="showAdvance" cols="12" md="4">
-              <VCard rounded="lg" elevation="2" color="grey-lighten-5" class="h-100">
+            <VCol
+              v-if="showAdvance"
+              cols="12"
+              md="4"
+            >
+              <VCard
+                rounded="lg"
+                elevation="2"
+                color="grey-lighten-5"
+                class="h-100"
+              >
                 <VCardItem>
                   <VCardTitle class="text-subtitle-2 font-weight-bold pa-0">
                     Travel Advance
-                    <VTooltip text="Travel Advance limit is calculated based on travel duration and applicable policy."><template #activator="{ props }"><VIcon v-bind="props" icon="ri-information-line" size="16" class="ms-1 text-medium-emphasis" /></template></VTooltip>
-                    <VChip v-if="showAdvanceRequest" variant="tonal" color="warning" size="x-small" class="ms-2" prepend-icon="ri-lock-line">Locked</VChip>
-                    <VChip v-else-if="isAwaitingAdvanceInput || isAdvanceOpen" variant="tonal" color="success" size="x-small" class="ms-2" prepend-icon="ri-lock-unlock-line">Open</VChip>
+                    <VTooltip text="Travel Advance limit is calculated based on travel duration and applicable policy.">
+                      <template #activator="{ props }">
+                        <VIcon
+                          v-bind="props"
+                          icon="ri-information-line"
+                          size="16"
+                          class="ms-1 text-medium-emphasis"
+                        />
+                      </template>
+                    </VTooltip>
+                    <VChip
+                      v-if="showAdvanceRequest"
+                      variant="tonal"
+                      color="warning"
+                      size="x-small"
+                      class="ms-2"
+                      prepend-icon="ri-lock-line"
+                    >
+                      Locked
+                    </VChip>
+                    <VChip
+                      v-else-if="isAwaitingAdvanceInput || isAdvanceOpen"
+                      variant="tonal"
+                      color="success"
+                      size="x-small"
+                      class="ms-2"
+                      prepend-icon="ri-lock-unlock-line"
+                    >
+                      Open
+                    </VChip>
                   </VCardTitle>
-                  <div class="text-caption text-medium-emphasis mt-1">{{ regionGroup === 'Domestic' ? 'Travel Advance for Domestic requires GMO approval.' : 'Optional advance based on travel region.' }}</div>
+                  <div class="text-caption text-medium-emphasis mt-1">
+                    {{ regionGroup === 'Domestic' ? 'Travel Advance for Domestic requires GMO approval.' : 'Optional advance based on travel region.' }}
+                  </div>
                 </VCardItem>
                 <VCardText>
-                  <VBtn v-if="showAdvanceRequest" size="small" variant="tonal" color="primary" class="mb-3" :disabled="formDisabled" @click="advanceNoteDialog = true">Request Travel Advance</VBtn>
+                  <VBtn
+                    v-if="showAdvanceRequest"
+                    size="small"
+                    variant="tonal"
+                    color="primary"
+                    class="mb-3"
+                    :disabled="formDisabled"
+                    @click="advanceNoteDialog = true"
+                  >
+                    Request Travel Advance
+                  </VBtn>
 
-                  <VAlert v-if="isAdvanceDeclined" type="warning" variant="tonal" density="compact" class="mb-4">Your Travel Advance request was <strong>declined by GMO</strong>. Please continue without a Travel Advance.</VAlert>
-                  <VAlert v-else-if="isAwaitingAdvanceInput || isAdvanceOpen" type="success" variant="tonal" density="compact" class="mb-4">GMO <strong>approved</strong> your Travel Advance request. Please {{ isAwaitingAdvanceInput ? 'fill in' : 'review or edit' }} the amounts below.</VAlert>
-                  <VAlert v-else-if="showAdvanceRequest" type="info" variant="tonal" density="compact" class="mb-4">Travel Advance is <strong>locked</strong> for Domestic trips. Use <strong>Request Travel Advance</strong> above to ask GMO for access.</VAlert>
-                  <VAlert v-else type="info" variant="tonal" density="compact" class="mb-4"><strong>{{ selectedRegionLabel }} policy:</strong> Travel Advance is requested in {{ advanceCurrency }} and follows your grade.</VAlert>
+                  <VAlert
+                    v-if="isAdvanceDeclined"
+                    type="warning"
+                    variant="tonal"
+                    density="compact"
+                    class="mb-4"
+                  >
+                    Your Travel Advance request was <strong>declined by GMO</strong>. Please continue without a Travel Advance.
+                  </VAlert>
+                  <VAlert
+                    v-else-if="isAwaitingAdvanceInput || isAdvanceOpen"
+                    type="success"
+                    variant="tonal"
+                    density="compact"
+                    class="mb-4"
+                  >
+                    GMO <strong>approved</strong> your Travel Advance request. Please {{ isAwaitingAdvanceInput ? 'fill in' : 'review or edit' }} the amounts below.
+                  </VAlert>
+                  <VAlert
+                    v-else-if="showAdvanceRequest"
+                    type="info"
+                    variant="tonal"
+                    density="compact"
+                    class="mb-4"
+                  >
+                    Travel Advance is <strong>locked</strong> for Domestic trips. Use <strong>Request Travel Advance</strong> above to ask GMO for access.
+                  </VAlert>
+                  <VAlert
+                    v-else
+                    type="info"
+                    variant="tonal"
+                    density="compact"
+                    class="mb-4"
+                  >
+                    <strong>{{ selectedRegionLabel }} policy:</strong> Travel Advance is requested in {{ advanceCurrency }} and follows your grade.
+                  </VAlert>
 
-                  <VProgressLinear v-if="loadingTravelAdvanceLimit" indeterminate color="primary" class="mb-4" />
+                  <VProgressLinear
+                    v-if="loadingTravelAdvanceLimit"
+                    indeterminate
+                    color="primary"
+                    class="mb-4"
+                  />
 
                   <div class="d-flex align-center text-caption mb-2">
                     <span>Meal Allowance</span>
-                    <VTooltip location="top"><template #activator="{ props }"><VIcon v-bind="props" icon="ri-information-line" size="15" class="ms-1 text-medium-emphasis" /></template><span>{{ mealHint }}</span></VTooltip>
+                    <VTooltip location="top">
+                      <template #activator="{ props }">
+                        <VIcon
+                          v-bind="props"
+                          icon="ri-information-line"
+                          size="15"
+                          class="ms-1 text-medium-emphasis"
+                        />
+                      </template><span>{{ mealHint }}</span>
+                    </VTooltip>
                   </div>
                   <VRow class="align-center">
-                    <VCol cols="4" class="pa-1"><VSelect :model-value="advanceCurrency" :items="advanceCurrencyItems" variant="outlined" density="comfortable" hide-details disabled /></VCol>
-                    <VCol cols="8" class="pa-1"><VTextField v-model="mealAllowanceDisplay" type="text" inputmode="decimal" :placeholder="travelDays ? '0' : 'Fill travel dates first'" variant="outlined" density="comfortable" hide-details="auto" :disabled="formDisabled || !travelDays || !advanceEditable" :error-messages="errors.mealAllowance ? [errors.mealAllowance] : []" class="text-right-input" @beforeinput="blockOverMax($event, mealMax, advanceCurrency)" /></VCol>
+                    <VCol
+                      cols="4"
+                      class="pa-1"
+                    >
+                      <VSelect
+                        :model-value="advanceCurrency"
+                        :items="advanceCurrencyItems"
+                        variant="outlined"
+                        density="comfortable"
+                        hide-details
+                        disabled
+                      />
+                    </VCol>
+                    <VCol
+                      cols="8"
+                      class="pa-1"
+                    >
+                      <VTextField
+                        v-model="mealAllowanceDisplay"
+                        type="text"
+                        inputmode="decimal"
+                        :placeholder="travelDays ? '0' : 'Fill travel dates first'"
+                        variant="outlined"
+                        density="comfortable"
+                        hide-details="auto"
+                        :disabled="formDisabled || !travelDays || !advanceEditable"
+                        :error-messages="errors.mealAllowance ? [errors.mealAllowance] : []"
+                        class="text-right-input"
+                        @beforeinput="blockOverMax($event, mealMax, advanceCurrency)"
+                      />
+                    </VCol>
                   </VRow>
 
                   <div class="d-flex align-center text-caption mb-2 mt-5">
                     <span>Pocket Money</span>
-                    <VTooltip location="top"><template #activator="{ props }"><VIcon v-bind="props" icon="ri-information-line" size="15" class="ms-1 text-medium-emphasis" /></template><span>{{ pocketHint }}</span></VTooltip>
+                    <VTooltip location="top">
+                      <template #activator="{ props }">
+                        <VIcon
+                          v-bind="props"
+                          icon="ri-information-line"
+                          size="15"
+                          class="ms-1 text-medium-emphasis"
+                        />
+                      </template><span>{{ pocketHint }}</span>
+                    </VTooltip>
                   </div>
                   <VRow class="align-center">
-                    <VCol cols="4" class="pa-1"><VSelect :model-value="advanceCurrency" :items="advanceCurrencyItems" variant="outlined" density="comfortable" hide-details disabled /></VCol>
-                    <VCol cols="8" class="pa-1"><VTextField v-model="pocketMoneyDisplay" type="text" inputmode="decimal" :placeholder="pocketMax === 0 ? '-' : travelDays ? '0' : 'Fill travel dates first'" variant="outlined" density="comfortable" hide-details="auto" :disabled="formDisabled || !travelDays || !advanceEditable || pocketMax === 0" :error-messages="errors.pocketMoney ? [errors.pocketMoney] : []" class="text-right-input" @beforeinput="blockOverMax($event, pocketMax, advanceCurrency)" /></VCol>
+                    <VCol
+                      cols="4"
+                      class="pa-1"
+                    >
+                      <VSelect
+                        :model-value="advanceCurrency"
+                        :items="advanceCurrencyItems"
+                        variant="outlined"
+                        density="comfortable"
+                        hide-details
+                        disabled
+                      />
+                    </VCol>
+                    <VCol
+                      cols="8"
+                      class="pa-1"
+                    >
+                      <VTextField
+                        v-model="pocketMoneyDisplay"
+                        type="text"
+                        inputmode="decimal"
+                        :placeholder="pocketMax === 0 ? '-' : travelDays ? '0' : 'Fill travel dates first'"
+                        variant="outlined"
+                        density="comfortable"
+                        hide-details="auto"
+                        :disabled="formDisabled || !travelDays || !advanceEditable || pocketMax === 0"
+                        :error-messages="errors.pocketMoney ? [errors.pocketMoney] : []"
+                        class="text-right-input"
+                        @beforeinput="blockOverMax($event, pocketMax, advanceCurrency)"
+                      />
+                    </VCol>
                   </VRow>
                 </VCardText>
               </VCard>
@@ -639,35 +1233,112 @@ onMounted(() => {
         </VCardText>
 
         <VDivider />
-        <VCardActions v-if="!canDecideAdvance" class="pa-4 justify-end">
-          <VBtn variant="text" :disabled="loading" @click="cancel">Cancel</VBtn>
-          <VBtn type="button" variant="flat" color="primary" :loading="props.loading" :disabled="props.loading" @click="saveDraft">Draft</VBtn>
-          <VBtn type="submit" color="primary" variant="flat" :disabled="props.loading || mealExceeded || pocketExceeded">Continue</VBtn>
+        <VCardActions
+          v-if="!canDecideAdvance"
+          class="pa-4 justify-end"
+        >
+          <VBtn
+            variant="text"
+            :disabled="loading"
+            @click="cancel"
+          >
+            Cancel
+          </VBtn>
+          <VBtn
+            type="button"
+            variant="flat"
+            color="primary"
+            :loading="props.loading"
+            :disabled="props.loading"
+            @click="saveDraft"
+          >
+            Draft
+          </VBtn>
+          <VBtn
+            type="submit"
+            color="primary"
+            variant="flat"
+            :disabled="props.loading || mealExceeded || pocketExceeded"
+          >
+            Continue
+          </VBtn>
         </VCardActions>
-        <VCardActions v-else class="pa-4 justify-end">
-          <VBtn color="error" variant="flat" :disabled="props.loading" @click="emit('reject')">Reject</VBtn>
-          <VBtn color="primary" variant="flat" :disabled="props.loading" @click="emit('approve')">Approve</VBtn>
+        <VCardActions
+          v-else
+          class="pa-4 justify-end"
+        >
+          <VBtn
+            color="error"
+            variant="flat"
+            :disabled="props.loading"
+            @click="emit('reject')"
+          >
+            Reject
+          </VBtn>
+          <VBtn
+            color="primary"
+            variant="flat"
+            :disabled="props.loading"
+            @click="emit('approve')"
+          >
+            Approve
+          </VBtn>
         </VCardActions>
       </VForm>
     </VCard>
 
     <div v-if="reviewDialog">
-      <VCard rounded="lg" elevation="1" class="mb-4">
-        <VCardItem class="bg-grey-lighten-4 py-3"><VCardTitle class="text-subtitle-1 font-weight-bold">Trip Information</VCardTitle></VCardItem>
+      <VCard
+        rounded="lg"
+        elevation="1"
+        class="mb-4"
+      >
+        <VCardItem class="bg-grey-lighten-4 py-3">
+          <VCardTitle class="text-subtitle-1 font-weight-bold">
+            Trip Information
+          </VCardTitle>
+        </VCardItem>
         <VDivider />
         <VCardText class="pa-4">
           <VRow dense>
-            <VCol v-for="i in [
-              { l: 'Request Type', chip: 'Business Trip - Group Trip' }, { l: 'Group Trip', v: group?.trip_name }, { l: 'Section', v: sectionName }, { l: 'Department', v: form.department },
-              { l: 'Travel Region', v: selectedRegionLabel }, { l: 'Travel From', v: form.travelFrom }, { l: 'Travel To', v: form.travelTo }, { l: 'Country', v: summaryCountry },
-              { l: 'Departure Date', v: formatReviewDate(form.departureDate) }, { l: 'Estimated Departure Time (ETD)', v: form.departureTime }, { l: 'Return Date', v: formatReviewDate(form.returnDate) }, { l: 'Estimated Arrival Time (ETA)', v: form.returnTime },
-              { l: 'Travelling Purpose', v: form.purpose, cols: 6 }, { l: 'Remarks', v: form.remarks, cols: 6 }
-            ]" :key="i.l" cols="12" sm="6" :md="i.cols || 3">
-              <VCard variant="outlined" border="thin" color="grey-lighten-2" rounded="lg" class="h-100">
+            <VCol
+              v-for="i in [
+                { l: 'Request Type', chip: 'Business Trip - Group Trip' }, { l: 'Group Trip', v: group?.trip_name }, { l: 'Section', v: sectionName }, { l: 'Department', v: form.department },
+                { l: 'Travel Region', v: selectedRegionLabel }, { l: 'Travel From', v: form.travelFrom }, { l: 'Travel To', v: form.travelTo }, { l: 'Country', v: summaryCountry },
+                { l: 'Departure Date', v: formatReviewDate(form.departureDate) }, { l: 'Estimated Departure Time (ETD)', v: form.departureTime }, { l: 'Return Date', v: formatReviewDate(form.returnDate) }, { l: 'Estimated Arrival Time (ETA)', v: form.returnTime },
+                { l: 'Travelling Purpose', v: form.purpose, cols: 6 }, { l: 'Remarks', v: form.remarks, cols: 6 }
+              ]"
+              :key="i.l"
+              cols="12"
+              sm="6"
+              :md="i.cols || 3"
+            >
+              <VCard
+                variant="outlined"
+                border="thin"
+                color="grey-lighten-2"
+                rounded="lg"
+                class="h-100"
+              >
                 <VCardText class="pa-3 text-high-emphasis">
-                  <div class="text-caption text-medium-emphasis">{{ i.l }}</div>
-                  <VChip v-if="i.chip" variant="outlined" color="primary" size="small" class="mt-1">{{ i.chip }}</VChip>
-                  <div v-else class="text-body-2 font-weight-bold mt-1">{{ i.v || '-' }}</div>
+                  <div class="text-caption text-medium-emphasis">
+                    {{ i.l }}
+                  </div>
+                  <VChip
+                    v-if="i.chip"
+                    variant="outlined"
+                    color="primary"
+                    size="small"
+                    class="mt-1"
+                  >
+                    {{ i.chip }}
+                  </VChip>
+                  <div
+                    v-else
+                    class="text-body-2 font-weight-bold mt-1"
+                  >
+                    {{ i.v || '-' }}
+                  </div>
                 </VCardText>
               </VCard>
             </VCol>
@@ -675,61 +1346,148 @@ onMounted(() => {
         </VCardText>
       </VCard>
 
-      <VCard v-if="group" rounded="lg" elevation="1" class="mb-4">
+      <VCard
+        v-if="group"
+        rounded="lg"
+        elevation="1"
+        class="mb-4"
+      >
         <VCardItem class="bg-grey-lighten-4 py-3">
-          <VCardTitle class="text-subtitle-1 font-weight-bold">Trip Members</VCardTitle>
-          <template #append><span class="text-caption text-medium-emphasis">{{ tripMembers.length }} participants</span></template>
+          <VCardTitle class="text-subtitle-1 font-weight-bold">
+            Trip Members
+          </VCardTitle>
+          <template #append>
+            <span class="text-caption text-medium-emphasis">{{ tripMembers.length }} participants</span>
+          </template>
         </VCardItem>
         <VDivider />
-        <VTable density="comfortable" style="table-layout: fixed">
+        <VTable
+          density="comfortable"
+          style="table-layout: fixed"
+        >
           <thead>
             <tr>
-              <th width="50%" class="text-no-wrap font-weight-bold text-black">Employee</th>
-              <th width="50%" class="text-no-wrap font-weight-bold text-black">Department</th>
+              <th
+                width="50%"
+                class="text-no-wrap font-weight-bold text-black"
+              >
+                Employee
+              </th>
+              <th
+                width="50%"
+                class="text-no-wrap font-weight-bold text-black"
+              >
+                Department
+              </th>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="member in tripMembers" :key="member.id">
+            <tr
+              v-for="member in tripMembers"
+              :key="member.id"
+            >
               <td class="text-body-2 font-weight-medium">
                 {{ member.name }}
               </td>
               <td>{{ member.department }}</td>
             </tr>
-            <tr v-if="!tripMembers.length"><td colspan="2" class="text-center text-medium-emphasis py-6">No group members found.</td></tr>
+            <tr v-if="!tripMembers.length">
+              <td
+                colspan="2"
+                class="text-center text-medium-emphasis py-6"
+              >
+                No group members found.
+              </td>
+            </tr>
           </tbody>
         </VTable>
       </VCard>
 
-      <VCard rounded="lg" elevation="1" class="mb-4">
-        <VCardItem class="bg-grey-lighten-4 py-3"><VCardTitle class="text-subtitle-1 font-weight-bold">Ticket, Accommodation & Travel Advance</VCardTitle></VCardItem>
+      <VCard
+        rounded="lg"
+        elevation="1"
+        class="mb-4"
+      >
+        <VCardItem class="bg-grey-lighten-4 py-3">
+          <VCardTitle class="text-subtitle-1 font-weight-bold">
+            Ticket, Accommodation & Travel Advance
+          </VCardTitle>
+        </VCardItem>
         <VDivider />
         <VCardText class="pa-4">
           <VRow dense>
-            <VCol v-for="i in [
-              { t: form.ferryTicketType === 'Airplane' ? 'Airplane Ticket' : 'Ferry Ticket', a: form.ferryArrangement, ok: isFerryReimbursable },
-              { t: 'Accommodation', a: form.accommodationArrangement, ok: isAccommodationReimbursable }
-            ]" :key="i.t" cols="12" md="4">
-              <VCard variant="outlined" border="thin" color="grey-lighten-2" rounded="lg" class="h-100">
+            <VCol
+              v-for="i in [
+                { t: form.ferryTicketType === 'Airplane' ? 'Airplane Ticket' : 'Ferry Ticket', a: form.ferryArrangement, ok: isFerryReimbursable },
+                { t: 'Accommodation', a: form.accommodationArrangement, ok: isAccommodationReimbursable }
+              ]"
+              :key="i.t"
+              cols="12"
+              md="4"
+            >
+              <VCard
+                variant="outlined"
+                border="thin"
+                color="grey-lighten-2"
+                rounded="lg"
+                class="h-100"
+              >
                 <VCardText class="pa-3 text-high-emphasis">
                   <div class="d-flex align-center justify-space-between">
-                    <div class="text-caption text-medium-emphasis">{{ i.t }}</div>
-                    <VChip variant="tonal" size="small" :color="i.ok ? 'success' : 'error'">{{ i.ok ? 'Reimbursable' : 'Not Reimbursable' }}</VChip>
+                    <div class="text-caption text-medium-emphasis">
+                      {{ i.t }}
+                    </div>
+                    <VChip
+                      variant="tonal"
+                      size="small"
+                      :color="i.ok ? 'success' : 'error'"
+                    >
+                      {{ i.ok ? 'Reimbursable' : 'Not Reimbursable' }}
+                    </VChip>
                   </div>
-                  <div class="text-subtitle-1 font-weight-bold mt-1">{{ i.a || '-' }}</div>
-                  <div class="text-caption text-medium-emphasis">{{ i.ok ? 'Reimbursable subject to policy.' : 'Not reimbursable.' }}</div>
+                  <div class="text-subtitle-1 font-weight-bold mt-1">
+                    {{ i.a || '-' }}
+                  </div>
+                  <div class="text-caption text-medium-emphasis">
+                    {{ i.ok ? 'Reimbursable subject to policy.' : 'Not reimbursable.' }}
+                  </div>
                 </VCardText>
               </VCard>
             </VCol>
-            <VCol v-if="showAdvance" cols="12" md="4">
-              <VCard variant="outlined" border="thin" color="grey-lighten-2" rounded="lg" class="h-100">
+            <VCol
+              v-if="showAdvance"
+              cols="12"
+              md="4"
+            >
+              <VCard
+                variant="outlined"
+                border="thin"
+                color="grey-lighten-2"
+                rounded="lg"
+                class="h-100"
+              >
                 <VCardText class="pa-3 text-high-emphasis">
-                  <div class="text-caption text-medium-emphasis">Travel Advance</div>
+                  <div class="text-caption text-medium-emphasis">
+                    Travel Advance
+                  </div>
                   <template v-if="advanceEditable">
-                    <div class="text-body-2 font-weight-bold mt-1">Meal: {{ mealAllowanceDisplay || '-' }} {{ advanceCurrency }}</div>
-                    <div class="text-body-2 font-weight-bold">Pocket: {{ pocketMoneyDisplay || '-' }} {{ advanceCurrency }}</div>
+                    <div class="text-body-2 font-weight-bold mt-1">
+                      Meal: {{ mealAllowanceDisplay || '-' }} {{ advanceCurrency }}
+                    </div>
+                    <div class="text-body-2 font-weight-bold">
+                      Pocket: {{ pocketMoneyDisplay || '-' }} {{ advanceCurrency }}
+                    </div>
                   </template>
                   <template v-else>
-                    <VChip variant="tonal" color="warning" size="small" class="mt-2" prepend-icon="ri-lock-line">{{ isAdvanceDeclined ? 'Declined by GMO' : 'Locked - GMO approval required' }}</VChip>
+                    <VChip
+                      variant="tonal"
+                      color="warning"
+                      size="small"
+                      class="mt-2"
+                      prepend-icon="ri-lock-line"
+                    >
+                      {{ isAdvanceDeclined ? 'Declined by GMO' : 'Locked - GMO approval required' }}
+                    </VChip>
                   </template>
                 </VCardText>
               </VCard>
@@ -738,23 +1496,82 @@ onMounted(() => {
         </VCardText>
       </VCard>
 
-      <VCard rounded="lg" elevation="1">
-        <VCardItem class="py-3"><VCardTitle class="text-subtitle-1 font-weight-bold">Submission Declaration</VCardTitle></VCardItem>
+      <VCard
+        rounded="lg"
+        elevation="1"
+      >
+        <VCardItem class="py-3">
+          <VCardTitle class="text-subtitle-1 font-weight-bold">
+            Submission Declaration
+          </VCardTitle>
+        </VCardItem>
         <VDivider />
         <VCardText class="pa-4">
-          <VCard color="grey-lighten-4" rounded="lg" class="mb-3"><VCardText class="d-flex align-center ga-2 pa-3"><input v-model="confirmInfo" type="checkbox" class="mr-2"><div class="text-body-2">I confirm that the Travel Order information is correct and ready to enter the approval process.</div></VCardText></VCard>
-          <VCard color="amber-lighten-5" rounded="lg"><VCardText class="d-flex align-center ga-2 pa-3"><input v-model="acknowledgeTer" type="checkbox" class="mr-2"><div class="text-body-2">I acknowledge and commit to submit the <strong>TER (Travel Expense Report) no later than 7 calendar days</strong> after the Return Date.</div></VCardText></VCard>
+          <VCard
+            color="grey-lighten-4"
+            rounded="lg"
+            class="mb-3"
+          >
+            <VCardText class="d-flex align-center ga-2 pa-3">
+              <input
+                v-model="confirmInfo"
+                type="checkbox"
+                class="me-2"
+              ><div class="text-body-2">
+                I confirm that the Travel Order information is correct and ready to enter the approval process.
+              </div>
+            </VCardText>
+          </VCard>
+          <VCard
+            color="amber-lighten-5"
+            rounded="lg"
+          >
+            <VCardText class="d-flex align-center ga-2 pa-3">
+              <input
+                v-model="acknowledgeTer"
+                type="checkbox"
+                class="me-2"
+              ><div class="text-body-2">
+                I acknowledge and commit to submit the <strong>TER (Travel Expense Report) no later than 7 calendar days</strong> after the Return Date.
+              </div>
+            </VCardText>
+          </VCard>
         </VCardText>
         <VDivider />
         <VCardActions class="pa-3 justify-end">
-          <VBtn variant="text" :disabled="props.loading" @click="backToEdit">Back</VBtn>
-          <VBtn color="primary" variant="flat" :loading="props.loading" @click="saveDraft">Draft</VBtn>
-          <VBtn color="primary" variant="flat" :loading="props.loading" :disabled="!canSubmit" @click="confirmSubmit">Submit</VBtn>
+          <VBtn
+            variant="text"
+            :disabled="props.loading"
+            @click="backToEdit"
+          >
+            Back
+          </VBtn>
+          <VBtn
+            color="primary"
+            variant="flat"
+            :loading="props.loading"
+            @click="saveDraft"
+          >
+            Draft
+          </VBtn>
+          <VBtn
+            color="primary"
+            variant="flat"
+            :loading="props.loading"
+            :disabled="!canSubmit"
+            @click="confirmSubmit"
+          >
+            Submit
+          </VBtn>
         </VCardActions>
       </VCard>
     </div>
 
-    <NoteModal v-model="advanceNoteDialog" :meta="advanceNoteMeta" @submit="handleAdvanceRequestSubmit" />
+    <NoteModal
+      v-model="advanceNoteDialog"
+      :meta="advanceNoteMeta"
+      @submit="handleAdvanceRequestSubmit"
+    />
   </div>
 </template>
 

@@ -1,4 +1,5 @@
 import axiosLib from 'axios'
+import { getStoredToken } from '../utils/token-storage'
 
 export const http = axiosLib.create({
   baseURL: `${import.meta.env.VITE_API_BASE_URL}/api`,
@@ -16,7 +17,7 @@ export const http = axiosLib.create({
  *   axios -> plugins/router -> stores/auth -> axios
  *
  * Modul ini WAJIB tetap leaf (tidak meng-import apa pun dari app), karena
- * `http` adalah const yang dipakai seluruh service layer — kalau ikut dalam
+ * `http` adalah const yang dipakai seluruh service layer - kalau ikut dalam
  * siklus, satu pemakaian di level module saja akan memunculkan
  * "Cannot access 'http' before initialization".
  */
@@ -27,7 +28,7 @@ export function provideHttpDeps(value) {
 }
 
 http.interceptors.request.use(config => {
-  const token = localStorage.getItem('token')
+  const token = getStoredToken()
   if (token && !config.headers.Authorization)
     config.headers.Authorization = `Bearer ${token}`
 

@@ -1,0 +1,22 @@
+# Managed by provision-repo - DO NOT EDIT. Logic centralized in AD/ci-cd/ci-auto-label-impl.yml.
+name: Auto CI Label
+on:
+  pull_request:
+    branches: [master]
+    types: [opened, synchronize, reopened, closed]
+  pull_request_review:
+    types: [submitted]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: PR number to check (manual test)
+        required: true
+concurrency:
+  group: auto-ci-label-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  auto-label:
+    uses: AD/ci-cd/.gitea/workflows/ci-auto-label-impl.yml@master
+    with:
+      pr_number: ${{ github.event.pull_request.number || github.event.inputs.pr_number }}
+    secrets: inherit

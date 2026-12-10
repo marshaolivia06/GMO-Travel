@@ -2,38 +2,39 @@
 
 namespace Modules\AnnualTicket\Services;
 
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
-use Modules\AuthorityMatrix\Models\AuthorityMatrix;
 use Modules\AnnualTicket\Models\AnnualTicket;
+use Modules\AnnualTicket\Models\AnnualTicketApproval;
+use Modules\AnnualTicket\Repositories\ActivityLogRepository;
+use Modules\AuthorityMatrix\Models\AuthorityMatrixStep;
+use Modules\AuthorityMatrix\Repositories\AuthorityMatrixRepository;
 use Modules\UserManagement\Models\User;
-use Spatie\Activitylog\Models\Activity;
+use Modules\UserManagement\Repositories\UserRepository;
 
 class AnnualTicketApprovalService
 {
     private const DOCUMENT_TYPE = 'Annual Ticket';
 
+    public function __construct(private AuthorityMatrixRepository $matrixRepository, private UserRepository $userRepository, private ActivityLogRepository $activityLogRepository) {}
+
     // Rantai approval mengikuti authority matrix "Annual Ticket" (dinamis, sesuai role requester)
+
+    /** @return Collection<int, AuthorityMatrixStep> */
     private function resolveMatrix(User $submitter)
     {
-        $submitterRole = $submitter?->roles->first();
+        $submitterRole = $submitter->roles->first();
 
-        if (!$submitterRole) {
+        if (! $submitterRole) {
             throw new \RuntimeException('The applicant does not yet have a role.');
         }
 
         $roleIds = $submitter->roles->pluck('id');
 
-        $matrix = AuthorityMatrix::with('steps.role')
-            ->where('document_type', self::DOCUMENT_TYPE)
-            ->where('status', 1)
-            ->where(function ($query) use ($roleIds) {
-                $query->whereNull('requester_role_id')->orWhereIn('requester_role_id', $roleIds);
-            })
-            // matrix spesifik requester role diprioritaskan di atas matrix generik
-            ->orderByRaw('requester_role_id IS NULL')
-            ->first();
+        // matrix spesifik requester role diprioritaskan di atas matrix generik
+        $matrix = $this->matrixRepository->findActiveForDocumentTypeAndRequesterRoles(self::DOCUMENT_TYPE, $roleIds);
 
-        if (!$matrix || $matrix->steps->isEmpty()) {
+        if (! $matrix || $matrix->steps->isEmpty()) {
             throw new \RuntimeException('The "Annual Ticket" authority matrix has not been created or does not yet have any steps defined.');
         }
 
@@ -42,16 +43,16 @@ class AnnualTicketApprovalService
 
     public function initFlow(AnnualTicket $ticket): void
     {
-        $submitter = User::with('roles')->find($ticket->employee_id);
+        $submitter = $this->userRepository->findWithRolesById($ticket->employee_id);
         $submitterRole = $submitter?->roles->first();
 
-        if (!$submitterRole) {
+        if (! $submitterRole) {
             throw new \RuntimeException('The applicant does not yet have a role.');
         }
 
         $stages = $this->resolveMatrix($submitter);
 
-        DB::transaction(function () use ($ticket, $submitter, $submitterRole, $stages) {
+        DB::transaction(function () use ($ticket, $submitterRole, $stages) {
             // Riwayat putaran sebelumnya dipertahankan, putaran baru lanjut dari sequence terakhir
             $sequence = ($ticket->approvals()->max('sequence') ?? 0) + 1;
 
@@ -68,26 +69,27 @@ class AnnualTicketApprovalService
                 ]);
             }
 
-            $ticket->update(['status' => $this->statusForStage($stages->first())]);
+            $ticket->update(['status' => $this->statusForStage($this->firstStage($stages))]);
         });
 
         $this->logActivity($ticket, $submitter, 'submitted', 'Annual Ticket submitted', ['role' => $submitterRole->name]);
     }
 
-    private function statusForStage($stage): string
+    private function statusForStage(AuthorityMatrixStep|AnnualTicketApproval $stage): string
     {
         // Normalisasi nama role: "HR - Admin" maupun "HR Admin" sama-sama menjadi hr_admin
-        $slug = preg_replace('/[^a-z0-9]+/', '_', strtolower(trim($stage->role->name)));
+        $slug = preg_replace('/[^a-z0-9]+/', '_', strtolower(trim($stage->role->name))) ?? '';
 
         // action_type 'approve' -> kata statusnya 'approval' (Awaiting Approval - <Role>)
         $action = $stage->action_type === 'approve' ? 'approval' : $stage->action_type;
 
-        return 'awaiting_' . $action . '_' . trim($slug, '_');
+        return 'awaiting_'.$action.'_'.trim($slug, '_');
     }
 
+    /** @return AnnualTicketApproval|null */
     public function currentStage(AnnualTicket $ticket)
     {
-        if (!str_starts_with($ticket->status, 'awaiting_')) {
+        if (! str_starts_with($ticket->status, 'awaiting_')) {
             return null;
         }
 
@@ -96,9 +98,10 @@ class AnnualTicketApprovalService
 
     public function currentRound(AnnualTicket $ticket): int
     {
-        return Activity::where('log_name', 'annual-ticket')->where('subject_type', $ticket->getMorphClass())->where('subject_id', $ticket->id)->where('event', 'submitted')->count();
+        return $this->activityLogRepository->submittedCountFor($ticket);
     }
 
+    /** @param array<string, mixed> $props */
     public function logActivity(AnnualTicket $ticket, ?User $causer, string $event, string $description, array $props = []): void
     {
         // submit membuka round baru, jadi dihitung +1 sebelum lognya dibuat
@@ -133,8 +136,8 @@ class AnnualTicketApprovalService
     {
         $stage = $this->currentStage($ticket);
 
-        abort_if(!$stage, 422, 'The Annual Ticket cannot be processed at the current stage.');
-        abort_if($stage->action_type !== $expectedAction, 422, 'The current stage requires a "' . $expectedAction . '" action.');
+        abort_if(! $stage, 422, 'The Annual Ticket cannot be processed at the current stage.');
+        abort_if($stage->action_type !== $expectedAction, 422, 'The current stage requires a "'.$expectedAction.'" action.');
         abort_unless($this->canProcess($ticket, $user), 403, 'You are not allowed to process this Annual Ticket.');
 
         DB::transaction(function () use ($ticket, $user, $stage, $status, $description, $note) {
@@ -145,11 +148,11 @@ class AnnualTicketApprovalService
             // Sedang di alur pembatalan -> status berikutnya memakai prefix cancellation
             $isCancellation = str_starts_with($ticket->status, 'awaiting_cancellation_');
 
-            $this->logActivity($ticket, $user, $status, $isCancellation ? 'Cancellation request ' . $status : $description, [
+            $this->logActivity($ticket, $user, $status, $isCancellation ? 'Cancellation request '.$status : $description, [
                 'sequence' => $stage->sequence,
                 'role' => $stage->role->name,
                 'note' => $note,
-                'final' => !$next,
+                'final' => ! $next,
                 ...($isCancellation ? ['flow' => 'cancellation'] : []),
             ]);
 
@@ -179,7 +182,7 @@ class AnnualTicketApprovalService
         $remark = trim($remark);
         $stage = $this->currentStage($ticket);
 
-        abort_if(!$stage, 422, 'The Annual Ticket cannot be processed at the current stage.');
+        abort_if(! $stage, 422, 'The Annual Ticket cannot be processed at the current stage.');
         abort_unless($this->canProcess($ticket, $user), 403, 'You are not allowed to process this Annual Ticket.');
         abort_if($remark === '', 422, 'Remark is required.');
 
@@ -197,7 +200,12 @@ class AnnualTicketApprovalService
     // setelah semua step selesai dilanjutkan finalisasi oleh Admin-GMO
     public function initCancellationFlow(AnnualTicket $ticket): void
     {
-        $submitter = User::with('roles')->find($ticket->employee_id);
+        $submitter = $this->userRepository->findWithRolesById($ticket->employee_id);
+
+        if (! $submitter) {
+            throw new \RuntimeException('The applicant does not yet have a role.');
+        }
+
         $stages = $this->resolveMatrix($submitter);
 
         DB::transaction(function () use ($ticket, $stages) {
@@ -223,7 +231,7 @@ class AnnualTicketApprovalService
             // Simpan status sebelum pengajuan pembatalan agar bisa dikembalikan saat reject
             $ticket->update([
                 'status_before_cancellation' => $ticket->status,
-                'status' => $this->cancellationStatusForStage($stages->first()),
+                'status' => $this->cancellationStatusForStage($this->firstStage($stages)),
             ]);
         });
     }
@@ -251,12 +259,24 @@ class AnnualTicketApprovalService
         }
     }
 
-    private function cancellationStatusForStage($stage): string
+    private function cancellationStatusForStage(AuthorityMatrixStep|AnnualTicketApproval $stage): string
     {
         $action = $stage->action_type === 'approve' ? 'approval' : $stage->action_type;
-        $slug = preg_replace('/[^a-z0-9]+/', '_', strtolower(trim($stage->role->name)));
+        $slug = preg_replace('/[^a-z0-9]+/', '_', strtolower(trim($stage->role->name))) ?? '';
 
-        return 'awaiting_cancellation_' . $action . '_' . trim($slug, '_');
+        return 'awaiting_cancellation_'.$action.'_'.trim($slug, '_');
+    }
+
+    /** @param Collection<int, AuthorityMatrixStep> $stages */
+    private function firstStage(Collection $stages): AuthorityMatrixStep
+    {
+        $first = $stages->first();
+
+        if (! $first) {
+            throw new \RuntimeException('The "Annual Ticket" authority matrix does not yet have any steps defined.');
+        }
+
+        return $first;
     }
 
     // Tolak pengajuan pembatalan (tahap check oleh HR Admin / approve oleh HR Supervisor) -> tiket kembali ke status semula
@@ -281,7 +301,7 @@ class AnnualTicketApprovalService
 
             $ticket->update(['status' => $restored, 'status_before_cancellation' => null]);
 
-            $this->logActivity($ticket, $user, 'cancellation_rejected', 'Cancellation rejected by ' . $stage->role->name, ['sequence' => $stage->sequence, 'role' => $stage->role->name, 'remark' => $remark, 'final' => true]);
+            $this->logActivity($ticket, $user, 'cancellation_rejected', 'Cancellation rejected by '.$stage->role->name, ['sequence' => $stage->sequence, 'role' => $stage->role->name, 'remark' => $remark, 'final' => true]);
         });
     }
 
@@ -298,6 +318,7 @@ class AnnualTicketApprovalService
         });
     }
 
+    /** @return Collection<int, AnnualTicketApproval> */
     public function latestRoundApprovals(AnnualTicket $ticket)
     {
         // Urutkan berdasarkan sequence - tanpa ORDER BY urutan baris tidak dijamin, PDF bisa tampil acak

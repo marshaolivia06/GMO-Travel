@@ -59,18 +59,22 @@ async function submitDepartment() {
 
   if (!form.name.trim()) {
     errors.name = 'Department name is required.'
+    
     return
   }
   if (!form.category_id) {
     errors.category_id = 'Category is required.'
+    
     return
   }
   if (!form.dept_admin_id) {
     errors.dept_admin_id = 'Department admin is required.'
+    
     return
   }
   if (!form.division_head_id) {
     errors.division_head_id = 'Division head is required.'
+    
     return
   }
 
@@ -108,49 +112,141 @@ function close() {
 </script>
 
 <template>
-  <VDialog :model-value="true" max-width="520" persistent>
-    <VCard rounded="lg" class="d-flex flex-column" style="max-height: 90vh">
-      <div class="d-flex align-center justify-space-between px-5 bg-primary rounded-t-lg flex-shrink-0" style="height: 60px">
+  <VDialog
+    model-value
+    max-width="520"
+    persistent
+  >
+    <VCard
+      rounded="lg"
+      class="d-flex flex-column"
+      style="max-height: 90vh"
+    >
+      <div
+        class="d-flex align-center justify-space-between px-5 bg-primary rounded-t-lg flex-shrink-0"
+        style="height: 60px"
+      >
         <span class="text-title-large font-weight-bold text-white">Edit Department</span>
-        <VBtn icon="ri-close-line" variant="text" color="white" density="comfortable" @click="close" />
+        <VBtn
+          icon="ri-close-line"
+          variant="text"
+          color="white"
+          density="comfortable"
+          @click="close"
+        />
       </div>
 
-      <VForm class="d-flex flex-column" style="min-height: 0; flex: 1 1 auto" @submit.prevent="submitDepartment">
-        <VCardText class="pa-5" style="overflow-y: auto; flex: 1 1 auto">
-          <VAlert v-if="generalError" type="error" class="mb-4">{{ generalError }}</VAlert>
+      <VForm
+        class="d-flex flex-column"
+        style="min-height: 0; flex: 1 1 auto"
+        @submit.prevent="submitDepartment"
+      >
+        <VCardText
+          class="pa-5"
+          style="overflow-y: auto; flex: 1 1 auto"
+        >
+          <VAlert
+            v-if="generalError"
+            type="error"
+            class="mb-4"
+          >
+            {{ generalError }}
+          </VAlert>
 
           <VRow dense>
             <VCol cols="12">
               <label class="text-body-medium font-weight-600 d-block mb-1">Department Name</label>
-              <VTextField v-model="form.name" :disabled="loading" :error-messages="errors.name ? [errors.name] : []" placeholder="Enter department name" hide-details="auto"/>
+              <VTextField
+                v-model="form.name"
+                :disabled="loading"
+                :error-messages="errors.name ? [errors.name] : []"
+                placeholder="Enter department name"
+                hide-details="auto"
+              />
             </VCol>
             <VCol cols="12">
               <label class="text-body-medium font-weight-600 d-block mb-1">Category</label>
-              <VAutocomplete v-model="form.category_id" :items="departmentStore.options.categories" item-title="name" item-value="id" clearable :loading="departmentStore.optionsLoading" :disabled="loading || departmentStore.optionsLoading" :error-messages="errors.category_id ? [errors.category_id] : []" placeholder="Select category" hide-details="auto"/>
+              <VAutocomplete
+                v-model="form.category_id"
+                :items="departmentStore.options.categories"
+                item-title="name"
+                item-value="id"
+                clearable
+                :loading="departmentStore.optionsLoading"
+                :disabled="loading || departmentStore.optionsLoading"
+                :error-messages="errors.category_id ? [errors.category_id] : []"
+                placeholder="Select category"
+                hide-details="auto"
+              />
             </VCol>
             <VCol cols="12">
               <label class="text-body-medium font-weight-600 d-block mb-1">Department Head</label>
-              <VAutocomplete v-model="form.dept_head_id" :items="departmentStore.options.dept_heads" item-title="name" item-value="id" clearable :loading="departmentStore.optionsLoading" :disabled="loading || departmentStore.optionsLoading" :error-messages="errors.dept_head_id ? [errors.dept_head_id] : []" placeholder="Select department head" hide-details="auto"/>
+              <VAutocomplete
+                v-model="form.dept_head_id"
+                :items="departmentStore.options.dept_heads"
+                item-title="name"
+                item-value="id"
+                clearable
+                :loading="departmentStore.optionsLoading"
+                :disabled="loading || departmentStore.optionsLoading"
+                :error-messages="errors.dept_head_id ? [errors.dept_head_id] : []"
+                placeholder="Select department head"
+                hide-details="auto"
+              />
             </VCol>
             <VCol cols="12">
               <label class="text-body-medium font-weight-600 d-block mb-1">Department Admin</label>
-              <VAutocomplete v-model="form.dept_admin_id" :items="departmentStore.options.dept_admins" item-title="name" item-value="id" clearable :loading="departmentStore.optionsLoading" :disabled="loading || departmentStore.optionsLoading" :error-messages="errors.dept_admin_id ? [errors.dept_admin_id] : []" placeholder="Select department admin" hide-details="auto"/>
+              <VAutocomplete
+                v-model="form.dept_admin_id"
+                :items="departmentStore.options.dept_admins"
+                item-title="name"
+                item-value="id"
+                clearable
+                :loading="departmentStore.optionsLoading"
+                :disabled="loading || departmentStore.optionsLoading"
+                :error-messages="errors.dept_admin_id ? [errors.dept_admin_id] : []"
+                placeholder="Select department admin"
+                hide-details="auto"
+              />
             </VCol>
             <VCol cols="12">
               <label class="text-body-medium font-weight-600 d-block mb-1">Division Head</label>
-              <VAutocomplete v-model="form.division_head_id" :items="departmentStore.options.division_heads" item-title="division_name" item-value="id" clearable :loading="departmentStore.optionsLoading" :disabled="loading || departmentStore.optionsLoading" :error-messages="errors.division_head_id ? [errors.division_head_id] : []" placeholder="Select division head" hide-details="auto"/>
+              <VAutocomplete
+                v-model="form.division_head_id"
+                :items="departmentStore.options.division_heads"
+                item-title="division_name"
+                item-value="id"
+                clearable
+                :loading="departmentStore.optionsLoading"
+                :disabled="loading || departmentStore.optionsLoading"
+                :error-messages="errors.division_head_id ? [errors.division_head_id] : []"
+                placeholder="Select division head"
+                hide-details="auto"
+              />
             </VCol>
           </VRow>
-
-</VCardText>
+        </VCardText>
 
         <VDivider class="flex-shrink-0" />
         <VCardActions class="pa-5 flex-shrink-0">
           <VSpacer />
-  <VBtn variant="tonal" :disabled="loading" @click="close">Close</VBtn>
-  <VBtn type="submit" color="primary" variant="flat" :loading="loading" :disabled="departmentStore.optionsLoading">Update</VBtn>
-</VCardActions>
-
+          <VBtn
+            variant="tonal"
+            :disabled="loading"
+            @click="close"
+          >
+            Close
+          </VBtn>
+          <VBtn
+            type="submit"
+            color="primary"
+            variant="flat"
+            :loading="loading"
+            :disabled="departmentStore.optionsLoading"
+          >
+            Update
+          </VBtn>
+        </VCardActions>
       </VForm>
     </VCard>
   </VDialog>

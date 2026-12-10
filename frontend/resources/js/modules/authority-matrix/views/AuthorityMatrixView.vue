@@ -36,6 +36,7 @@ const authorityMatrices = computed(() =>
 
 function formatDate(date) {
   if (!date) return '-'
+  
   return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(date))
 }
 
@@ -90,21 +91,60 @@ onMounted(() => authorityMatrixStore.fetchAuthorityMatrices())
       />
     </template>
 
-      <VDataTable :headers="headers" :items="authorityMatrices" :loading="authorityMatrixStore.loading" :search="search" item-value="id" density="default" hover>
-        <template #item.requester_role="{ item }">{{ item.requester_role?.name ?? '-' }}</template>
-        <template #item.travel_region="{ item }">{{ item.travel_region ?? '-' }}</template>
-        <template #item.steps="{ item }">{{ item.steps?.length || 0 }}</template>
-        <template #item.created_at="{ item }">{{ formatDate(item.created_at) }}</template>
-        <template #item.updated_at="{ item }">{{ formatDate(item.updated_at) }}</template>
+    <VDataTable
+      :headers="headers"
+      :items="authorityMatrices"
+      :loading="authorityMatrixStore.loading"
+      :search="search"
+      item-value="id"
+      density="default"
+      hover
+    >
+      <template #item.requester_role="{ item }">
+        {{ item.requester_role?.name ?? '-' }}
+      </template>
+      <template #item.travel_region="{ item }">
+        {{ item.travel_region ?? '-' }}
+      </template>
+      <template #item.steps="{ item }">
+        {{ item.steps?.length || 0 }}
+      </template>
+      <template #item.created_at="{ item }">
+        {{ formatDate(item.created_at) }}
+      </template>
+      <template #item.updated_at="{ item }">
+        {{ formatDate(item.updated_at) }}
+      </template>
 
-        <template #item.actions="{ item }">
-          <div class="d-flex align-center ga-1 flex-nowrap">
-    <VBtn icon="ri-edit-line" size="small" variant="text" color="primary" :disabled="!canUpdate" @click="openEditModal(item)" />
-    <VBtn icon="ri-delete-bin-line" size="small" variant="text" color="error" :disabled="!canDelete" @click="removeAuthorityMatrix(item)" />
-          </div>
-        </template>
-      </VDataTable>
+      <template #item.actions="{ item }">
+        <div class="d-flex align-center ga-1 flex-nowrap">
+          <VBtn
+            icon="ri-edit-line"
+            size="small"
+            variant="text"
+            color="primary"
+            :disabled="!canUpdate"
+            @click="openEditModal(item)"
+          />
+          <VBtn
+            icon="ri-delete-bin-line"
+            size="small"
+            variant="text"
+            color="error"
+            :disabled="!canDelete"
+            @click="removeAuthorityMatrix(item)"
+          />
+        </div>
+      </template>
+    </VDataTable>
   </BrandCard>
-   <AddAuthorityMatrix v-if="showAddModal" @close="showAddModal = false" />
-<EditAuthorityMatrix v-if="showEditModal" :authority-matrix="selectedAuthorityMatrix" @close="showEditModal = false" />
+  <AddAuthorityMatrix
+    v-if="showAddModal"
+    @close="showAddModal = false"
+  />
+  <EditAuthorityMatrix
+    v-if="showEditModal"
+    :authority-matrix="selectedAuthorityMatrix"
+    @close="showEditModal = false"
+  />
 </template>

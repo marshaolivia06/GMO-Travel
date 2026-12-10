@@ -3,7 +3,7 @@
 @use "@styles/variables/vuetify";
 @use "@configured-variables" as variables;
 
-// 👉 Checkbox
+// Checkbox
 .v-checkbox {
   // We adjusted it to vertically align the label
 
@@ -18,9 +18,9 @@
   }
 }
 
-// 👉 checkbox size and box shadow
+// checkbox size and box shadow
 .v-checkbox-btn {
-  // 👉 Checkbox icon opacity
+  // Checkbox icon opacity
   .v-selection-control__input {
     > .v-icon {
       opacity: 1;
@@ -35,7 +35,7 @@
     @each $color-name in variables.$theme-colors-name {
       .v-selection-control__wrapper.text-#{$color-name} {
         .v-selection-control__input {
-          /* ℹ️ Using filter: drop-shadow() instead of box-shadow because box-shadow creates white background for SVG; */
+          /* Using filter: drop-shadow() instead of box-shadow because box-shadow creates white background for SVG; */
           .v-icon {
             filter: drop-shadow(0 2px 4px rgba(var(--v-theme-#{$color-name}), 0.4));
           }
