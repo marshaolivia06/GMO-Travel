@@ -6,7 +6,7 @@ namespace App\Policies;
 
 use App\Enums\PermissionName;
 use App\Models\Role;
-use App\Models\User;
+use Modules\UserManagement\Models\User;
 
 final class RolePolicy
 {
