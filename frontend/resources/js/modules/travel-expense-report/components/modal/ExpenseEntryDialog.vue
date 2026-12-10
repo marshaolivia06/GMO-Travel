@@ -727,9 +727,9 @@ const onSelectDayCard = target => { if (target !== dayNumber.value) emit('select
                       </div>
                       <div class="border rounded-lg pa-3 bg-blue-lighten-5 text-body-2 d-flex align-center ga-2">
                         <span class="font-weight-bold text-primary">Not Eligible</span><VTooltip :text="`${c.label} is eligible starting from Day ${c.availableFromDay} of the business trip. No additional claim is allowed for this day.`">
-                          <template #activator="{ props }">
+                          <template #activator="{ props: slotProps }">
                             <VIcon
-                              v-bind="props"
+                              v-bind="slotProps"
                               icon="ri-information-line"
                               size="16"
                               class="text-medium-emphasis"
@@ -744,9 +744,9 @@ const onSelectDayCard = target => { if (target !== dayNumber.value) emit('select
                       </div>
                       <div class="border rounded-lg pa-3 bg-blue-lighten-5 text-body-2 d-flex align-center ga-2">
                         <span class="font-weight-bold text-primary">Not Eligible</span><VTooltip :text="breakfastLockReason">
-                          <template #activator="{ props }">
+                          <template #activator="{ props: slotProps }">
                             <VIcon
-                              v-bind="props"
+                              v-bind="slotProps"
                               icon="ri-information-line"
                               size="16"
                               class="text-medium-emphasis"
@@ -840,9 +840,9 @@ const onSelectDayCard = target => { if (target !== dayNumber.value) emit('select
                                 class="border rounded-lg pa-3 bg-blue-lighten-5 text-body-2 d-flex align-center ga-2 mt-3"
                               >
                                 <span class="font-weight-bold text-primary">Not Claimed by Me</span><VTooltip :text="`This expense was paid by ${transport.paid_by_name || 'another employee'}, so your claim for this expense is 0.`">
-                                  <template #activator="{ props }">
+                                  <template #activator="{ props: slotProps }">
                                     <VIcon
-                                      v-bind="props"
+                                      v-bind="slotProps"
                                       icon="ri-information-line"
                                       size="16"
                                       class="text-medium-emphasis"
@@ -1080,9 +1080,9 @@ const onSelectDayCard = target => { if (target !== dayNumber.value) emit('select
                                 class="border rounded-lg pa-3 bg-blue-lighten-5 text-body-2 d-flex align-center ga-2 mt-3"
                               >
                                 <span class="font-weight-bold text-primary">Not Claimed by Me</span><VTooltip :text="`This expense was paid by ${other.paid_by_name || 'another employee'}, so your claim for this expense is 0.`">
-                                  <template #activator="{ props }">
+                                  <template #activator="{ props: slotProps }">
                                     <VIcon
-                                      v-bind="props"
+                                      v-bind="slotProps"
                                       icon="ri-information-line"
                                       size="16"
                                       class="text-medium-emphasis"
@@ -1236,9 +1236,9 @@ const onSelectDayCard = target => { if (target !== dayNumber.value) emit('select
                             </div>
                             <div class="border rounded-lg pa-3 bg-blue-lighten-5 text-body-2 d-flex align-center ga-2">
                               <span class="font-weight-bold text-primary">Booked by Company</span><VTooltip text="Accommodation is arranged and paid by the company, so it is not reimbursable and cannot be claimed in this report.">
-                                <template #activator="{ props }">
+                                <template #activator="{ props: slotProps }">
                                   <VIcon
-                                    v-bind="props"
+                                    v-bind="slotProps"
                                     icon="ri-information-line"
                                     size="16"
                                     class="text-medium-emphasis"
@@ -1253,9 +1253,9 @@ const onSelectDayCard = target => { if (target !== dayNumber.value) emit('select
                             </div>
                             <div class="border rounded-lg pa-3 bg-blue-lighten-5 text-body-2 d-flex align-center ga-2">
                               <span class="font-weight-bold text-primary">Not Eligible</span><VTooltip text="Accommodation is not eligible on the return day because there is no hotel night left on this day. No additional claim is allowed for this day.">
-                                <template #activator="{ props }">
+                                <template #activator="{ props: slotProps }">
                                   <VIcon
-                                    v-bind="props"
+                                    v-bind="slotProps"
                                     icon="ri-information-line"
                                     size="16"
                                     class="text-medium-emphasis"
@@ -1270,9 +1270,9 @@ const onSelectDayCard = target => { if (target !== dayNumber.value) emit('select
                             </div>
                             <div class="border rounded-lg pa-3 bg-blue-lighten-5 text-body-2 d-flex align-center ga-2">
                               <span class="font-weight-bold text-primary">Not Eligible</span><VTooltip text="Accommodation is claimed once for the entire stay on Day 1. No additional claim is allowed for this day.">
-                                <template #activator="{ props }">
+                                <template #activator="{ props: slotProps }">
                                   <VIcon
-                                    v-bind="props"
+                                    v-bind="slotProps"
                                     icon="ri-information-line"
                                     size="16"
                                     class="text-medium-emphasis"
@@ -1287,9 +1287,9 @@ const onSelectDayCard = target => { if (target !== dayNumber.value) emit('select
                             </div>
                             <div class="border rounded-lg pa-3 bg-blue-lighten-5 text-body-2 d-flex align-center ga-2">
                               <span class="font-weight-bold text-primary">Not Eligible</span><VTooltip text="Accommodation is not eligible because this trip has no overnight stay. No additional claim is allowed for this day.">
-                                <template #activator="{ props }">
+                                <template #activator="{ props: slotProps }">
                                   <VIcon
-                                    v-bind="props"
+                                    v-bind="slotProps"
                                     icon="ri-information-line"
                                     size="16"
                                     class="text-medium-emphasis"
@@ -1381,9 +1381,9 @@ const onSelectDayCard = target => { if (target !== dayNumber.value) emit('select
                                 class="border rounded-lg pa-3 bg-blue-lighten-5 text-body-2 d-flex align-center ga-2 mt-3"
                               >
                                 <span class="font-weight-bold text-primary">Not Claimed by Me</span><VTooltip :text="`This expense was paid by ${form.accommodation.paid_by_name || 'another employee'}, so your claim for this expense is 0.`">
-                                  <template #activator="{ props }">
+                                  <template #activator="{ props: slotProps }">
                                     <VIcon
-                                      v-bind="props"
+                                      v-bind="slotProps"
                                       icon="ri-information-line"
                                       size="16"
                                       class="text-medium-emphasis"
@@ -1642,9 +1642,9 @@ const onSelectDayCard = target => { if (target !== dayNumber.value) emit('select
                             </div>
                             <div class="border rounded-lg pa-3 bg-blue-lighten-5 text-body-2 d-flex align-center ga-2">
                               <span class="font-weight-bold text-primary">Booked by Company</span><VTooltip text="Ticket is arranged and paid by the company, so it is not reimbursable and cannot be claimed in this report.">
-                                <template #activator="{ props }">
+                                <template #activator="{ props: slotProps }">
                                   <VIcon
-                                    v-bind="props"
+                                    v-bind="slotProps"
                                     icon="ri-information-line"
                                     size="16"
                                     class="text-medium-emphasis"
@@ -1729,9 +1729,9 @@ const onSelectDayCard = target => { if (target !== dayNumber.value) emit('select
                                 class="border rounded-lg pa-3 bg-blue-lighten-5 text-body-2 d-flex align-center ga-2 mt-3"
                               >
                                 <span class="font-weight-bold text-primary">Not Claimed by Me</span><VTooltip :text="`This expense was paid by ${form.ticket.paid_by_name || 'another employee'}, so your claim for this expense is 0.`">
-                                  <template #activator="{ props }">
+                                  <template #activator="{ props: slotProps }">
                                     <VIcon
-                                      v-bind="props"
+                                      v-bind="slotProps"
                                       icon="ri-information-line"
                                       size="16"
                                       class="text-medium-emphasis"
@@ -1910,9 +1910,9 @@ const onSelectDayCard = target => { if (target !== dayNumber.value) emit('select
                           </div>
                           <div class="border rounded-lg pa-3 bg-blue-lighten-5 text-body-2 d-flex align-center ga-2">
                             <span class="font-weight-bold text-primary">Not Eligible</span><VTooltip text="Pocket Money is not available for this destination. The destination does not receive a daily allowance, so there is nothing to claim for this category.">
-                              <template #activator="{ props }">
+                              <template #activator="{ props: slotProps }">
                                 <VIcon
-                                  v-bind="props"
+                                  v-bind="slotProps"
                                   icon="ri-information-line"
                                   size="16"
                                   class="text-medium-emphasis"
@@ -1990,9 +1990,9 @@ const onSelectDayCard = target => { if (target !== dayNumber.value) emit('select
                                 class="border rounded-lg pa-3 bg-blue-lighten-5 text-body-2 d-flex align-center ga-2 mt-3"
                               >
                                 <span class="font-weight-bold text-primary">Not Claimed by Me</span><VTooltip :text="`This expense was paid by ${itemOf(c).paid_by_name || 'another employee'}, so your claim for this expense is 0.`">
-                                  <template #activator="{ props }">
+                                  <template #activator="{ props: slotProps }">
                                     <VIcon
-                                      v-bind="props"
+                                      v-bind="slotProps"
                                       icon="ri-information-line"
                                       size="16"
                                       class="text-medium-emphasis"
@@ -2237,9 +2237,9 @@ const onSelectDayCard = target => { if (target !== dayNumber.value) emit('select
                                 class="border rounded-lg pa-3 bg-blue-lighten-5 text-body-2 d-flex align-center ga-2 mt-3"
                               >
                                 <span class="font-weight-bold text-primary">Not Claimed by Me</span><VTooltip :text="`This expense was paid by ${form.tips.paid_by_name || 'another employee'}, so your claim for this expense is 0.`">
-                                  <template #activator="{ props }">
+                                  <template #activator="{ props: slotProps }">
                                     <VIcon
-                                      v-bind="props"
+                                      v-bind="slotProps"
                                       icon="ri-information-line"
                                       size="16"
                                       class="text-medium-emphasis"
@@ -2547,9 +2547,9 @@ const onSelectDayCard = target => { if (target !== dayNumber.value) emit('select
                                 class="border rounded-lg pa-3 bg-blue-lighten-5 text-body-2 d-flex align-center ga-2 mt-3"
                               >
                                 <span class="font-weight-bold text-primary">Not Claimed by Me</span><VTooltip :text="`This expense was paid by ${form.office_telephone.paid_by_name || 'another employee'}, so your claim for this expense is 0.`">
-                                  <template #activator="{ props }">
+                                  <template #activator="{ props: slotProps }">
                                     <VIcon
-                                      v-bind="props"
+                                      v-bind="slotProps"
                                       icon="ri-information-line"
                                       size="16"
                                       class="text-medium-emphasis"
@@ -2755,9 +2755,9 @@ const onSelectDayCard = target => { if (target !== dayNumber.value) emit('select
                                 class="border rounded-lg pa-3 bg-blue-lighten-5 text-body-2 d-flex align-center ga-2 mt-3"
                               >
                                 <span class="font-weight-bold text-primary">Not Claimed by Me</span><VTooltip :text="`This expense was paid by ${form.laundry.paid_by_name || 'another employee'}, so your claim for this expense is 0.`">
-                                  <template #activator="{ props }">
+                                  <template #activator="{ props: slotProps }">
                                     <VIcon
-                                      v-bind="props"
+                                      v-bind="slotProps"
                                       icon="ri-information-line"
                                       size="16"
                                       class="text-medium-emphasis"

@@ -1,7 +1,7 @@
-import axiosLib from 'axios'
+import { create as createAxios } from 'axios'
 import { getStoredToken } from '../utils/token-storage'
 
-export const http = axiosLib.create({
+export const http = createAxios({
   baseURL: `${import.meta.env.VITE_API_BASE_URL}/api`,
   headers: {
     Accept: 'application/json',

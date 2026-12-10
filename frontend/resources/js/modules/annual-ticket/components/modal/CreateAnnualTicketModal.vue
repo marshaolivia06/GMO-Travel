@@ -231,7 +231,7 @@ watch(step, async () => { await nextTick()
             class="px-5 py-3 mb-3 d-flex align-center ga-4"
           >
             <VCheckbox
-              :model-value="true"
+              model-value
               disabled
               hide-details
               density="compact"

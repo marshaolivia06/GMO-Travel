@@ -633,9 +633,9 @@ onMounted(() => {
                   </template>
                   <VCardTitle class="text-subtitle-2 font-weight-bold pa-0">
                     Ferry Ticket <VTooltip text="Employee pays first and claims eligible expense through TER.">
-                      <template #activator="{ props }">
+                      <template #activator="{ props: slotProps }">
                         <VIcon
-                          v-bind="props"
+                          v-bind="slotProps"
                           icon="ri-information-line"
                           size="16"
                           class="ms-1 text-medium-emphasis"
@@ -718,9 +718,9 @@ onMounted(() => {
                   </template>
                   <VCardTitle class="text-subtitle-2 font-weight-bold pa-0">
                     Accommodation <VTooltip text="Employee pays first and claims eligible expense through TER.">
-                      <template #activator="{ props }">
+                      <template #activator="{ props: slotProps }">
                         <VIcon
-                          v-bind="props"
+                          v-bind="slotProps"
                           icon="ri-information-line"
                           size="16"
                           class="ms-1 text-medium-emphasis"
@@ -772,9 +772,9 @@ onMounted(() => {
                   <VCardTitle class="text-subtitle-2 font-weight-bold pa-0">
                     Travel Advance
                     <VTooltip text="Travel Advance limit is calculated based on travel duration and applicable policy.">
-                      <template #activator="{ props }">
+                      <template #activator="{ props: slotProps }">
                         <VIcon
-                          v-bind="props"
+                          v-bind="slotProps"
                           icon="ri-information-line"
                           size="16"
                           class="ms-1 text-medium-emphasis"
@@ -866,9 +866,9 @@ onMounted(() => {
                   <div class="d-flex align-center text-caption mb-2">
                     <span>Meal Allowance</span>
                     <VTooltip location="top">
-                      <template #activator="{ props }">
+                      <template #activator="{ props: slotProps }">
                         <VIcon
-                          v-bind="props"
+                          v-bind="slotProps"
                           icon="ri-information-line"
                           size="15"
                           class="ms-1 text-medium-emphasis"
@@ -913,9 +913,9 @@ onMounted(() => {
                   <div class="d-flex align-center text-caption mb-2 mt-5">
                     <span>Pocket Money</span>
                     <VTooltip location="top">
-                      <template #activator="{ props }">
+                      <template #activator="{ props: slotProps }">
                         <VIcon
-                          v-bind="props"
+                          v-bind="slotProps"
                           icon="ri-information-line"
                           size="15"
                           class="ms-1 text-medium-emphasis"
