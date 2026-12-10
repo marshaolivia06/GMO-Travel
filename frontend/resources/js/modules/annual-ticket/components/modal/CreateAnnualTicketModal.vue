@@ -18,6 +18,8 @@ const step = ref(1)
 const steps = [{ value: 1, title: 'Select Travelers' }, { value: 2, title: 'Travel Leg Information' }, { value: 3, title: 'Review & Submit' }]
 const subtitles = { 1: 'Select who will travel and which direction each traveler joins.', 2: 'Fill in the date and route for each traveler.', 3: 'Review the request before submitting.' }
 const employee = reactive({ departure: true, return: true })
+const MAX_CHILDREN = 3
+
 const dependents = reactive(props.travelers.dependents.map(item => ({ ...item, selected: false, departure: false, return: false })))
 const selectedTravelers = ref([])
 const committedSignature = ref('')
@@ -60,7 +62,6 @@ if (props.ticket) {
 
 const employeeValid = computed(() => employee.departure || employee.return)
 const defaultRoute = computed(() => ({ origin: props.travelers.office_location || '', destination: props.travelers.point_of_hire || '' }))
-const MAX_CHILDREN = 3
 const isSpouseDependent = item => item.relationship === 'Spouse'
 const selectedChildrenCount = computed(() => dependents.filter(item => item.selected && !isSpouseDependent(item)).length)
 const childrenLimitReached = computed(() => selectedChildrenCount.value >= MAX_CHILDREN)
@@ -230,7 +231,7 @@ watch(step, async () => { await nextTick()
             class="px-5 py-3 mb-3 d-flex align-center ga-4"
           >
             <VCheckbox
-              model-value
+              :model-value="true"
               disabled
               hide-details
               density="compact"

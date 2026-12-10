@@ -43,13 +43,13 @@ class AnnualTicketService
         return $this->repository->allVisibleFor($user)->each(function (AnnualTicket $ticket) use ($user, &$departmentCache) {
             $stage = $this->approvalService->currentStage($ticket);
             $ticket->loadMissing('approvals.role');
-            $stageAction = $stage->action_type ?? ($ticket->status === 'awaiting_cancellation_finalization_gmo' ? 'finalization' : null);
+            $stageAction = $stage?->action_type ?? ($ticket->status === 'awaiting_cancellation_finalization_gmo' ? 'finalization' : null);
             $ticket->setAttribute('can_process', $this->approvalService->canProcess($ticket, $user));
             $ticket->setAttribute('is_owner', $ticket->employee_id === $user->id);
             $ticket->setAttribute('can_gmo_process', $this->canGmoProcess($ticket, $user));
             $ticket->setAttribute('can_gmo_summary', $user->hasRole('Admin-GMO') && in_array($ticket->status, AnnualTicketRepository::GMO_MANAGEABLE_STATUSES, true));
             $ticket->setAttribute('stage_action', $stageAction);
-            $ticket->setAttribute('stage_role', $stage->role->name ?? ($stageAction === 'finalization' ? 'Admin-GMO' : null));
+            $ticket->setAttribute('stage_role', $stage?->role?->name ?? ($stageAction === 'finalization' ? 'Admin-GMO' : null));
             $ticket->setAttribute('department_name', $this->employeeDepartmentName($ticket->employee_id, $departmentCache));
         });
     }
@@ -59,13 +59,13 @@ class AnnualTicketService
         $ticket = $this->repository->findByIdFor($user, $id);
         $stage = $this->approvalService->currentStage($ticket);
         $ticket->loadMissing('approvals.role');
-        $stageAction = $stage->action_type ?? ($ticket->status === 'awaiting_cancellation_finalization_gmo' ? 'finalization' : null);
+        $stageAction = $stage?->action_type ?? ($ticket->status === 'awaiting_cancellation_finalization_gmo' ? 'finalization' : null);
         $ticket->setAttribute('can_process', $this->approvalService->canProcess($ticket, $user));
         $ticket->setAttribute('is_owner', $ticket->employee_id === $user->id);
         $ticket->setAttribute('can_gmo_process', $this->canGmoProcess($ticket, $user));
         $ticket->setAttribute('can_gmo_summary', $user->hasRole('Admin-GMO') && in_array($ticket->status, AnnualTicketRepository::GMO_MANAGEABLE_STATUSES, true));
         $ticket->setAttribute('stage_action', $stageAction);
-        $ticket->setAttribute('stage_role', $stage->role->name ?? ($stageAction === 'finalization' ? 'Admin-GMO' : null));
+        $ticket->setAttribute('stage_role', $stage?->role?->name ?? ($stageAction === 'finalization' ? 'Admin-GMO' : null));
         $ticket->setAttribute('department_name', $this->employeeDepartmentName($ticket->employee_id));
 
         return $ticket;
@@ -78,9 +78,11 @@ class AnnualTicketService
             return $cache[$employeeId];
         }
 
-        $department = $this->sectionRepository->findHeadSectionWithDepartment($employeeId)->department ?? $this->departmentRepository->findByHead($employeeId) ?? $this->departmentRepository->findByAdmin($employeeId);
+        $department = $this->sectionRepository->findHeadSectionWithDepartment($employeeId)?->department
+            ?? $this->departmentRepository->findByHead($employeeId)
+            ?? $this->departmentRepository->findByAdmin($employeeId);
 
-        return $cache[$employeeId] = $department->name;
+        return $cache[$employeeId] = $department?->name;
     }
 
     public function canGmoProcess(AnnualTicket $ticket, User $user): bool
@@ -277,7 +279,7 @@ class AnnualTicketService
             }
 
             $cancellation = DB::transaction(function () use ($ticket, $leg, $user, $validated, $originalAmount, $refundAmount, $nonRefundableAmount, $confirmationPath) {
-                $cancellation = $this->legCancellationRepository->create(['request_id' => $ticket->id, 'leg_id' => $leg->id, 'reason' => $validated['reason'], 'refund_status' => $validated['refund_status'], 'currency' => $ticket->booking->amount_currency ?? 'IDR', 'original_amount' => $originalAmount, 'refund_amount' => $refundAmount, 'non_refundable_amount' => $nonRefundableAmount, 'confirmation_file' => $confirmationPath, 'processed_by' => $user->id]);
+                $cancellation = $this->legCancellationRepository->create(['request_id' => $ticket->id, 'leg_id' => $leg->id, 'reason' => $validated['reason'], 'refund_status' => $validated['refund_status'], 'currency' => $ticket->booking?->amount_currency ?? 'IDR', 'original_amount' => $originalAmount, 'refund_amount' => $refundAmount, 'non_refundable_amount' => $nonRefundableAmount, 'confirmation_file' => $confirmationPath, 'processed_by' => $user->id]);
 
                 $ticket->update(['status' => 'partially_cancelled']);
 
@@ -510,7 +512,7 @@ class AnnualTicketService
      */
     public function create(User $user, array $data, UploadedFile $evidence): AnnualTicket
     {
-        abort_unless($user->hasRole('Admin') || (bool) ($user->employee->annual_ticket_eligible ?? false), 403, 'You are not entitled to the Annual Ticket benefit.');
+        abort_unless($user->hasRole('Admin') || (bool) ($user->employee?->annual_ticket_eligible ?? false), 403, 'You are not entitled to the Annual Ticket benefit.');
 
         $quota = $this->quotaFor($user);
 
@@ -620,7 +622,7 @@ class AnnualTicketService
         DB::transaction(function () use ($ticket, $user, $reason) {
             $this->approvalService->initCancellationFlow($ticket);
 
-            $this->approvalService->logActivity($ticket, $user, 'cancel_requested', 'Cancellation requested by employee', ['role' => $user->roles->first()->name ?? 'Employee', 'note' => $reason]);
+            $this->approvalService->logActivity($ticket, $user, 'cancel_requested', 'Cancellation requested by employee', ['role' => $user->roles->first()?->name ?? 'Employee', 'note' => $reason]);
         });
 
         return $ticket->refresh()->load(['legs', 'employee.employee', 'fareReferences', 'fareReferenceAttachments', 'booking', 'bookingDocuments', 'legCancellations', 'emails']);
@@ -683,7 +685,7 @@ class AnnualTicketService
         $cancellationApprovals = $cancellationApprovals->map($mapApproval);
 
         if ($latestChainStart !== null && $cancellationRequestLog && $cancellationApprovals->isNotEmpty()) {
-            $cancellationApprovals = $cancellationApprovals->prepend((object) ['sequence' => $latestChainStart - 1, 'role' => $cancellationRequestLog->causer->roles->first()->name ?? $cancellationRequestLog->properties->get('role', 'Employee'), 'name' => $cancellationRequestLog->causer?->name, 'acted_at' => $cancellationRequestLog->created_at, 'status' => 'submitted', 'action_type' => $cancellationRequestLog->properties?->get('action_type')]);
+            $cancellationApprovals = $cancellationApprovals->prepend((object) ['sequence' => $latestChainStart - 1, 'role' => $cancellationRequestLog->causer?->roles->first()?->name ?? $cancellationRequestLog->properties->get('role', 'Employee'), 'name' => $cancellationRequestLog->causer?->name, 'acted_at' => $cancellationRequestLog->created_at, 'status' => 'submitted', 'action_type' => $cancellationRequestLog->properties?->get('action_type')]);
         }
 
         if ($submittedLog && $ticket->approvals()->doesntExist()) {
@@ -710,7 +712,7 @@ class AnnualTicketService
 
             $role = $log->properties->get('role');
             if ((! $role || $role === 'Employee') && $log->event === 'cancel_requested') {
-                $role = $log->causer->roles->first()->name ?? $role;
+                $role = $log->causer?->roles->first()?->name ?? $role;
             }
 
             $isCancelRequest = $log->event === 'cancel_requested';
@@ -720,7 +722,7 @@ class AnnualTicketService
                 'event' => $log->event,
                 'description' => $log->description,
                 'round' => $log->properties->get('round', 1),
-                'role' => $this->historyRoleLabel($role, $step->section->name ?? (filled($step?->area) ? $step->area : null) ?? $step?->department?->name, $section, $department, $division),
+                'role' => $this->historyRoleLabel($role, $step?->section?->name ?? (filled($step?->area) ? $step->area : null) ?? $step?->department?->name, $section, $department, $division),
                 'note' => $isCancelRequest ? null : $log->properties->get('note'),
                 'remark' => $isCancelRequest ? ($log->properties->get('note') ?? $log->properties->get('remark')) : $log->properties->get('remark'),
                 'evidence' => $log->properties->get('evidence'),
@@ -736,7 +738,7 @@ class AnnualTicketService
     private function requesterOrganization(int $employeeId): array
     {
         $section = $this->sectionRepository->findHeadSectionWithDepartment($employeeId);
-        $department = $section->department ?? $this->departmentRepository->findByHead($employeeId) ?? $this->departmentRepository->findByAdmin($employeeId);
+        $department = $section?->department ?? $this->departmentRepository->findByHead($employeeId) ?? $this->departmentRepository->findByAdmin($employeeId);
         $division = $department ? $this->divisionRepository->find($department->division_head_id) : null;
 
         return [$section, $department, $division];

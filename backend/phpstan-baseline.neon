@@ -37,6 +37,36 @@ parameters:
 			path: Modules/AnnualTicket/app/Services/AnnualTicketService.php
 
 		-
+			message: '#^Using nullsafe property access "\?\-\>action_type" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: Modules/AnnualTicket/app/Services/AnnualTicketService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>amount_currency" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: Modules/AnnualTicket/app/Services/AnnualTicketService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>annual_ticket_eligible" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: Modules/AnnualTicket/app/Services/AnnualTicketService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>department" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: Modules/AnnualTicket/app/Services/AnnualTicketService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 6
+			path: Modules/AnnualTicket/app/Services/AnnualTicketService.php
+
+		-
 			message: '#^Method Modules\\AuthorityMatrix\\Http\\Controllers\\AuthorityMatrixController\:\:destroy\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1

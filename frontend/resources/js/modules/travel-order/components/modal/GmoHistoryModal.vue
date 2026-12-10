@@ -125,6 +125,13 @@ function asText(value) {
   }
 }
 
+const toArray = value => {
+  if (Array.isArray(value))
+    return value
+
+  return value ? [value] : []
+}
+
 function normalizeEmail(raw) {
   if (!raw || typeof raw !== 'object') return null
   const to = asText(raw.to || raw.recipient)
@@ -365,13 +372,6 @@ function fileName(originalName, storedName, path) {
 
 const eTicketName = computed(() => fileName(booking.value.e_ticket_original_name, booking.value.e_ticket_name, booking.value.e_ticket_path))
 const hotelReservationName = computed(() => fileName(booking.value.hotel_reservation_original_name, booking.value.hotel_reservation_name, booking.value.hotel_reservation_path))
-
-const toArray = value => {
-  if (Array.isArray(value))
-    return value
-
-  return value ? [value] : []
-}
 
 const countryOf = region => ({ Domestic: 'Indonesia', Singapore: 'Singapore' }[region] ?? '')
 
