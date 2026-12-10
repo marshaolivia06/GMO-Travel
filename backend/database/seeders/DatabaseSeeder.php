@@ -15,16 +15,33 @@ class DatabaseSeeder extends Seeder
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
         $superAdminRole = Role::firstOrCreate(['name' => 'super-admin', 'guard_name' => 'web']);
-        $userManagementPermissions = collect(['view', 'create', 'update', 'delete'])
-            ->map(fn (string $action) => Permission::firstOrCreate(
-                ['name' => "user-management.{$action}", 'guard_name' => 'web'],
-                ['module' => 'user-management'],
-            ));
+        $crud = ['view', 'create', 'update', 'delete'];
+        $modules = [
+            'user-management' => $crud,
+            'master-management' => $crud,
+            'master-employee' => $crud,
+            'master-dependent' => $crud,
+            'master-rate' => $crud,
+            'master-region' => $crud,
+            'master-other-limit' => $crud,
+            'master-sk-rules' => $crud,
+            'authority-matrix' => $crud,
+            'travel-order' => [...$crud, 'approve'],
+            'travel-expense-report' => [...$crud, 'approve'],
+            'annual-ticket' => ['view', 'create', 'approve'],
+            'external-form-request' => ['view', 'create', 'approve'],
+        ];
 
-        $superAdminRole->givePermissionTo($userManagementPermissions);
+        $permissions = collect($modules)->flatMap(fn (array $actions, string $module) => collect($actions)
+            ->map(fn (string $action) => Permission::firstOrCreate(
+                ['name' => "{$module}.{$action}", 'guard_name' => 'web'],
+                ['module' => $module],
+            )));
+
+        $superAdminRole->syncPermissions($permissions);
         $superAdmin = User::firstOrCreate(
             [
-                'email' => 'admin1@gmail.com',
+                'email' => 'admin@gmail.com',
             ],
             [
                 'name' => 'Super Admin',

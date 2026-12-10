@@ -5,6 +5,15 @@
     "description": "The skeleton application for the Laravel framework.",
     "keywords": ["laravel", "framework"],
     "license": "MIT",
+    "repositories": [
+        {
+            "type": "composer",
+            "url": "https://eo-sdlc.ads.ecogreenoleo.co.id/api/v1/artifacts/composer"
+        },
+        {
+            "packagist.org": false
+        }
+    ],
     "require": {
         "php": "^8.4",
         "barryvdh/laravel-dompdf": "^3.1",
