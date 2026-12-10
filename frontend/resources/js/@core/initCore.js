@@ -52,7 +52,7 @@ const _handleSkinChanges = () => {
 
 
 /*
-    ℹ️ Set current theme's surface color in localStorage
+    Set current theme's surface color in localStorage
 
     Why? Because when initial loader is shown (before vue is ready) we need to what's the current theme's surface color.
     We will use color stored in localStorage to set the initial loader's background color.

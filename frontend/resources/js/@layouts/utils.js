@@ -100,12 +100,12 @@ export const switchToVerticalNavOnLtOverlayNavBreakpoint = () => {
   const configStore = useLayoutConfigStore()
 
   /*
-        ℹ️ This is flag will hold nav type need to render when switching between lgAndUp from mdAndDown window width
+        This is flag will hold nav type need to render when switching between lgAndUp from mdAndDown window width
   
         Requirement: When we nav is set to `horizontal` and we hit the `mdAndDown` breakpoint nav type shall change to `vertical` nav
         Now if we go back to `lgAndUp` breakpoint from `mdAndDown` how we will know which was previous nav type in large device?
   
-        Let's assign value of `appContentLayoutNav` as default value of lgAndUpNav. Why 🤔?
+        Let's assign value of `appContentLayoutNav` as default value of lgAndUpNav. Why?
           If template is viewed in lgAndUp
             We will assign `appContentLayoutNav` value to `lgAndUpNav` because at this point both constant is same
             Hence, for `lgAndUpNav` it will take value from theme config file

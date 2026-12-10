@@ -103,7 +103,7 @@ export const useLayoutConfigStore = defineStore('layoutConfig', () => {
         - Isn't hovered by mouse
         - nav is not less than overlay breakpoint (hence, isn't overlay menu)
   
-      ℹ️ We are getting `isVerticalNavHovered` as param instead of via `inject` because
+      We are getting `isVerticalNavHovered` as param instead of via `inject` because
           we are using this in `VerticalNav.vue` component which provide it and I guess because
           same component is providing & injecting we are getting undefined error
     */

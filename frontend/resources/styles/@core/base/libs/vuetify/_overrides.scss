@@ -72,7 +72,7 @@ body,
 }
 
 /*
-  👉 Checkbox & Radio Ripple
+  Checkbox & Radio Ripple
 
   TODO Checkbox and switch component. Remove it when vuetify resolve the extra spacing: https://github.com/vuetifyjs/vuetify/issues/15519
   We need this because form elements likes checkbox and switches are by default set to height of textfield height which is way big than we want
@@ -94,7 +94,7 @@ body,
 }
 
 /*
-  👉 Tabs
+  Tabs
   Disable tab transition
 
   This is for tabs where we don't have card wrapper to tabs and have multiple cards as tab content.

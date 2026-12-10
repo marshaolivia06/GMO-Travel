@@ -86,7 +86,7 @@ watch(isGroupOpen, val => {
 It will help in making vertical nav adapting the behavior of accordion.
 If we open multiple groups without navigating to any route we must close the inactive or temporarily opened groups.
 
-😵‍💫 Gotchas:
+Gotchas:
 * If we open inactive group then it will auto close that group because we close groups based on active state.
 Goal of this watcher is auto close groups which are not active when openGroups array is updated.
 So, we have to find a way to do not close recently opened inactive group.
