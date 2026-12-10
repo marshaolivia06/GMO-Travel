@@ -11,6 +11,9 @@ class AnnualTicketBookingCompletedMail extends Mailable
 {
     use Queueable, SerializesModels;
 
+    /**
+     * @param  array<int, array<string, string|null>|string>  $documentPaths
+     */
     public function __construct(
         public AnnualTicket $ticket,
         public array $documentPaths = [],

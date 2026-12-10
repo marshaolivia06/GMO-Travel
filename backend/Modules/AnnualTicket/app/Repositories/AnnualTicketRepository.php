@@ -2,6 +2,7 @@
 
 namespace Modules\AnnualTicket\Repositories;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Modules\AnnualTicket\Models\AnnualTicket;
@@ -60,7 +61,7 @@ class AnnualTicketRepository
             ->findOrFail($id);
     }
 
-    /** @return \Closure(\Illuminate\Database\Eloquent\Builder<AnnualTicket>): void */
+    /** @return \Closure(Builder<AnnualTicket>): void */
     private function visibilityScope(User $user): \Closure
     {
         return function ($query) use ($user) {
@@ -99,8 +100,8 @@ class AnnualTicketRepository
     }
 
     /**
-     * @param array<string, mixed> $data
-     * @param array<int, array<string, mixed>> $travelers
+     * @param  array<string, mixed>  $data
+     * @param  array<int, array<string, mixed>>  $travelers
      */
     public function create(User $user, array $data, string $evidencePath, array $travelers): AnnualTicket
     {
@@ -134,8 +135,8 @@ class AnnualTicketRepository
     }
 
     /**
-     * @param array<string, mixed> $data
-     * @param array<int, array<string, mixed>> $travelers
+     * @param  array<string, mixed>  $data
+     * @param  array<int, array<string, mixed>>  $travelers
      */
     public function resubmit(AnnualTicket $ticket, array $data, ?string $evidencePath, array $travelers): AnnualTicket
     {

@@ -7,8 +7,21 @@ namespace Modules\MasterManagement\Models;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 use Modules\UserManagement\Repositories\UserRepository;
 
+/**
+ * @property int $id
+ * @property int $user_id
+ * @property int|null $grade
+ * @property string|null $point_of_hire
+ * @property string|null $hire_region
+ * @property Carbon|null $date_of_join
+ * @property string|null $office_location
+ * @property string|null $bank_name
+ * @property string|null $bank_account_number
+ * @property bool $annual_ticket_eligible
+ */
 class MasterEmployee extends Model
 {
     // Permission dikelola sistem: diberikan/dicabut otomatis mengikuti annual_ticket_eligible
@@ -59,6 +72,7 @@ class MasterEmployee extends Model
         }
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

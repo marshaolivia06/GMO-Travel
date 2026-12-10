@@ -27,6 +27,7 @@ class AnnualTicketFareReference extends Model
         'created_at' => 'datetime',
     ];
 
+    /** @return BelongsTo<AnnualTicket, $this> */
     public function request(): BelongsTo
     {
         return $this->belongsTo(AnnualTicket::class, 'request_id');

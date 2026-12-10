@@ -68,7 +68,8 @@ class TravelOrderGroupRepository
     }
 
     public function findOrFail(int $id): TravelOrderGroup
-    {        $group = TravelOrderGroup::with([
+    {
+        $group = TravelOrderGroup::with([
             'creator',
             'members.user',
             'travelOrders.approvals.role',

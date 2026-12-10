@@ -29,6 +29,7 @@ class AnnualTicketEmail extends Model
         ];
     }
 
+    /** @return BelongsTo<AnnualTicket, $this> */
     public function annualTicket(): BelongsTo
     {
         return $this->belongsTo(
@@ -37,6 +38,7 @@ class AnnualTicketEmail extends Model
         );
     }
 
+    /** @return BelongsTo<User, $this> */
     public function sender(): BelongsTo
     {
         return $this->belongsTo(

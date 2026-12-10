@@ -82,6 +82,7 @@ class DepartmentRepository
             ->get()
             ->keyBy('dept_head_id');
     }
+
     /** @return Collection<int, Department> */
     public function getAll(): Collection
     {

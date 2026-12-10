@@ -2,20 +2,27 @@
 
 namespace Modules\AnnualTicket\Services;
 
+use Illuminate\Support\Collection;
 use Modules\AnnualTicket\Repositories\MasterDependentRepository;
+use Modules\UserManagement\Models\User;
 
+/**
+ * @phpstan-import-type EmployeeDependentsRow from MasterDependentRepository
+ */
 class MasterDependentService
 {
     private const MAX_ELIGIBLE_AGE = 23;
 
     public function __construct(private MasterDependentRepository $repository) {}
 
+    /** @return Collection<int, EmployeeDependentsRow> */
     public function listGrouped()
     {
         return $this->repository->groupedByEmployee();
     }
 
-    public function travelersFor($user): array
+    /** @return array<string, mixed> */
+    public function travelersFor(User $user): array
     {
         $user->load('employee');
 
@@ -29,16 +36,19 @@ class MasterDependentService
         return ['employee' => ['id' => $user->id, 'name' => $user->name], 'point_of_hire' => $user->employee?->point_of_hire, 'office_location' => $user->employee?->office_location, 'dependents' => $dependents->values()];
     }
 
+    /** @param array<string, mixed> $data */
     public function createForEmployee(array $data): void
     {
         $this->repository->createForEmployee($data['employee_id'], $data['dependents']);
     }
 
+    /** @return Collection<int, \App\Models\User> */
     public function availableEmployees()
     {
         return $this->repository->availableEmployees();
     }
 
+    /** @param array<int, array<string, mixed>> $dependents */
     public function syncForEmployee(int $employeeId, array $dependents): void
     {
         $this->repository->syncForEmployee($employeeId, $dependents);

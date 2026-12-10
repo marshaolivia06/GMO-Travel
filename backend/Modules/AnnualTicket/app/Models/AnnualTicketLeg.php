@@ -26,11 +26,13 @@ class AnnualTicketLeg extends Model
         'reschedule_date' => 'date',
     ];
 
+    /** @return BelongsTo<AnnualTicket, $this> */
     public function ticket(): BelongsTo
     {
         return $this->belongsTo(AnnualTicket::class, 'annual_ticket_id');
     }
 
+    /** @return HasOne<AnnualTicketLegCancellation, $this> */
     public function cancellation(): HasOne
     {
         return $this->hasOne(AnnualTicketLegCancellation::class, 'leg_id');

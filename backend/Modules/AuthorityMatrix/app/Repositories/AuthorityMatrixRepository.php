@@ -51,7 +51,7 @@ class AuthorityMatrixRepository
     }
 
     /**
-     * @param Collection<int, int> $roleIds
+     * @param  Collection<int, int>  $roleIds
      */
     public function findActiveForDocumentTypeAndRequesterRoles(string $documentType, Collection $roleIds): ?AuthorityMatrix
     {
@@ -99,7 +99,7 @@ class AuthorityMatrixRepository
     }
 
     /**
-     * @param Collection<int, int> $roleIds
+     * @param  Collection<int, int>  $roleIds
      * @return array<int, int>
      */
     public function unconstrainedRoleIds(Collection $roleIds): array

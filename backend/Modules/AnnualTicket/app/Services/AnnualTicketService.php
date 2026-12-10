@@ -89,10 +89,10 @@ class AnnualTicketService
     }
 
     /**
-     * @param array<int, array<string, mixed>> $fareReferences
-     * @param array<int, UploadedFile> $attachments
-     * @param array<string, mixed> $booking
-     * @param array<string, mixed> $email
+     * @param  array<int, array<string, mixed>>  $fareReferences
+     * @param  array<int, UploadedFile>  $attachments
+     * @param  array<string, mixed>  $booking
+     * @param  array<string, mixed>  $email
      */
     public function processByGmo(User $user, int $id, ?string $note = null, array $fareReferences = [], array $attachments = [], array $booking = [], ?UploadedFile $eTicket = null, array $email = []): AnnualTicket
     {
@@ -425,7 +425,7 @@ class AnnualTicketService
     }
 
     /**
-     * @param array<int, array<string, string|null>|string> $documents
+     * @param  array<int, array<string, string|null>|string>  $documents
      * @return array<int, array<string, string|null>>
      */
     private function documentPayload(array $documents): array
@@ -439,8 +439,8 @@ class AnnualTicketService
     }
 
     /**
-     * @param array<string, mixed> $email
-     * @param array<int, array<string, string|null>|string> $documentPaths
+     * @param  array<string, mixed>  $email
+     * @param  array<int, array<string, string|null>|string>  $documentPaths
      */
     private function sendBookingEmail(AnnualTicket $ticket, User $user, array $email, array $documentPaths = []): void
     {
@@ -506,7 +506,7 @@ class AnnualTicketService
     }
 
     /**
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      */
     public function create(User $user, array $data, UploadedFile $evidence): AnnualTicket
     {
@@ -527,7 +527,7 @@ class AnnualTicketService
     }
 
     /**
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      */
     public function resubmit(User $user, int $id, array $data, ?UploadedFile $evidence): AnnualTicket
     {

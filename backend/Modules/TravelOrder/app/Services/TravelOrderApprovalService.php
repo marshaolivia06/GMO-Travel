@@ -158,7 +158,7 @@ class TravelOrderApprovalService
         if ($roleName === 'Dept Head') {
             $headId = $this->departmentRepository->headIdById($order->department_id);
 
-            return $headId === null ? new Collection() : $this->userRepository->findByIds([$headId]);
+            return $headId === null ? new Collection : $this->userRepository->findByIds([$headId]);
         }
 
         if ($roleName === 'Div Head') {
@@ -166,7 +166,7 @@ class TravelOrderApprovalService
             $division = $divisionHeadId ? $this->divisionRepository->find($divisionHeadId) : null;
             $divisionHeadUserId = $division?->division_head_id;
 
-            return $divisionHeadUserId === null ? new Collection() : $this->userRepository->findByIds([$divisionHeadUserId]);
+            return $divisionHeadUserId === null ? new Collection : $this->userRepository->findByIds([$divisionHeadUserId]);
         }
 
         return $this->matrixRepository->usersByRoleName($roleName);

@@ -72,6 +72,7 @@ class SectionRepository
             ->where('department_id', $departmentId)
             ->get();
     }
+
     /** @return Collection<int, Section> */
     public function getAll(): Collection
     {

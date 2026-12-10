@@ -10,7 +10,7 @@ use Modules\UserManagement\Models\User;
 class OrganizationalRepository
 {
     /**
-     * @param array<int, int> $roleIds
+     * @param  array<int, int>  $roleIds
      */
     public function activeMatrixFor(array $roleIds, ?string $travelRegion): ?AuthorityMatrix
     {

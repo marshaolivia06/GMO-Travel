@@ -13,6 +13,7 @@ class SectionStaff extends Model
         'user_id',
     ];
 
+    /** @return BelongsTo<Section, $this> */
     public function section(): BelongsTo
     {
         return $this->belongsTo(
@@ -21,6 +22,7 @@ class SectionStaff extends Model
         );
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(

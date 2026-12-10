@@ -18,6 +18,7 @@ class Section extends Model
         'status',
     ];
 
+    /** @return BelongsTo<User, $this> */
     public function sectionHead(): BelongsTo
     {
         return $this->belongsTo(
@@ -26,6 +27,7 @@ class Section extends Model
         );
     }
 
+    /** @return BelongsTo<User, $this> */
     public function supervisor(): BelongsTo
     {
         return $this->belongsTo(
@@ -34,6 +36,7 @@ class Section extends Model
         );
     }
 
+    /** @return HasMany<SectionStaff, $this> */
     public function staff(): HasMany
     {
         return $this->hasMany(
@@ -42,6 +45,7 @@ class Section extends Model
         );
     }
 
+    /** @return BelongsTo<Department, $this> */
     public function department(): BelongsTo
     {
         return $this->belongsTo(

@@ -35,7 +35,7 @@ class MasterEmployeeController extends Controller
             'office_location' => $user->employee?->office_location,
             'bank_name' => $user->employee?->bank_name,
             'bank_account_number' => $user->employee?->bank_account_number,
-            'annual_ticket_eligible' => (bool) ($user->employee?->annual_ticket_eligible ?? false),
+            'annual_ticket_eligible' => (bool) ($user->employee->annual_ticket_eligible ?? false),
         ]);
 
         return response()->json(['data' => $data]);
@@ -66,6 +66,7 @@ class MasterEmployeeController extends Controller
         return response()->json(['message' => 'Employee deleted successfully.']);
     }
 
+    /** @return array<string, mixed> */
     private function validatePayload(Request $request, ?MasterEmployee $existing = null): array
     {
         return $request->validate([

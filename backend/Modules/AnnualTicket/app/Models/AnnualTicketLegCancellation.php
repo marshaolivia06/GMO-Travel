@@ -42,11 +42,13 @@ class AnnualTicketLegCancellation extends Model
         return $this->confirmation_file ? Storage::disk('public')->url($this->confirmation_file) : null;
     }
 
+    /** @return BelongsTo<AnnualTicket, $this> */
     public function request(): BelongsTo
     {
         return $this->belongsTo(AnnualTicket::class, 'request_id');
     }
 
+    /** @return BelongsTo<AnnualTicketLeg, $this> */
     public function leg(): BelongsTo
     {
         return $this->belongsTo(AnnualTicketLeg::class, 'leg_id');

@@ -32,6 +32,7 @@ class AnnualTicketBooking extends Model
         return $this->e_ticket_path ? Storage::disk('public')->url($this->e_ticket_path) : null;
     }
 
+    /** @return BelongsTo<AnnualTicket, $this> */
     public function request(): BelongsTo
     {
         return $this->belongsTo(AnnualTicket::class, 'request_id');
