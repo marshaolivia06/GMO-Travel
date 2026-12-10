@@ -2389,12 +2389,6 @@ parameters:
 			path: Modules/TravelOrder/app/Repositories/TravelOrderRepository.php
 
 		-
-			message: '#^Relation ''matrixStep'' is not found in Modules\\TravelOrder\\Models\\TravelOrder model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: Modules/TravelOrder/app/Repositories/TravelOrderRepository.php
-
-		-
 			message: '#^Method Modules\\TravelOrder\\Services\\MasterRateLimitService\:\:getLimits\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1

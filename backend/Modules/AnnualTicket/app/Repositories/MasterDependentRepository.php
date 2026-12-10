@@ -16,7 +16,26 @@ class MasterDependentRepository
     /** @return Collection<int, EmployeeDependentsRow> */
     public function groupedByEmployee()
     {
-        return MasterDependent::with('employee:id,name')->orderBy('employee_id')->get()->groupBy('employee_id')->map(fn ($items) => ['id' => $items->first()->employee_id, 'name' => $items->first()->employee->name, 'dependents' => $items->map(fn ($d) => ['id' => $d->id, 'name' => $d->name, 'relationship' => $d->relationship, 'dob' => $d->date_of_birth->format('Y-m-d')])->values()])->values();
+        $dependents = MasterDependent::with('employee:id,name')->orderBy('employee_id')->get();
+
+        $rows = [];
+
+        foreach ($dependents->groupBy('employee_id') as $group) {
+            $first = $group->first();
+
+            $rows[] = [
+                'id' => (int) $first->employee_id,
+                'name' => (string) $first->employee->name,
+                'dependents' => $group->map(fn (MasterDependent $dependent) => [
+                    'id' => (int) $dependent->id,
+                    'name' => (string) $dependent->name,
+                    'relationship' => (string) $dependent->relationship,
+                    'dob' => $dependent->date_of_birth->format('Y-m-d'),
+                ])->values(),
+            ];
+        }
+
+        return collect($rows);
     }
 
     /** @param array<int, array<string, mixed>> $dependents */

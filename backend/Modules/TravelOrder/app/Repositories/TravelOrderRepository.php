@@ -3,6 +3,7 @@
 namespace Modules\TravelOrder\Repositories;
 
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Modules\MasterManagement\Models\MasterDivision;
 use Modules\TravelOrder\Models\TravelOrder;
@@ -28,7 +29,7 @@ class TravelOrderRepository
                         $q->where('user_id', $managerId);
 
                         if ($departmentId) {
-                            $q->orWhere(function ($staffQuery) use ($departmentId) {
+                            $q->orWhere(function (Builder $staffQuery) use ($departmentId) {
                                 $staffQuery
                                     ->where('department_id', $departmentId)
                                     ->whereHas('approvals', function ($approvalQuery) {
@@ -59,7 +60,7 @@ class TravelOrderRepository
 
                     $query->where(function ($q) use ($userId, $divisionIds) {
                         $q->where('user_id', $userId)
-                            ->orWhere(function ($approvalQuery) use ($divisionIds) {
+                            ->orWhere(function (Builder $approvalQuery) use ($divisionIds) {
                                 $approvalQuery
                                     ->where('status', 'awaiting_approval')
                                     ->whereHas('approvals', function ($approval) use ($divisionIds) {

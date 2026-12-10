@@ -99,6 +99,10 @@ class ExternalFormRequestController extends Controller
         $path = $request->file('attachment')?->store('external-form-releases', 'public');
         $originalName = $request->file('attachment')?->getClientOriginalName();
 
+        if ($path === false) {
+            throw new \RuntimeException('Failed to store the attachment file.');
+        }
+
         $form = $this->service->release($request->user(), $id, $data, $path, $originalName);
 
         return response()->json([

@@ -148,26 +148,28 @@ class AnnualTicketService
                 if ($bookedByCompany) {
                     $ticketBooking = $ticket->booking ?? new AnnualTicketBooking(['request_id' => $ticket->id]);
 
-                    $ticketBooking->amount_currency = $booking['currency'] ?? 'IDR';
-                    $ticketBooking->amount = $booking['amount'];
-                    $ticketBooking->created_by = $user->id;
+                    $bookingAttributes = [
+                        'amount_currency' => $booking['currency'] ?? 'IDR',
+                        'amount' => $booking['amount'],
+                        'created_by' => $user->id,
+                    ];
 
                     if ($eTicket) {
                         $originalName = $eTicket->getClientOriginalName();
                         $path = $eTicket->store('annual-tickets/e-tickets', 'public');
 
-                        if (! $path) {
+                        if ($path === false) {
                             throw new \RuntimeException('Failed to store the E-Ticket.');
                         }
 
                         $newFiles[] = $path;
                         $newDocuments[] = ['path' => $path, 'name' => $originalName];
-                        $ticketBooking->e_ticket_path = $path;
+                        $bookingAttributes['e_ticket_path'] = $path;
 
                         $this->bookingDocumentRepository->create(['request_id' => $ticket->id, 'file_path' => $path, 'original_name' => $originalName, 'created_by' => $user->id]);
                     }
 
-                    $ticketBooking->save();
+                    $ticketBooking->fill($bookingAttributes)->save();
                 }
 
                 return $ticket->refresh()->load(['legs', 'fareReferences', 'fareReferenceAttachments', 'booking', 'bookingDocuments', 'legCancellations', 'emails']);
@@ -336,23 +338,20 @@ class AnnualTicketService
             if ($confirmationFile) {
                 $newPath = $confirmationFile->store('annual-tickets/cancellations', 'public');
 
-                if (! $newPath) {
+                if ($newPath === false) {
                     throw new \RuntimeException('Failed to store the cancellation confirmation.');
                 }
             }
 
             DB::transaction(function () use ($cancellation, $validated, $refundAmount, $nonRefundableAmount, $newPath, $user) {
-                $cancellation->reason = $validated['reason'];
-                $cancellation->refund_status = $validated['refund_status'];
-                $cancellation->refund_amount = $refundAmount;
-                $cancellation->non_refundable_amount = $nonRefundableAmount;
-                $cancellation->processed_by = $user->id;
-
-                if ($newPath) {
-                    $cancellation->confirmation_file = $newPath;
-                }
-
-                $cancellation->save();
+                $cancellation->fill([
+                    'reason' => $validated['reason'],
+                    'refund_status' => $validated['refund_status'],
+                    'refund_amount' => $refundAmount,
+                    'non_refundable_amount' => $nonRefundableAmount,
+                    'processed_by' => $user->id,
+                    ...($newPath ? ['confirmation_file' => $newPath] : []),
+                ])->save();
             });
         } catch (\Throwable $exception) {
             if ($newPath) {
@@ -521,6 +520,10 @@ class AnnualTicketService
 
         $path = $evidence->store('annual-tickets/evidence', 'public');
 
+        if ($path === false) {
+            throw new \RuntimeException('Failed to store the evidence file.');
+        }
+
         $ticket = $this->repository->create($user, $data, $path, is_array($data['travelers']) ? $data['travelers'] : []);
 
         $this->approvalService->initFlow($ticket);
@@ -537,7 +540,15 @@ class AnnualTicketService
 
         abort_unless($ticket->status === 'revision_required', 422, 'Only tickets that require revision can be resubmitted.');
 
-        $path = $evidence ? $evidence->store('annual-tickets/evidence', 'public') : null;
+        $path = null;
+
+        if ($evidence) {
+            $path = $evidence->store('annual-tickets/evidence', 'public');
+
+            if ($path === false) {
+                throw new \RuntimeException('Failed to store the evidence file.');
+            }
+        }
 
         $ticket = $this->repository->resubmit($ticket, $data, $path, is_array($data['travelers']) ? $data['travelers'] : []);
 

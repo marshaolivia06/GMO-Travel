@@ -98,7 +98,8 @@
             "pestphp/pest-plugin": true,
             "php-http/discovery": true,
             "wikimedia/composer-merge-plugin": true
-        }
+        },
+        "disable-tls": true
     },
     "minimum-stability": "stable",
     "prefer-stable": true
