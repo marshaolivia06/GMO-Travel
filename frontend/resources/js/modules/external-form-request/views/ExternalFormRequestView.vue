@@ -435,6 +435,7 @@ const formatDate = value => value
 function formatDateTime(value) {
   if (!value) return ''
   const date = new Date(value)
+  
   return isNaN(date.getTime()) ? '' : date.toLocaleString('en-GB', { timeZone: 'Asia/Jakarta', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
 }
 
@@ -444,8 +445,10 @@ function buildHistoryRounds(logs) {
     const round = log.round ?? 1
     if (!groups.has(round)) groups.set(round, { round, items: [] })
     const meta = historyChip[log.event] || { text: log.description || log.event, color: 'grey' }
+
     groups.get(round).items.push({ key: log.id, chipText: meta.text, chipColor: meta.color, time: formatDateTime(log.created_at), role: log.role || '-', name: log.causer || '', note: log.note || '', remark: log.remark || '', evidence: log.evidence || '', documents: Array.isArray(log.documents) ? log.documents : [] })
   }
+  
   return [...groups.values()].sort((a, b) => a.round - b.round)
 }
 
@@ -545,14 +548,38 @@ const filteredRows = computed(() => {
   <BrandCard>
     <template #stats>
       <VRow dense>
-        <VCol v-for="tab in statusTabs" :key="tab.value" cols="6" sm="4" lg="3">
-          <VCard :variant="statusTab === tab.value ? 'tonal' : 'outlined'" :color="statusTab === tab.value ? tab.color : undefined" class="pa-3 d-flex align-center cursor-pointer stat-tile h-100" style="gap: 12px" @click="statusTab = tab.value">
-            <VAvatar :color="tab.color" variant="tonal" rounded="lg" size="40">
-              <VIcon :icon="tab.icon" size="20" />
+        <VCol
+          v-for="tab in statusTabs"
+          :key="tab.value"
+          cols="6"
+          sm="4"
+          lg="3"
+        >
+          <VCard
+            :variant="statusTab === tab.value ? 'tonal' : 'outlined'"
+            :color="statusTab === tab.value ? tab.color : undefined"
+            class="pa-3 d-flex align-center cursor-pointer stat-tile h-100"
+            style="gap: 12px"
+            @click="statusTab = tab.value"
+          >
+            <VAvatar
+              :color="tab.color"
+              variant="tonal"
+              rounded="lg"
+              size="40"
+            >
+              <VIcon
+                :icon="tab.icon"
+                size="20"
+              />
             </VAvatar>
             <div>
-              <div class="text-h6 font-weight-bold">{{ tab.count }}</div>
-              <div class="text-caption text-medium-emphasis">{{ tab.title }}</div>
+              <div class="text-h6 font-weight-bold">
+                {{ tab.count }}
+              </div>
+              <div class="text-caption text-medium-emphasis">
+                {{ tab.title }}
+              </div>
             </div>
           </VCard>
         </VCol>
@@ -560,10 +587,23 @@ const filteredRows = computed(() => {
     </template>
 
     <template #action>
-      <VTooltip :disabled="auth.can('external-form-request.create')" location="top">
+      <VTooltip
+        :disabled="auth.can('external-form-request.create')"
+        location="top"
+      >
         <template #activator="{ props: activatorProps }">
-          <span v-bind="activatorProps" class="d-inline-block">
-            <VBtn variant="flat" color="primary" prepend-icon="ri-add-line" :disabled="!auth.can('external-form-request.create')" v-bind="activatorProps" @click="openPickType">New External Form</VBtn>
+          <span
+            v-bind="activatorProps"
+            class="d-inline-block"
+          >
+            <VBtn
+              variant="flat"
+              color="primary"
+              prepend-icon="ri-add-line"
+              :disabled="!auth.can('external-form-request.create')"
+              v-bind="activatorProps"
+              @click="openPickType"
+            >New External Form</VBtn>
           </span>
         </template>
         <span>You do not have permission to create an external form request.</span>
@@ -571,33 +611,138 @@ const filteredRows = computed(() => {
     </template>
 
     <template #search>
-      <VTextField v-model="search" prepend-inner-icon="ri-search-line" placeholder="Search external form..." variant="outlined" density="comfortable" hide-details clearable style="min-width: 260px; max-width: 320px" />
+      <VTextField
+        v-model="search"
+        prepend-inner-icon="ri-search-line"
+        placeholder="Search external form..."
+        variant="outlined"
+        density="comfortable"
+        hide-details
+        clearable
+        style="min-width: 260px; max-width: 320px"
+      />
     </template>
 
-    <VDataTable class="orders-table" :headers="headers" :items="filteredRows" :loading="loading" show-current-page item-value="id" hover no-data-text="No external form requests found.">
-<template #item.action="{ item }">
-        <VBtnGroup density="compact" variant="tonal">
-          <VBtn v-if="item.raw.status === 'draft' || item.raw.status === 'revision_required'" color="green-darken-1" @click="editDraft(item)"><VIcon icon="ri-edit-line" /><VTooltip activator="parent" location="top">Edit</VTooltip></VBtn>
-          <VBtn v-else-if="item.raw.can_approve" color="grey-darken-1" @click="openPdf(item, 'decide')"><VIcon :icon="item.raw.pending_action === 'Review' ? 'ri-eye-line' : 'ri-checkbox-circle-line'" /><VTooltip activator="parent" location="top">{{ item.raw.pending_action === 'Review' ? 'Review' : 'Approval' }}</VTooltip></VBtn>
-          <VBtn v-else-if="item.raw.can_process" color="orange-darken-3" @click="openPdf(item, 'decide')"><VIcon icon="ri-bank-card-line" /><VTooltip activator="parent" location="top">Booking & Payment</VTooltip></VBtn>
-          <VBtn v-else color="grey-darken-1" @click="openPdf(item)"><VIcon icon="ri-eye-line" /><VTooltip activator="parent" location="top">View</VTooltip></VBtn>
-          <VBtn color="blue-grey-darken-1" @click="openHistory(item)"><VIcon icon="ri-history-line" /><VTooltip activator="parent" location="top">History Log</VTooltip></VBtn>
+    <VDataTable
+      class="orders-table"
+      :headers="headers"
+      :items="filteredRows"
+      :loading="loading"
+      show-current-page
+      item-value="id"
+      hover
+      no-data-text="No external form requests found."
+    >
+      <template #item.action="{ item }">
+        <VBtnGroup
+          density="compact"
+          variant="tonal"
+        >
+          <VBtn
+            v-if="item.raw.status === 'draft' || item.raw.status === 'revision_required'"
+            color="green-darken-1"
+            @click="editDraft(item)"
+          >
+            <VIcon icon="ri-edit-line" /><VTooltip
+              activator="parent"
+              location="top"
+            >
+              Edit
+            </VTooltip>
+          </VBtn>
+          <VBtn
+            v-else-if="item.raw.can_approve"
+            color="grey-darken-1"
+            @click="openPdf(item, 'decide')"
+          >
+            <VIcon :icon="item.raw.pending_action === 'Review' ? 'ri-eye-line' : 'ri-checkbox-circle-line'" /><VTooltip
+              activator="parent"
+              location="top"
+            >
+              {{ item.raw.pending_action === 'Review' ? 'Review' : 'Approval' }}
+            </VTooltip>
+          </VBtn>
+          <VBtn
+            v-else-if="item.raw.can_process"
+            color="orange-darken-3"
+            @click="openPdf(item, 'decide')"
+          >
+            <VIcon icon="ri-bank-card-line" /><VTooltip
+              activator="parent"
+              location="top"
+            >
+              Booking & Payment
+            </VTooltip>
+          </VBtn>
+          <VBtn
+            v-else
+            color="grey-darken-1"
+            @click="openPdf(item)"
+          >
+            <VIcon icon="ri-eye-line" /><VTooltip
+              activator="parent"
+              location="top"
+            >
+              View
+            </VTooltip>
+          </VBtn>
+          <VBtn
+            color="blue-grey-darken-1"
+            @click="openHistory(item)"
+          >
+            <VIcon icon="ri-history-line" /><VTooltip
+              activator="parent"
+              location="top"
+            >
+              History Log
+            </VTooltip>
+          </VBtn>
         </VBtnGroup>
       </template>
       <template #item.status="{ item }">
-        <VChip variant="tonal" :color="statusMeta[item.status]?.color || 'primary'" class="text-no-wrap">
-          <VIcon icon="ri-checkbox-blank-circle-fill" size="8" start /> {{ statusMeta[item.status]?.title || item.status }}
+        <VChip
+          variant="tonal"
+          :color="statusMeta[item.status]?.color || 'primary'"
+          class="text-no-wrap"
+        >
+          <VIcon
+            icon="ri-checkbox-blank-circle-fill"
+            size="8"
+            start
+          /> {{ statusMeta[item.status]?.title || item.status }}
         </VChip>
       </template>
       <template #item.type="{ item }">
         <div class="d-flex ga-1 justify-center">
-          <VChip variant="tonal" :color="item.type_color" class="text-no-wrap">{{ item.type }}</VChip>
-          <VChip v-if="item.trip_label" variant="tonal" :color="tripColor" class="text-no-wrap">{{ item.trip_label }}</VChip>
+          <VChip
+            variant="tonal"
+            :color="item.type_color"
+            class="text-no-wrap"
+          >
+            {{ item.type }}
+          </VChip>
+          <VChip
+            v-if="item.trip_label"
+            variant="tonal"
+            :color="tripColor"
+            class="text-no-wrap"
+          >
+            {{ item.trip_label }}
+          </VChip>
         </div>
       </template>
-      <template #item.traveler="{ item }"><span class="text-body-1" style="white-space: pre-line">{{ item.traveler }}</span></template>
-      <template #item.route_hotel="{ item }"><span class="text-body-1">{{ item.route_hotel }}</span></template>
-      <template #item.stay_period="{ item }"><span class="text-body-1 text-no-wrap">{{ item.stay_period }}</span></template>
+      <template #item.traveler="{ item }">
+        <span
+          class="text-body-1"
+          style="white-space: pre-line"
+        >{{ item.traveler }}</span>
+      </template>
+      <template #item.route_hotel="{ item }">
+        <span class="text-body-1">{{ item.route_hotel }}</span>
+      </template>
+      <template #item.stay_period="{ item }">
+        <span class="text-body-1 text-no-wrap">{{ item.stay_period }}</span>
+      </template>
     </VDataTable>
   </BrandCard>
 
@@ -609,11 +754,25 @@ const filteredRows = computed(() => {
     @select="onTypeSelected"
   />
 
-  <AirplaneFerryFormModal v-model="showAirplaneFerryForm" :edit-item="editingItem" @submitted="fetchRequests" @back="backToPickType" />
+  <AirplaneFerryFormModal
+    v-model="showAirplaneFerryForm"
+    :edit-item="editingItem"
+    @submitted="fetchRequests"
+    @back="backToPickType"
+  />
 
-  <HotelReservationFormModal v-model="showHotelReservationForm" :edit-item="editingItem" @submitted="fetchRequests" @back="backToPickType" />
+  <HotelReservationFormModal
+    v-model="showHotelReservationForm"
+    :edit-item="editingItem"
+    @submitted="fetchRequests"
+    @back="backToPickType"
+  />
 
-  <HistoryLogModal v-model="historyDialog" :loading="historyLoading" :rounds="historyRounds" />
+  <HistoryLogModal
+    v-model="historyDialog"
+    :loading="historyLoading"
+    :rounds="historyRounds"
+  />
 
   <GmoReviewModal
     v-model="showGmoReview"
@@ -649,7 +808,7 @@ const filteredRows = computed(() => {
     :pdf-url="pdfUrl"
     :loading="pdfLoading"
     :can-decide="pdfCanDecide"
-    :hide-back="true"
+    hide-back
     :approving="deciding"
     :attachment-url="pdfRow?.raw?.attachment_url || null"
     confirm-text="I confirm that I have reviewed the External Form Request document and agree to proceed with my decision."
@@ -658,20 +817,57 @@ const filteredRows = computed(() => {
     @revision="handleDecision('revision')"
   >
     <template #decide="{ agreed }">
-      <VCardActions v-if="agreed" class="px-8 pb-5 pt-0 justify-end ga-3">
-        <VBtn v-if="!isReleaseFlow" variant="flat" color="warning" @click="openNote('revision')">Revision Required</VBtn>
-        <VBtn v-if="!isReleaseFlow" variant="flat" color="error" @click="openNote('reject')">Rejected</VBtn>
-        <VBtn variant="flat" color="primary" :loading="deciding" @click="handleApproveConfirm">{{ isContinueFlow || isReleaseFlow ? 'Continue' : (isReviewStep ? 'Reviewed' : 'Approve') }}</VBtn>
+      <VCardActions
+        v-if="agreed"
+        class="px-8 pb-5 pt-0 justify-end ga-3"
+      >
+        <VBtn
+          v-if="!isReleaseFlow"
+          variant="flat"
+          color="warning"
+          @click="openNote('revision')"
+        >
+          Revision Required
+        </VBtn>
+        <VBtn
+          v-if="!isReleaseFlow"
+          variant="flat"
+          color="error"
+          @click="openNote('reject')"
+        >
+          Rejected
+        </VBtn>
+        <VBtn
+          variant="flat"
+          color="primary"
+          :loading="deciding"
+          @click="handleApproveConfirm"
+        >
+          {{ isContinueFlow || isReleaseFlow ? 'Continue' : (isReviewStep ? 'Reviewed' : 'Approve') }}
+        </VBtn>
       </VCardActions>
     </template>
     <template #actions>
       <VDivider />
-      <VCardActions v-if="canResend" class="px-8 py-5 justify-end ga-3">
-        <VBtn variant="flat" color="primary" :loading="resending" @click="handleResendEmail">Resend Email</VBtn>
+      <VCardActions
+        v-if="canResend"
+        class="px-8 py-5 justify-end ga-3"
+      >
+        <VBtn
+          variant="flat"
+          color="primary"
+          :loading="resending"
+          @click="handleResendEmail"
+        >
+          Resend Email
+        </VBtn>
       </VCardActions>
     </template>
   </PdfViewerModal>
 
-  <NoteModal v-model="noteDialog" :meta="noteMeta" @submit="handleNoteSubmit" />
-
+  <NoteModal
+    v-model="noteDialog"
+    :meta="noteMeta"
+    @submit="handleNoteSubmit"
+  />
 </template>

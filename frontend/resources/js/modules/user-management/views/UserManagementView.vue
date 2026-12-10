@@ -60,7 +60,7 @@ const hasPermission = permission =>
 const activeTab = ref(
   ['users', 'roles', 'permissions'].includes(route.query.tab)
     ? route.query.tab
-    : 'users'
+    : 'users',
 )
 
 const changeTab = tab => {
@@ -84,6 +84,7 @@ const filteredUsers = computed(() => {
   return users.value.filter(user => {
     const name = user.name?.toLowerCase() || ''
     const email = user.email?.toLowerCase() || ''
+
     const roles = (user.roles || [])
       .map(role => role.name?.toLowerCase() || '')
       .join(' ')
@@ -108,6 +109,7 @@ const filteredRoles = computed(() => {
 
   return roles.value.filter(role => {
     const name = role.name?.toLowerCase() || ''
+
     const permissions = (role.permissions || [])
       .map(permission => permission.name?.toLowerCase() || '')
       .join(' ')
@@ -125,6 +127,7 @@ const fetchRoles = async () => {
 
   try {
     const response = await getRoles()
+
     roles.value = response.data ?? response
   } catch (err) {
     roleError.value = err.message || 'Failed to load roles.'
@@ -174,7 +177,7 @@ const groupedPermissions = computed(() => {
     group.actions.sort(
       (a, b) =>
         PERMISSION_ACTION_ORDER.indexOf(a) -
-        PERMISSION_ACTION_ORDER.indexOf(b)
+        PERMISSION_ACTION_ORDER.indexOf(b),
     )
 
     return group
@@ -203,6 +206,7 @@ const fetchPermissions = async () => {
 
   try {
     const response = await getPermissions()
+
     permissions.value = response.data ?? response
   } catch (err) {
     permissionError.value =
@@ -283,14 +287,16 @@ const deleteSelectedUser = async user => {
   } catch (err) {
     if (err.response?.status === 403) {
       router.push({ name: 'Forbidden' })
+      
       return
     }
 
     toast.error(
-      err.message || 'Failed to delete user.'
+      err.message || 'Failed to delete user.',
     )
   }
 }
+
 const deleteSelectedRole = async role => {
   const confirmed = await confirm({
     title: 'Delete Role',
@@ -308,14 +314,16 @@ const deleteSelectedRole = async role => {
   } catch (err) {
     if (err.response?.status === 403) {
       router.push({ name: 'Forbidden' })
+      
       return
     }
 
     toast.error(
-      err.message || 'Failed to delete role.'
+      err.message || 'Failed to delete role.',
     )
   }
 }
+
 const deleteSelectedPermission = async permission => {
   const confirmed = await confirm({
     title: 'Delete Permission',
@@ -327,22 +335,23 @@ const deleteSelectedPermission = async permission => {
 
   try {
     await Promise.all(
-      (permission.ids || []).map(id => deletePermission(id))
+      (permission.ids || []).map(id => deletePermission(id)),
     )
 
     await fetchPermissions()
 
     toast.success(
-      `"${permission.module}" has been deleted successfully.`
+      `"${permission.module}" has been deleted successfully.`,
     )
   } catch (err) {
     if (err.response?.status === 403) {
       router.push({ name: 'Forbidden' })
+      
       return
     }
 
     toast.error(
-      err.message || 'Failed to delete permission.'
+      err.message || 'Failed to delete permission.',
     )
   }
 }
@@ -360,21 +369,30 @@ onMounted(() => {
       <VBtn
         v-if="activeTab === 'users'"
         variant="flat"
-        color="primary" prepend-icon="ri-add-line" :disabled="!hasPermission('user-management.create')" @click="addUser"
+        color="primary"
+        prepend-icon="ri-add-line"
+        :disabled="!hasPermission('user-management.create')"
+        @click="addUser"
       >
         Add User
       </VBtn>
       <VBtn
         v-if="activeTab === 'roles'"
         variant="flat"
-        color="primary" prepend-icon="ri-add-line" :disabled="!hasPermission('user-management.create')" @click="addRole"
+        color="primary"
+        prepend-icon="ri-add-line"
+        :disabled="!hasPermission('user-management.create')"
+        @click="addRole"
       >
         Add Role
       </VBtn>
       <VBtn
         v-if="activeTab === 'permissions'"
         variant="flat"
-        color="primary" prepend-icon="ri-add-line" :disabled="!hasPermission('user-management.create')" @click="addPermission"
+        color="primary"
+        prepend-icon="ri-add-line"
+        :disabled="!hasPermission('user-management.create')"
+        @click="addPermission"
       >
         Add Permission
       </VBtn>
@@ -382,128 +400,301 @@ onMounted(() => {
 
     <template #search>
       <VTextField
-        v-if="activeTab === 'users'" v-model="userSearch" prepend-inner-icon="ri-search-line" placeholder="Search users..." clearable hide-details
+        v-if="activeTab === 'users'"
+        v-model="userSearch"
+        prepend-inner-icon="ri-search-line"
+        placeholder="Search users..."
+        clearable
+        hide-details
         variant="outlined"
         density="comfortable"
         style="min-width: 260px; max-width: 320px"
       />
       <VTextField
-        v-if="activeTab === 'roles'" v-model="roleSearch" prepend-inner-icon="ri-search-line" placeholder="Search role..." clearable hide-details
+        v-if="activeTab === 'roles'"
+        v-model="roleSearch"
+        prepend-inner-icon="ri-search-line"
+        placeholder="Search role..."
+        clearable
+        hide-details
         variant="outlined"
         density="comfortable"
         style="min-width: 260px; max-width: 320px"
       />
       <VTextField
-        v-if="activeTab === 'permissions'" v-model="permissionSearch" prepend-inner-icon="ri-search-line" placeholder="Search permission..." clearable hide-details
+        v-if="activeTab === 'permissions'"
+        v-model="permissionSearch"
+        prepend-inner-icon="ri-search-line"
+        placeholder="Search permission..."
+        clearable
+        hide-details
         variant="outlined"
         density="comfortable"
         style="min-width: 260px; max-width: 320px"
       />
     </template>
 
-    <VTabs :model-value="activeTab" color="primary" class="px-2" @update:model-value="changeTab">
-      <VTab value="users" prepend-icon="ri-user-line">Users</VTab>
-      <VTab value="roles" prepend-icon="ri-shield-user-line">Roles</VTab>
-      <VTab value="permissions" prepend-icon="ri-key-2-line">Permissions</VTab>
+    <VTabs
+      :model-value="activeTab"
+      color="primary"
+      class="px-2"
+      @update:model-value="changeTab"
+    >
+      <VTab
+        value="users"
+        prepend-icon="ri-user-line"
+      >
+        Users
+      </VTab>
+      <VTab
+        value="roles"
+        prepend-icon="ri-shield-user-line"
+      >
+        Roles
+      </VTab>
+      <VTab
+        value="permissions"
+        prepend-icon="ri-key-2-line"
+      >
+        Permissions
+      </VTab>
     </VTabs>
 
     <VDivider />
 
     <VWindow :model-value="activeTab">
       <VWindowItem value="users">
-          <VAlert v-if="error" type="error" variant="tonal" class="ma-4">{{ error }}</VAlert>
+        <VAlert
+          v-if="error"
+          type="error"
+          variant="tonal"
+          class="ma-4"
+        >
+          {{ error }}
+        </VAlert>
 
-          <VDataTable :headers="[
-  { title: 'Actions', key: 'actions', sortable: false, width: 100 },
-  { title: 'ID', key: 'id', width: 80 },
-  { title: 'Name', key: 'name' },
-  { title: 'Email', key: 'email' },
-  { title: 'Role', key: 'role' },
-  { title: 'Created', key: 'created_at' },
-  { title: 'Updated', key: 'updated_at' },
-]":items="filteredUsers" :loading="loading" item-value="id" density="default" hover>
+        <VDataTable
+          :headers="[
+            { title: 'Actions', key: 'actions', sortable: false, width: 100 },
+            { title: 'ID', key: 'id', width: 80 },
+            { title: 'Name', key: 'name' },
+            { title: 'Email', key: 'email' },
+            { title: 'Role', key: 'role' },
+            { title: 'Created', key: 'created_at' },
+            { title: 'Updated', key: 'updated_at' },
+          ]"
+          :items="filteredUsers"
+          :loading="loading"
+          item-value="id"
+          density="default"
+          hover
+        >
+          <template #item.role="{ item }">
+            <div class="d-flex flex-wrap ga-1">
+              <VChip
+                v-for="role in item.roles || []"
+                :key="role.id || role.name"
+                color="primary"
+                size="small"
+                variant="tonal"
+              >
+                {{ role.name }}
+              </VChip>
+              <span v-if="!item.roles?.length">-</span>
+            </div>
+          </template>
 
-  <template #item.role="{ item }">
-    <div class="d-flex flex-wrap ga-1">
-      <VChip v-for="role in item.roles || []" :key="role.id || role.name" color="primary" size="small" variant="tonal">{{ role.name }}</VChip>
-      <span v-if="!item.roles?.length">-</span>
-    </div>
-  </template>
+          <template #item.created_at="{ item }">
+            {{ formatDate(item.created_at) }}
+          </template>
+          <template #item.updated_at="{ item }">
+            {{ formatDate(item.updated_at) }}
+          </template>
 
-  <template #item.created_at="{ item }">{{ formatDate(item.created_at) }}</template>
-  <template #item.updated_at="{ item }">{{ formatDate(item.updated_at) }}</template>
-
-  <template #item.actions="{ item }">
-    <div class="d-flex align-center ga-1 flex-nowrap">
-      <VBtn icon="ri-edit-line" size="small" variant="text" color="primary" :disabled="!hasPermission('user-management.update')" @click="openEditUser(item)" />
-      <VBtn icon="ri-delete-bin-line" size="small" variant="text" color="error" :disabled="!hasPermission('user-management.delete')" @click="deleteSelectedUser(item)" />
-    </div>
-  </template>
-</VDataTable>
+          <template #item.actions="{ item }">
+            <div class="d-flex align-center ga-1 flex-nowrap">
+              <VBtn
+                icon="ri-edit-line"
+                size="small"
+                variant="text"
+                color="primary"
+                :disabled="!hasPermission('user-management.update')"
+                @click="openEditUser(item)"
+              />
+              <VBtn
+                icon="ri-delete-bin-line"
+                size="small"
+                variant="text"
+                color="error"
+                :disabled="!hasPermission('user-management.delete')"
+                @click="deleteSelectedUser(item)"
+              />
+            </div>
+          </template>
+        </VDataTable>
       </VWindowItem>
 
       <VWindowItem value="roles">
-          <VAlert v-if="roleError" type="error" variant="tonal" class="ma-4">{{ roleError }}</VAlert>
+        <VAlert
+          v-if="roleError"
+          type="error"
+          variant="tonal"
+          class="ma-4"
+        >
+          {{ roleError }}
+        </VAlert>
 
-          <VDataTable :headers="[
-  { title: 'Actions', key: 'actions', sortable: false, width: 100 },
-  { title: 'ID', key: 'id', width: 80 },
-  { title: 'Name', key: 'name' },
-  { title: 'Created', key: 'created_at' },
-  { title: 'Updated', key: 'updated_at' },
-]":items="filteredRoles" :loading="roleLoading" item-value="id" density="default" hover>
+        <VDataTable
+          :headers="[
+            { title: 'Actions', key: 'actions', sortable: false, width: 100 },
+            { title: 'ID', key: 'id', width: 80 },
+            { title: 'Name', key: 'name' },
+            { title: 'Created', key: 'created_at' },
+            { title: 'Updated', key: 'updated_at' },
+          ]"
+          :items="filteredRoles"
+          :loading="roleLoading"
+          item-value="id"
+          density="default"
+          hover
+        >
+          <template #item.created_at="{ item }">
+            {{ formatDate(item.created_at) }}
+          </template>
+          <template #item.updated_at="{ item }">
+            {{ formatDate(item.updated_at) }}
+          </template>
 
-  <template #item.created_at="{ item }">{{ formatDate(item.created_at) }}</template>
-  <template #item.updated_at="{ item }">{{ formatDate(item.updated_at) }}</template>
-
-  <template #item.actions="{ item }">
-    <div class="d-flex align-center ga-1 flex-nowrap">
-      <VBtn icon="ri-edit-line" size="small" variant="text" color="primary" :disabled="!hasPermission('user-management.update')" @click="openEditRole(item)" />
-      <VBtn icon="ri-delete-bin-line" size="small" variant="text" color="error" :disabled="!hasPermission('user-management.delete')" @click="deleteSelectedRole(item)" />
-    </div>
-  </template>
-</VDataTable>
+          <template #item.actions="{ item }">
+            <div class="d-flex align-center ga-1 flex-nowrap">
+              <VBtn
+                icon="ri-edit-line"
+                size="small"
+                variant="text"
+                color="primary"
+                :disabled="!hasPermission('user-management.update')"
+                @click="openEditRole(item)"
+              />
+              <VBtn
+                icon="ri-delete-bin-line"
+                size="small"
+                variant="text"
+                color="error"
+                :disabled="!hasPermission('user-management.delete')"
+                @click="deleteSelectedRole(item)"
+              />
+            </div>
+          </template>
+        </VDataTable>
       </VWindowItem>
 
       <VWindowItem value="permissions">
-          <VAlert v-if="permissionError" type="error" variant="tonal" class="ma-4">{{ permissionError }}</VAlert>
+        <VAlert
+          v-if="permissionError"
+          type="error"
+          variant="tonal"
+          class="ma-4"
+        >
+          {{ permissionError }}
+        </VAlert>
 
-          <VDataTable :headers="[
-  { title: 'Actions', key: 'actions', sortable: false, width: 100 },
-  { title: 'ID', key: 'id', width: 80 },
-  { title: 'Module', key: 'module' },
-  { title: 'Permissions', key: 'permissions' },
-  { title: 'Created', key: 'created_at' },
-  { title: 'Updated', key: 'updated_at' },
-]" :items="filteredPermissions" :loading="permissionLoading" item-value="module" density="default" hover>
+        <VDataTable
+          :headers="[
+            { title: 'Actions', key: 'actions', sortable: false, width: 100 },
+            { title: 'ID', key: 'id', width: 80 },
+            { title: 'Module', key: 'module' },
+            { title: 'Permissions', key: 'permissions' },
+            { title: 'Created', key: 'created_at' },
+            { title: 'Updated', key: 'updated_at' },
+          ]"
+          :items="filteredPermissions"
+          :loading="permissionLoading"
+          item-value="module"
+          density="default"
+          hover
+        >
+          <template #item.id="{ item }">
+            {{ item.items?.[0]?.id || '-' }}
+          </template>
 
-  <template #item.id="{ item }">{{ item.items?.[0]?.id || '-' }}</template>
+          <template #item.permissions="{ item }">
+            <div class="d-flex flex-wrap ga-1">
+              <VChip
+                v-for="action in item.actions"
+                :key="action"
+                :color="action === 'view' ? 'primary' : action === 'create' ? 'success' : action === 'update' ? 'warning' : action === 'delete' ? 'error' : 'purple'"
+                size="small"
+                variant="tonal"
+              >
+                {{ action }}
+              </VChip>
+              <span v-if="!item.actions?.length">-</span>
+            </div>
+          </template>
 
-  <template #item.permissions="{ item }">
-    <div class="d-flex flex-wrap ga-1">
-      <VChip v-for="action in item.actions" :key="action" :color="action === 'view' ? 'primary' : action === 'create' ? 'success' : action === 'update' ? 'warning' : action === 'delete' ? 'error' : 'purple'" size="small" variant="tonal">{{ action }}</VChip>
-      <span v-if="!item.actions?.length">-</span>
-    </div>
-  </template>
+          <template #item.created_at="{ item }">
+            {{ formatDate(item.items?.[0]?.created_at) }}
+          </template>
+          <template #item.updated_at="{ item }">
+            {{ formatDate(item.items?.[0]?.updated_at) }}
+          </template>
 
-  <template #item.created_at="{ item }">{{ formatDate(item.items?.[0]?.created_at) }}</template>
-  <template #item.updated_at="{ item }">{{ formatDate(item.items?.[0]?.updated_at) }}</template>
-
-  <template #item.actions="{ item }">
-    <div class="d-flex align-center ga-1 flex-nowrap">
-      <VBtn icon="ri-edit-line" size="small" variant="text" color="primary" :disabled="!hasPermission('user-management.update')" @click="openEditPermission(item)" />
-      <VBtn icon="ri-delete-bin-line" size="small" variant="text" color="error" :disabled="!hasPermission('user-management.delete')" @click="deleteSelectedPermission(item)" />
-    </div>
-  </template>
-</VDataTable>
+          <template #item.actions="{ item }">
+            <div class="d-flex align-center ga-1 flex-nowrap">
+              <VBtn
+                icon="ri-edit-line"
+                size="small"
+                variant="text"
+                color="primary"
+                :disabled="!hasPermission('user-management.update')"
+                @click="openEditPermission(item)"
+              />
+              <VBtn
+                icon="ri-delete-bin-line"
+                size="small"
+                variant="text"
+                color="error"
+                :disabled="!hasPermission('user-management.delete')"
+                @click="deleteSelectedPermission(item)"
+              />
+            </div>
+          </template>
+        </VDataTable>
       </VWindowItem>
     </VWindow>
   </BrandCard>
 
-  <AddUser v-if="showAddUser" @close="showAddUser = false" @created="fetchUsers" />
-  <EditUser v-if="showEditUser && selectedUser" :user="selectedUser" @close="showEditUser = false" @updated="fetchUsers" />
-  <AddRole v-if="showAddRole" @close="showAddRole = false" @created="fetchRoles" />
-  <EditRole v-if="showEditRole && selectedRole" :role="selectedRole" @close="showEditRole = false" @updated="fetchRoles" />
-  <AddPermission v-if="showAddPermission" @close="showAddPermission = false" @created="fetchPermissions" />
-  <EditPermission v-if="showEditPermission && selectedPermission" :permission="selectedPermission" @close="showEditPermission = false" @updated="fetchPermissions" />
+  <AddUser
+    v-if="showAddUser"
+    @close="showAddUser = false"
+    @created="fetchUsers"
+  />
+  <EditUser
+    v-if="showEditUser && selectedUser"
+    :user="selectedUser"
+    @close="showEditUser = false"
+    @updated="fetchUsers"
+  />
+  <AddRole
+    v-if="showAddRole"
+    @close="showAddRole = false"
+    @created="fetchRoles"
+  />
+  <EditRole
+    v-if="showEditRole && selectedRole"
+    :role="selectedRole"
+    @close="showEditRole = false"
+    @updated="fetchRoles"
+  />
+  <AddPermission
+    v-if="showAddPermission"
+    @close="showAddPermission = false"
+    @created="fetchPermissions"
+  />
+  <EditPermission
+    v-if="showEditPermission && selectedPermission"
+    :permission="selectedPermission"
+    @close="showEditPermission = false"
+    @updated="fetchPermissions"
+  />
 </template>

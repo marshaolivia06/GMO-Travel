@@ -20,7 +20,9 @@ export const hexToRgb = hex => {
  */
 export const rgbaToHex = (rgba, forceRemoveAlpha = false) => {
   return (`#${rgba
-    .replace(/^rgba?\(|\s+|\)$/g, '') // Get's rgba / rgb string values
+    .replace(/^rgba?\(/, '') // Get's rgba / rgb string values
+    .replace(/\s+/g, '') // Removes whitespace
+    .replace(/\)$/, '') // Removes closing paren
     .split(',') // splits them at ","
     .filter((string, index) => !forceRemoveAlpha || index !== 3)
     .map(string => Number.parseFloat(string)) // Converts them to numbers

@@ -22,6 +22,7 @@ export const useDepartmentStore = defineStore('masterManagement/department', () 
 
     try {
       const response = await getDepartments()
+
       departments.value = response.data ?? response
     } catch (err) {
       error.value = err.response?.data?.message || err.message || 'Failed to load departments.'
@@ -35,6 +36,7 @@ export const useDepartmentStore = defineStore('masterManagement/department', () 
 
     try {
       const response = await getDepartmentOptions()
+
       options.value = response.data ?? response
     } finally {
       optionsLoading.value = false

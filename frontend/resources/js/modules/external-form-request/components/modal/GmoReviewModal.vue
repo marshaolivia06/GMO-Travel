@@ -20,6 +20,7 @@ const emit = defineEmits(['update:modelValue', 'back', 'submit'])
 const isRelease = computed(() => props.mode === 'release')
 
 const blankTrip = () => ({ operator: '', flight_vessel_no: '', atd: '', ata: '', booking_code: '' })
+
 const blank = () => ({
   div_head_id: null,
   departure: blankTrip(),
@@ -29,6 +30,7 @@ const blank = () => ({
   reservation_no: '',
   email: { to: '', cc: '', subject: '', message: '' },
 })
+
 const form = ref(blank())
 const attachment = ref(null)
 const divHeadError = ref('')
@@ -39,6 +41,7 @@ const isRoundTrip = computed(() => !!props.returnDate)
 const trips = computed(() => {
   const list = [{ key: 'departure', title: 'Departure Trip', dateLabel: 'Departure Travel Date', date: props.departureDate }]
   if (isRoundTrip.value) list.push({ key: 'return', title: 'Return Trip', dateLabel: 'Return Travel Date', date: props.returnDate })
+  
   return list
 })
 
@@ -48,9 +51,11 @@ watch(() => props.modelValue, open => {
   if (!open) return
 
   const p = props.prefill ?? {}
+
   const trip = key => {
     const t = blankTrip()
     const src = p[key] ?? {}
+
     t.operator = src.operator ?? ''
     t.flight_vessel_no = src.flight_vessel_no ?? ''
     t.atd = toInputDateTime(src.atd)
@@ -103,6 +108,7 @@ const toDateTime = v => v.replace('T', ' ')
 
 function submitRelease() {
   const e = form.value.email
+
   const payload = {
     email: { to: e.to.trim(), cc: e.cc.trim(), subject: e.subject.trim(), message: e.message.trim() },
     attachment: attachment.value,
@@ -114,6 +120,7 @@ function submitRelease() {
     payload.reservation_confirmation_no = form.value.reservation_no.trim()
   } else {
     const d = form.value.departure
+
     payload.operator = d.operator.trim()
     payload.flight_vessel_no = d.flight_vessel_no.trim()
     payload.departure_atd = toDateTime(d.atd)
@@ -122,6 +129,7 @@ function submitRelease() {
 
     if (isRoundTrip.value) {
       const r = form.value.return
+
       payload.return_operator = r.operator.trim()
       payload.return_flight_vessel_no = r.flight_vessel_no.trim()
       payload.return_atd = toDateTime(r.atd)
@@ -153,6 +161,7 @@ function onSubmit() {
   }
 
   const d = form.value.departure
+
   const payload = {
     div_head_id: form.value.div_head_id,
     operator: d.operator.trim(),
@@ -163,6 +172,7 @@ function onSubmit() {
 
   if (isRoundTrip.value) {
     const r = form.value.return
+
     Object.assign(payload, {
       return_operator: r.operator.trim(),
       return_flight_vessel_no: r.flight_vessel_no.trim(),
@@ -176,24 +186,45 @@ function onSubmit() {
 </script>
 
 <template>
-  <VDialog :model-value="modelValue" max-width="800" scrollable @update:model-value="emit('update:modelValue', $event)">
+  <VDialog
+    :model-value="modelValue"
+    max-width="800"
+    scrollable
+    @update:model-value="emit('update:modelValue', $event)"
+  >
     <VCard rounded="lg">
       <VCardItem class="px-4 pt-4 pb-0">
         <div class="d-flex align-start ga-1">
-          <VBtn icon="ri-arrow-left-line" size="small" variant="text" @click="emit('back')" />
+          <VBtn
+            icon="ri-arrow-left-line"
+            size="small"
+            variant="text"
+            @click="emit('back')"
+          />
           <div>
-            <VCardTitle class="pa-0 text-subtitle-1 font-weight-bold">{{ isRelease ? 'Booking & Payment' : 'GMO Review' }}</VCardTitle>
-            <VCardSubtitle class="text-body-2 text-medium-emphasis">{{ isRelease ? 'Verify details, complete booking info and release to the requester.' : 'Assign Div Head and fill the GMO travel detail for this trip.' }}</VCardSubtitle>
+            <VCardTitle class="pa-0 text-subtitle-1 font-weight-bold">
+              {{ isRelease ? 'Booking & Payment' : 'GMO Review' }}
+            </VCardTitle>
+            <VCardSubtitle class="text-body-2 text-medium-emphasis">
+              {{ isRelease ? 'Verify details, complete booking info and release to the requester.' : 'Assign Div Head and fill the GMO travel detail for this trip.' }}
+            </VCardSubtitle>
           </div>
         </div>
         <template #append>
-          <VBtn icon="ri-close-line" size="small" variant="text" @click="emit('update:modelValue', false)" />
+          <VBtn
+            icon="ri-close-line"
+            size="small"
+            variant="text"
+            @click="emit('update:modelValue', false)"
+          />
         </template>
       </VCardItem>
 
       <VCardText class="px-6 py-5">
         <template v-if="!isRelease">
-          <div class="text-caption text-medium-emphasis mb-1">Div Head <span class="text-error"></span></div>
+          <div class="text-caption text-medium-emphasis mb-1">
+            Div Head <span class="text-error" />
+          </div>
           <VAutocomplete
             v-model="form.div_head_id"
             :items="divHeadItems"
@@ -209,11 +240,25 @@ function onSubmit() {
         </template>
 
         <template v-if="!isRelease">
-          <VCard variant="outlined" rounded="lg" class="mt-5">
+          <VCard
+            variant="outlined"
+            rounded="lg"
+            class="mt-5"
+          >
             <VCardItem class="py-3">
               <div class="d-flex align-center justify-space-between">
-                <div class="text-subtitle-1 font-weight-bold">{{ isHotel ? 'GMO Review & Reservation Detail' : 'GMO Travel Detail' }}</div>
-                <VChip v-if="isRoundTrip && !isHotel" size="x-small" color="primary" variant="tonal" label>ROUND-TRIP</VChip>
+                <div class="text-subtitle-1 font-weight-bold">
+                  {{ isHotel ? 'GMO Review & Reservation Detail' : 'GMO Travel Detail' }}
+                </div>
+                <VChip
+                  v-if="isRoundTrip && !isHotel"
+                  size="x-small"
+                  color="primary"
+                  variant="tonal"
+                  label
+                >
+                  ROUND-TRIP
+                </VChip>
               </div>
             </VCardItem>
 
@@ -221,60 +266,172 @@ function onSubmit() {
 
             <VCardText>
               <template v-if="isHotel">
-                <div class="text-overline font-weight-bold mb-3">Hotel Reservation</div>
+                <div class="text-overline font-weight-bold mb-3">
+                  Hotel Reservation
+                </div>
 
                 <VRow dense>
-                  <VCol cols="12" md="6">
-                    <div class="text-caption font-weight-bold mb-1">Check In Date</div>
-                    <VTextField :model-value="checkInDate" placeholder="-" variant="outlined" density="comfortable" bg-color="grey-lighten-4" disabled hide-details="auto" />
+                  <VCol
+                    cols="12"
+                    md="6"
+                  >
+                    <div class="text-caption font-weight-bold mb-1">
+                      Check In Date
+                    </div>
+                    <VTextField
+                      :model-value="checkInDate"
+                      placeholder="-"
+                      variant="outlined"
+                      density="comfortable"
+                      bg-color="grey-lighten-4"
+                      disabled
+                      hide-details="auto"
+                    />
                   </VCol>
 
-                  <VCol cols="12" md="6">
-                    <div class="text-caption font-weight-bold mb-1">Check Out Date</div>
-                    <VTextField :model-value="checkOutDate" placeholder="-" variant="outlined" density="comfortable" bg-color="grey-lighten-4" disabled hide-details="auto" />
+                  <VCol
+                    cols="12"
+                    md="6"
+                  >
+                    <div class="text-caption font-weight-bold mb-1">
+                      Check Out Date
+                    </div>
+                    <VTextField
+                      :model-value="checkOutDate"
+                      placeholder="-"
+                      variant="outlined"
+                      density="comfortable"
+                      bg-color="grey-lighten-4"
+                      disabled
+                      hide-details="auto"
+                    />
                   </VCol>
 
-                  <VCol cols="12" md="6">
-                    <div class="text-caption text-medium-emphasis font-weight-bold mb-1">Hotel</div>
-                    <VTextField v-model="form.hotel" placeholder="e.g. Harris Batam Center" variant="outlined" density="comfortable" hide-details="auto" />
+                  <VCol
+                    cols="12"
+                    md="6"
+                  >
+                    <div class="text-caption text-medium-emphasis font-weight-bold mb-1">
+                      Hotel
+                    </div>
+                    <VTextField
+                      v-model="form.hotel"
+                      placeholder="e.g. Harris Batam Center"
+                      variant="outlined"
+                      density="comfortable"
+                      hide-details="auto"
+                    />
                   </VCol>
 
-                  <VCol cols="12" md="6">
-                    <div class="text-caption text-medium-emphasis font-weight-bold mb-1">Room Type</div>
-                    <VTextField v-model="form.room_type" placeholder="e.g. Deluxe Twin" variant="outlined" density="comfortable" hide-details="auto" />
+                  <VCol
+                    cols="12"
+                    md="6"
+                  >
+                    <div class="text-caption text-medium-emphasis font-weight-bold mb-1">
+                      Room Type
+                    </div>
+                    <VTextField
+                      v-model="form.room_type"
+                      placeholder="e.g. Deluxe Twin"
+                      variant="outlined"
+                      density="comfortable"
+                      hide-details="auto"
+                    />
                   </VCol>
                 </VRow>
               </template>
 
               <template v-else>
-                <template v-for="(t, i) in trips" :key="t.key">
+                <template
+                  v-for="(t, i) in trips"
+                  :key="t.key"
+                >
                   <div :class="{ 'mt-4': i > 0 }">
-                    <div class="text-overline font-weight-bold mb-3">{{ t.title }}</div>
+                    <div class="text-overline font-weight-bold mb-3">
+                      {{ t.title }}
+                    </div>
 
                     <VRow dense>
-                      <VCol cols="12" md="6">
-                        <div class="text-caption text-medium-emphasis font-weight-bold mb-1">{{ t.dateLabel }}</div>
-                        <VTextField :model-value="t.date" placeholder="-" variant="outlined" density="comfortable" bg-color="grey-lighten-4" disabled hide-details="auto" />
+                      <VCol
+                        cols="12"
+                        md="6"
+                      >
+                        <div class="text-caption text-medium-emphasis font-weight-bold mb-1">
+                          {{ t.dateLabel }}
+                        </div>
+                        <VTextField
+                          :model-value="t.date"
+                          placeholder="-"
+                          variant="outlined"
+                          density="comfortable"
+                          bg-color="grey-lighten-4"
+                          disabled
+                          hide-details="auto"
+                        />
                       </VCol>
 
-                      <VCol cols="12" md="6">
-                        <div class="text-caption text-medium-emphasis font-weight-bold mb-1">Airline / Ferry Operator</div>
-                        <VTextField v-model="form[t.key].operator" placeholder="Garuda Indonesia / Batam Fast Ferry" variant="outlined" density="comfortable" hide-details="auto" />
+                      <VCol
+                        cols="12"
+                        md="6"
+                      >
+                        <div class="text-caption text-medium-emphasis font-weight-bold mb-1">
+                          Airline / Ferry Operator
+                        </div>
+                        <VTextField
+                          v-model="form[t.key].operator"
+                          placeholder="Garuda Indonesia / Batam Fast Ferry"
+                          variant="outlined"
+                          density="comfortable"
+                          hide-details="auto"
+                        />
                       </VCol>
 
-                      <VCol cols="12" md="6">
-                        <div class="text-caption text-medium-emphasis font-weight-bold mb-1">Flight / Vessel Number</div>
-                        <VTextField v-model="form[t.key].flight_vessel_no" placeholder="Garuda - GA 154" variant="outlined" density="comfortable" hide-details="auto" />
+                      <VCol
+                        cols="12"
+                        md="6"
+                      >
+                        <div class="text-caption text-medium-emphasis font-weight-bold mb-1">
+                          Flight / Vessel Number
+                        </div>
+                        <VTextField
+                          v-model="form[t.key].flight_vessel_no"
+                          placeholder="Garuda - GA 154"
+                          variant="outlined"
+                          density="comfortable"
+                          hide-details="auto"
+                        />
                       </VCol>
 
-                      <VCol cols="12" md="6">
-                        <div class="text-caption text-medium-emphasis font-weight-bold mb-1">Departure Time (ATD)</div>
-                        <VTextField v-model="form[t.key].atd" type="datetime-local" variant="outlined" density="comfortable" hide-details="auto" />
+                      <VCol
+                        cols="12"
+                        md="6"
+                      >
+                        <div class="text-caption text-medium-emphasis font-weight-bold mb-1">
+                          Departure Time (ATD)
+                        </div>
+                        <VTextField
+                          v-model="form[t.key].atd"
+                          type="datetime-local"
+                          variant="outlined"
+                          density="comfortable"
+                          hide-details="auto"
+                        />
                       </VCol>
 
-                      <VCol cols="12" md="6">
-                        <div class="text-caption text-medium-emphasis font-weight-bold mb-1">Arrival Time (ATA)</div>
-                        <VTextField v-model="form[t.key].ata" type="datetime-local" variant="outlined" density="comfortable" hide-details="auto" />
+                      <VCol
+                        cols="12"
+                        md="6"
+                      >
+                        <div class="text-caption text-medium-emphasis font-weight-bold mb-1">
+                          Arrival Time (ATA)
+                        </div>
+                        <VTextField
+                          v-model="form[t.key].ata"
+                          type="datetime-local"
+                          variant="outlined"
+                          density="comfortable"
+                          hide-details="auto"
+                        />
                       </VCol>
                     </VRow>
                   </div>
@@ -286,70 +443,204 @@ function onSubmit() {
 
         <template v-else>
           <template v-if="isHotel">
-            <div class="text-overline font-weight-bold mb-3">Hotel Reservation</div>
+            <div class="text-overline font-weight-bold mb-3">
+              Hotel Reservation
+            </div>
 
             <VRow dense>
-              <VCol cols="12" md="6">
-                <div class="text-caption text-medium-emphasis font-weight-bold mb-1">Check In Date</div>
-                <VTextField :model-value="checkInDate" placeholder="-" variant="outlined" density="comfortable" bg-color="grey-lighten-4" disabled hide-details="auto" />
+              <VCol
+                cols="12"
+                md="6"
+              >
+                <div class="text-caption text-medium-emphasis font-weight-bold mb-1">
+                  Check In Date
+                </div>
+                <VTextField
+                  :model-value="checkInDate"
+                  placeholder="-"
+                  variant="outlined"
+                  density="comfortable"
+                  bg-color="grey-lighten-4"
+                  disabled
+                  hide-details="auto"
+                />
               </VCol>
 
-              <VCol cols="12" md="6">
-                <div class="text-caption text-medium-emphasis font-weight-bold mb-1">Check Out Date</div>
-                <VTextField :model-value="checkOutDate" placeholder="-" variant="outlined" density="comfortable" bg-color="grey-lighten-4" disabled hide-details="auto" />
+              <VCol
+                cols="12"
+                md="6"
+              >
+                <div class="text-caption text-medium-emphasis font-weight-bold mb-1">
+                  Check Out Date
+                </div>
+                <VTextField
+                  :model-value="checkOutDate"
+                  placeholder="-"
+                  variant="outlined"
+                  density="comfortable"
+                  bg-color="grey-lighten-4"
+                  disabled
+                  hide-details="auto"
+                />
               </VCol>
 
-              <VCol cols="12" md="6">
-                <div class="text-caption text-medium-emphasis font-weight-bold mb-1">Hotel</div>
-                <VTextField v-model="form.hotel" placeholder="e.g. Harris Batam Center" variant="outlined" density="comfortable" hide-details="auto" />
+              <VCol
+                cols="12"
+                md="6"
+              >
+                <div class="text-caption text-medium-emphasis font-weight-bold mb-1">
+                  Hotel
+                </div>
+                <VTextField
+                  v-model="form.hotel"
+                  placeholder="e.g. Harris Batam Center"
+                  variant="outlined"
+                  density="comfortable"
+                  hide-details="auto"
+                />
               </VCol>
 
-              <VCol cols="12" md="6">
-                <div class="text-caption text-medium-emphasis font-weight-bold mb-1">Room Type</div>
-                <VTextField v-model="form.room_type" placeholder="e.g. Deluxe Twin" variant="outlined" density="comfortable" hide-details="auto" />
+              <VCol
+                cols="12"
+                md="6"
+              >
+                <div class="text-caption text-medium-emphasis font-weight-bold mb-1">
+                  Room Type
+                </div>
+                <VTextField
+                  v-model="form.room_type"
+                  placeholder="e.g. Deluxe Twin"
+                  variant="outlined"
+                  density="comfortable"
+                  hide-details="auto"
+                />
               </VCol>
 
-              <VCol cols="12" md="6">
-                <div class="text-caption text-medium-emphasis font-weight-bold mb-1">Reservation / Confirmation Number <span class="text-error"></span></div>
-                <VTextField v-model="form.reservation_no" placeholder="e.g. HRES-2026-001234" variant="outlined" density="comfortable" hide-details="auto" />
+              <VCol
+                cols="12"
+                md="6"
+              >
+                <div class="text-caption text-medium-emphasis font-weight-bold mb-1">
+                  Reservation / Confirmation Number <span class="text-error" />
+                </div>
+                <VTextField
+                  v-model="form.reservation_no"
+                  placeholder="e.g. HRES-2026-001234"
+                  variant="outlined"
+                  density="comfortable"
+                  hide-details="auto"
+                />
               </VCol>
             </VRow>
           </template>
 
           <template v-else>
-            <template v-for="(t, i) in trips" :key="t.key">
+            <template
+              v-for="(t, i) in trips"
+              :key="t.key"
+            >
               <div :class="{ 'mt-4': i > 0 }">
-                <div class="text-overline font-weight-bold mb-3">{{ t.title }}</div>
+                <div class="text-overline font-weight-bold mb-3">
+                  {{ t.title }}
+                </div>
 
                 <VRow dense>
-                  <VCol cols="12" md="6">
-                    <div class="text-caption text-medium-emphasis font-weight-bold mb-1">{{ t.dateLabel }}</div>
-                    <VTextField :model-value="t.date" placeholder="-" variant="outlined" density="comfortable" bg-color="grey-lighten-4" disabled hide-details="auto" />
+                  <VCol
+                    cols="12"
+                    md="6"
+                  >
+                    <div class="text-caption text-medium-emphasis font-weight-bold mb-1">
+                      {{ t.dateLabel }}
+                    </div>
+                    <VTextField
+                      :model-value="t.date"
+                      placeholder="-"
+                      variant="outlined"
+                      density="comfortable"
+                      bg-color="grey-lighten-4"
+                      disabled
+                      hide-details="auto"
+                    />
                   </VCol>
 
-                  <VCol cols="12" md="6">
-                    <div class="text-caption text-medium-emphasis font-weight-bold mb-1">Airline / Ferry Operator</div>
-                    <VTextField v-model="form[t.key].operator" placeholder="Garuda Indonesia / Batam Fast Ferry" variant="outlined" density="comfortable" hide-details="auto" />
+                  <VCol
+                    cols="12"
+                    md="6"
+                  >
+                    <div class="text-caption text-medium-emphasis font-weight-bold mb-1">
+                      Airline / Ferry Operator
+                    </div>
+                    <VTextField
+                      v-model="form[t.key].operator"
+                      placeholder="Garuda Indonesia / Batam Fast Ferry"
+                      variant="outlined"
+                      density="comfortable"
+                      hide-details="auto"
+                    />
                   </VCol>
 
-                  <VCol cols="12" md="6">
-                    <div class="text-caption text-medium-emphasis font-weight-bold mb-1">Flight / Vessel Number</div>
-                    <VTextField v-model="form[t.key].flight_vessel_no" placeholder="Garuda - GA 154" variant="outlined" density="comfortable" hide-details="auto" />
+                  <VCol
+                    cols="12"
+                    md="6"
+                  >
+                    <div class="text-caption text-medium-emphasis font-weight-bold mb-1">
+                      Flight / Vessel Number
+                    </div>
+                    <VTextField
+                      v-model="form[t.key].flight_vessel_no"
+                      placeholder="Garuda - GA 154"
+                      variant="outlined"
+                      density="comfortable"
+                      hide-details="auto"
+                    />
                   </VCol>
 
-                  <VCol cols="12" md="6">
-                    <div class="text-caption text-medium-emphasis font-weight-bold mb-1">Booking Code <span class="text-error"></span></div>
-                    <VTextField v-model="form[t.key].booking_code" placeholder="e.g. GA-154K / BTF-771" variant="outlined" density="comfortable" hide-details="auto" />
+                  <VCol
+                    cols="12"
+                    md="6"
+                  >
+                    <div class="text-caption text-medium-emphasis font-weight-bold mb-1">
+                      Booking Code <span class="text-error" />
+                    </div>
+                    <VTextField
+                      v-model="form[t.key].booking_code"
+                      placeholder="e.g. GA-154K / BTF-771"
+                      variant="outlined"
+                      density="comfortable"
+                      hide-details="auto"
+                    />
                   </VCol>
 
-                  <VCol cols="12" md="6">
-                    <div class="text-caption text-medium-emphasis font-weight-bold mb-1">Departure Time (ATD)</div>
-                    <VTextField v-model="form[t.key].atd" type="datetime-local" variant="outlined" density="comfortable" hide-details="auto" />
+                  <VCol
+                    cols="12"
+                    md="6"
+                  >
+                    <div class="text-caption text-medium-emphasis font-weight-bold mb-1">
+                      Departure Time (ATD)
+                    </div>
+                    <VTextField
+                      v-model="form[t.key].atd"
+                      type="datetime-local"
+                      variant="outlined"
+                      density="comfortable"
+                      hide-details="auto"
+                    />
                   </VCol>
 
-                  <VCol cols="12" md="6">
-                    <div class="text-caption text-medium-emphasis font-weight-bold mb-1">Arrival Time (ATA)</div>
-                    <VTextField v-model="form[t.key].ata" type="datetime-local" variant="outlined" density="comfortable" hide-details="auto" />
+                  <VCol
+                    cols="12"
+                    md="6"
+                  >
+                    <div class="text-caption text-medium-emphasis font-weight-bold mb-1">
+                      Arrival Time (ATA)
+                    </div>
+                    <VTextField
+                      v-model="form[t.key].ata"
+                      type="datetime-local"
+                      variant="outlined"
+                      density="comfortable"
+                      hide-details="auto"
+                    />
                   </VCol>
                 </VRow>
               </div>
@@ -358,35 +649,93 @@ function onSubmit() {
         </template>
 
         <template v-if="isRelease">
-          <div class="text-subtitle-1 font-weight-bold mt-5 mb-1">Email to Requester</div>
+          <div class="text-subtitle-1 font-weight-bold mt-5 mb-1">
+            Email to Requester
+          </div>
 
           <VRow dense>
-            <VCol cols="12" md="6">
-              <div class="text-caption text-medium-emphasis font-weight-bold mb-1">To <span class="text-error"></span></div>
-              <VTextField v-model="form.email.to" type="email" placeholder="requester@gmail.com" variant="outlined" density="comfortable" hide-details="auto" />
-            </VCol>
-
-            <VCol cols="12" md="6">
-              <div class="text-caption text-medium-emphasis font-weight-bold mb-1">CC</div>
-              <VTextField v-model="form.email.cc" placeholder="cc1@company.com (Optional)" variant="outlined" density="comfortable" hide-details="auto" />
-            </VCol>
-
-            <VCol cols="12">
-              <div class="text-caption text-medium-emphasis font-weight-bold mb-1">Subject <span class="text-error"></span></div>
-              <VTextField v-model="form.email.subject" placeholder="e.g. Your travel ticket / hotel reservation" variant="outlined" density="comfortable" hide-details="auto" />
-            </VCol>
-
-            <VCol cols="12">
-              <div class="text-caption text-medium-emphasis font-weight-bold mb-1">Message</div>
-              <VTextarea v-model="form.email.message" rows="4" auto-grow placeholder="Message (Optional)" variant="outlined" hide-details="auto" />
-            </VCol>
-
-            <VCol cols="12">
-              <div class="text-caption text-medium-emphasis font-weight-bold mb-1">Email Attachment <span class="text-error"></span></div>
-              <div class="d-flex align-center w-100" style="background:rgb(var(--v-theme-surface));border:1px solid rgba(var(--v-border-color),var(--v-border-opacity));border-radius:8px;padding:8px 10px;min-height:48px">
-                <input type="file" accept=".pdf,.jpg,.jpeg,.png" class="w-100" style="font-size:13px;border:0;background:transparent;outline:none" @change="e => { attachment = e.target.files?.[0] ?? null; emailError = '' }">
+            <VCol
+              cols="12"
+              md="6"
+            >
+              <div class="text-caption text-medium-emphasis font-weight-bold mb-1">
+                To <span class="text-error" />
               </div>
-              <div v-if="emailError" class="text-caption text-error mt-1">{{ emailError }}</div>
+              <VTextField
+                v-model="form.email.to"
+                type="email"
+                placeholder="requester@gmail.com"
+                variant="outlined"
+                density="comfortable"
+                hide-details="auto"
+              />
+            </VCol>
+
+            <VCol
+              cols="12"
+              md="6"
+            >
+              <div class="text-caption text-medium-emphasis font-weight-bold mb-1">
+                CC
+              </div>
+              <VTextField
+                v-model="form.email.cc"
+                placeholder="cc1@company.com (Optional)"
+                variant="outlined"
+                density="comfortable"
+                hide-details="auto"
+              />
+            </VCol>
+
+            <VCol cols="12">
+              <div class="text-caption text-medium-emphasis font-weight-bold mb-1">
+                Subject <span class="text-error" />
+              </div>
+              <VTextField
+                v-model="form.email.subject"
+                placeholder="e.g. Your travel ticket / hotel reservation"
+                variant="outlined"
+                density="comfortable"
+                hide-details="auto"
+              />
+            </VCol>
+
+            <VCol cols="12">
+              <div class="text-caption text-medium-emphasis font-weight-bold mb-1">
+                Message
+              </div>
+              <VTextarea
+                v-model="form.email.message"
+                rows="4"
+                auto-grow
+                placeholder="Message (Optional)"
+                variant="outlined"
+                hide-details="auto"
+              />
+            </VCol>
+
+            <VCol cols="12">
+              <div class="text-caption text-medium-emphasis font-weight-bold mb-1">
+                Email Attachment <span class="text-error" />
+              </div>
+              <div
+                class="d-flex align-center w-100"
+                style="background:rgb(var(--v-theme-surface));border:1px solid rgba(var(--v-border-color),var(--v-border-opacity));border-radius:8px;padding:8px 10px;min-height:48px"
+              >
+                <input
+                  type="file"
+                  accept=".pdf,.jpg,.jpeg,.png"
+                  class="w-100"
+                  style="font-size:13px;border:0;background:transparent;outline:none"
+                  @change="e => { attachment = e.target.files?.[0] ?? null; emailError = '' }"
+                >
+              </div>
+              <div
+                v-if="emailError"
+                class="text-caption text-error mt-1"
+              >
+                {{ emailError }}
+              </div>
             </VCol>
           </VRow>
         </template>
@@ -395,7 +744,15 @@ function onSubmit() {
       <VDivider />
 
       <VCardActions class="px-6 py-4 justify-end ga-3">
-        <VBtn variant="flat" color="primary" :disabled="!filled" :loading="submitting" @click="onSubmit">{{ isRelease ? (isHotel ? 'Release Reservation' : 'Release Ticket') : 'Reviewed' }}</VBtn>
+        <VBtn
+          variant="flat"
+          color="primary"
+          :disabled="!filled"
+          :loading="submitting"
+          @click="onSubmit"
+        >
+          {{ isRelease ? (isHotel ? 'Release Reservation' : 'Release Ticket') : 'Reviewed' }}
+        </VBtn>
       </VCardActions>
     </VCard>
   </VDialog>

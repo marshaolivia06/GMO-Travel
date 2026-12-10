@@ -11,7 +11,7 @@ const iconFor = type => ({ success: 'ri-checkbox-circle-line', error: 'ri-close-
   <VSnackbar
     v-for="(t, index) in toast.toasts"
     :key="t.id"
-    :model-value="true"
+    model-value
     :color="colorFor(t.type)"
     :style="`transform: translateY(${index * -64}px)`"
     location="top end"
@@ -30,7 +30,10 @@ const iconFor = type => ({ success: 'ri-checkbox-circle-line', error: 'ri-close-
         size="small"
         @click="toast.remove(t.id)"
       >
-        <VIcon icon="ri-close-line" size="18" />
+        <VIcon
+          icon="ri-close-line"
+          size="18"
+        />
       </VBtn>
     </template>
   </VSnackbar>

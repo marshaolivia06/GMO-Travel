@@ -22,9 +22,12 @@ export const initConfigStore = () => {
   const vuetifyTheme = useTheme()
   const configStore = useConfigStore()
 
-  const resolveTheme = () => configStore.theme === 'system'
-    ? (userPreferredColorScheme.value === 'dark' ? 'dark' : 'light')
-    : configStore.theme
+  const resolveTheme = () => {
+    if (configStore.theme !== 'system')
+      return configStore.theme
+
+    return userPreferredColorScheme.value === 'dark' ? 'dark' : 'light'
+  }
 
   watch([() => configStore.theme, userPreferredColorScheme], () => {
     vuetifyTheme.change(resolveTheme())

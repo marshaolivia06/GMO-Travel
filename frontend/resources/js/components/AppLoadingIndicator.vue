@@ -13,11 +13,18 @@ watch([
     progressValue.value = 82
   startBuffer()
 })
+
+const randomBetween = (min, max) => {
+  const [random] = crypto.getRandomValues(new Uint32Array(1))
+
+  return min + (random / 2 ** 32) * (max - min)
+}
+
 function startBuffer() {
   clearInterval(interval.value)
   interval.value = setInterval(() => {
-    progressValue.value += Math.random() * (15 - 5) + 5
-    bufferValue.value += Math.random() * (15 - 5) + 6
+    progressValue.value += randomBetween(5, 15)
+    bufferValue.value += randomBetween(6, 16)
   }, 800)
 }
 

@@ -57,7 +57,10 @@ const $loading = computed({
     return props.loading !== undefined ? props.loading : _loading.value
   },
   set(value) {
-    props.loading !== undefined ? emit('update:loading', value) : _loading.value = value
+    if (props.loading !== undefined)
+      emit('update:loading', value)
+    else
+      _loading.value = value
   },
 })
 

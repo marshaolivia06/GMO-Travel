@@ -5,5 +5,6 @@ import '@core-scss/template/index.scss'
 import './styles/app.css'
 
 const app = createApp(App)
+
 registerPlugins(app)
 app.mount('#app')

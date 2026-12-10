@@ -54,6 +54,7 @@ const groupStatusColor = { draft: 'success', open: 'warning', closed: 'error' }
 function formatDate(value) {
   if (!value) return '-'
   const date = new Date(value)
+  
   return isNaN(date.getTime()) ? '-' : date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
 }
 
@@ -62,6 +63,7 @@ function regionColor(region) {
   if (value.includes('non singapore') || value.includes('overseas')) return 'purple'
   if (value.includes('singapore')) return 'success'
   if (value.includes('domestic') || value === 'indonesia') return 'info'
+  
   return 'secondary'
 }
 
@@ -72,11 +74,18 @@ function groupDepartments(group) {
 function groupSubtitle(group) {
   const orders = group.travel_orders_count || 0
   const status = group.status ? group.status.charAt(0).toUpperCase() + group.status.slice(1) : '-'
-  return `${status} · ${orders ? `${orders} Travel Order${orders > 1 ? 's' : ''}` : 'No Travel Orders'}`
+  
+  let orderText = 'No Travel Orders'
+
+  if (orders)
+    orderText = orders > 1 ? `${orders} Travel Orders` : `${orders} Travel Order`
+  
+  return `${status} · ${orderText}`
 }
 
 const rows = computed(() => {
   const query = search.value.trim().toLowerCase()
+  
   return groups.value.filter(group => (statusFilter.value === 'all' || group.status === statusFilter.value) && (!query || `${group.trip_name || ''} ${group.travel_from || ''} ${group.travel_to || ''}`.toLowerCase().includes(query)))
 })
 
@@ -85,6 +94,7 @@ async function loadGroups() {
   try {
     const response = await getTravelOrderGroups({ per_page: 1000 })
     const data = response.data ?? response
+
     groups.value = Array.isArray(data) ? data : data.data || []
   } catch (error) {
     showMessage(error?.response?.data?.message || 'Failed to load Group Trips.', 'error')
@@ -96,6 +106,7 @@ async function loadGroups() {
 async function loadMemberOptions() {
   try {
     const response = await getGroupTripUsers()
+
     memberOptions.value = Array.isArray(response) ? response : response.data ?? []
   } catch (error) {
     console.error('Failed to load Group Trip users:', error)
@@ -106,6 +117,7 @@ async function loadMemberOptions() {
 async function loadActivityCategoryOptions() {
   try {
     const response = await getActivityCategories()
+
     activityCategoryOptions.value = Array.isArray(response) ? response : response.data ?? []
   } catch (error) {
     console.error('Failed to load Activity Categories:', error)
@@ -123,6 +135,7 @@ async function openEdit(group) {
   editingGroupId.value = group.id
   try {
     const response = await getTravelOrderGroup(group.id)
+
     editingGroup.value = response?.data?.data ?? response?.data ?? response
     formDialog.value = true
   } catch (error) {
@@ -135,6 +148,7 @@ async function openEdit(group) {
 async function submitGroup(payload) {
   if (submitting.value) return
   submitting.value = true
+
   const isEdit = !!editingGroup.value?.id
   try {
     if (isEdit) await updateTravelOrderGroup(editingGroup.value.id, payload)
@@ -156,6 +170,7 @@ async function openDetail(group) {
   selectedGroup.value = group
   try {
     const response = await getTravelOrderGroup(group.id)
+
     selectedGroup.value = response?.data?.data ?? response?.data ?? response
   } catch (error) {
     console.error('Failed to load Group Trip:', error)
@@ -190,12 +205,37 @@ onMounted(() => { loadGroups(); loadMemberOptions(); loadActivityCategoryOptions
     <BrandCard>
       <template #stats>
         <VRow dense>
-          <VCol v-for="card in statusCards" :key="card.value" cols="6" sm="4">
-            <VCard :variant="statusFilter === card.value ? 'tonal' : 'outlined'" :color="statusFilter === card.value ? card.color : undefined" class="pa-3 d-flex align-center cursor-pointer stat-tile h-100" style="gap: 12px" @click="statusFilter = card.value">
-              <VAvatar :color="card.color" variant="tonal" rounded="lg" size="40"><VIcon :icon="card.icon" size="20" /></VAvatar>
+          <VCol
+            v-for="card in statusCards"
+            :key="card.value"
+            cols="6"
+            sm="4"
+          >
+            <VCard
+              :variant="statusFilter === card.value ? 'tonal' : 'outlined'"
+              :color="statusFilter === card.value ? card.color : undefined"
+              class="pa-3 d-flex align-center cursor-pointer stat-tile h-100"
+              style="gap: 12px"
+              @click="statusFilter = card.value"
+            >
+              <VAvatar
+                :color="card.color"
+                variant="tonal"
+                rounded="lg"
+                size="40"
+              >
+                <VIcon
+                  :icon="card.icon"
+                  size="20"
+                />
+              </VAvatar>
               <div>
-                <div class="text-h6 font-weight-bold">{{ card.count }}</div>
-                <div class="text-caption text-medium-emphasis">{{ card.title }}</div>
+                <div class="text-h6 font-weight-bold">
+                  {{ card.count }}
+                </div>
+                <div class="text-caption text-medium-emphasis">
+                  {{ card.title }}
+                </div>
               </div>
             </VCard>
           </VCol>
@@ -203,39 +243,162 @@ onMounted(() => { loadGroups(); loadMemberOptions(); loadActivityCategoryOptions
       </template>
 
       <template #action>
-        <VBtn variant="flat" color="primary" prepend-icon="ri-add-line" @click="openCreate">Create Group Trip</VBtn>
+        <VBtn
+          variant="flat"
+          color="primary"
+          prepend-icon="ri-add-line"
+          @click="openCreate"
+        >
+          Create Group Trip
+        </VBtn>
       </template>
 
       <template #search>
-        <VTextField v-model="search" prepend-inner-icon="ri-search-line" placeholder="Search group trip..." variant="outlined" density="comfortable" hide-details clearable style="min-width: 260px; max-width: 320px" />
+        <VTextField
+          v-model="search"
+          prepend-inner-icon="ri-search-line"
+          placeholder="Search group trip..."
+          variant="outlined"
+          density="comfortable"
+          hide-details
+          clearable
+          style="min-width: 260px; max-width: 320px"
+        />
       </template>
 
-      <VDataTable class="orders-table" :headers="headers" :items="rows" :loading="loading" show-current-page item-value="id" hover no-data-text="No group trips found.">
+      <VDataTable
+        class="orders-table"
+        :headers="headers"
+        :items="rows"
+        :loading="loading"
+        show-current-page
+        item-value="id"
+        hover
+        no-data-text="No group trips found."
+      >
         <template #item.action="{ item }">
-          <VBtnGroup density="compact" variant="tonal" divided>
-            <VBtn color="blue-grey-darken-1" :loading="detailLoading && selectedGroup?.id === item.id" @click="openDetail(item)"><VIcon icon="ri-eye-line" /><VTooltip activator="parent" location="top">View</VTooltip></VBtn>
-            <VBtn color="blue-grey-darken-1" :loading="editingGroupId === item.id" @click="openEdit(item)"><VIcon icon="ri-edit-line" /><VTooltip activator="parent" location="top">Edit</VTooltip></VBtn>
-            <VBtn color="blue-grey-darken-1" :loading="deletingGroupId === item.id" @click="removeGroup(item)"><VIcon icon="ri-delete-bin-line" /><VTooltip activator="parent" location="top">Delete</VTooltip></VBtn>
+          <VBtnGroup
+            density="compact"
+            variant="tonal"
+            divided
+          >
+            <VBtn
+              color="blue-grey-darken-1"
+              :loading="detailLoading && selectedGroup?.id === item.id"
+              @click="openDetail(item)"
+            >
+              <VIcon icon="ri-eye-line" /><VTooltip
+                activator="parent"
+                location="top"
+              >
+                View
+              </VTooltip>
+            </VBtn>
+            <VBtn
+              color="blue-grey-darken-1"
+              :loading="editingGroupId === item.id"
+              @click="openEdit(item)"
+            >
+              <VIcon icon="ri-edit-line" /><VTooltip
+                activator="parent"
+                location="top"
+              >
+                Edit
+              </VTooltip>
+            </VBtn>
+            <VBtn
+              color="blue-grey-darken-1"
+              :loading="deletingGroupId === item.id"
+              @click="removeGroup(item)"
+            >
+              <VIcon icon="ri-delete-bin-line" /><VTooltip
+                activator="parent"
+                location="top"
+              >
+                Delete
+              </VTooltip>
+            </VBtn>
           </VBtnGroup>
         </template>
-        <template #item.trip_name="{ item }"><div class="font-weight-bold text-body-1">{{ item.trip_name }}</div><div class="text-caption text-medium-emphasis">{{ groupSubtitle(item) }}</div></template>
-        <template #item.activity_category_label="{ item }"><span class="text-body-1 text-no-wrap">{{ item.activity_category_label || '-' }}</span></template>
-        <template #item.route="{ item }"><span class="text-body-1 text-no-wrap">{{ item.travel_from }} - {{ item.travel_to }}</span></template>
-        <template #item.travel_region="{ item }"><VChip variant="tonal" :color="regionColor(item.travel_region)" class="text-no-wrap">{{ item.travel_region }}</VChip></template>
-        <template #item.period="{ item }"><span class="text-body-1 text-no-wrap">{{ formatDate(item.departure_date) }} - {{ formatDate(item.return_date) }}</span></template>
-        <template #item.departments="{ item }">
-          <div class="d-flex flex-wrap ga-1">
-            <VChip v-for="name in groupDepartments(item)" :key="name" size="small" color="grey" variant="tonal" class="text-no-wrap">{{ name }}</VChip>
-            <span v-if="!groupDepartments(item).length" class="text-body-2">-</span>
+        <template #item.trip_name="{ item }">
+          <div class="font-weight-bold text-body-1">
+            {{ item.trip_name }}
+          </div><div class="text-caption text-medium-emphasis">
+            {{ groupSubtitle(item) }}
           </div>
         </template>
-        <template #item.status="{ item }"><VChip variant="tonal" :color="groupStatusColor[item.status] || 'grey'" class="text-no-wrap text-capitalize"><VIcon icon="ri-checkbox-blank-circle-fill" size="8" start />{{ item.status }}</VChip></template>
+        <template #item.activity_category_label="{ item }">
+          <span class="text-body-1 text-no-wrap">{{ item.activity_category_label || '-' }}</span>
+        </template>
+        <template #item.route="{ item }">
+          <span class="text-body-1 text-no-wrap">{{ item.travel_from }} - {{ item.travel_to }}</span>
+        </template>
+        <template #item.travel_region="{ item }">
+          <VChip
+            variant="tonal"
+            :color="regionColor(item.travel_region)"
+            class="text-no-wrap"
+          >
+            {{ item.travel_region }}
+          </VChip>
+        </template>
+        <template #item.period="{ item }">
+          <span class="text-body-1 text-no-wrap">{{ formatDate(item.departure_date) }} - {{ formatDate(item.return_date) }}</span>
+        </template>
+        <template #item.departments="{ item }">
+          <div class="d-flex flex-wrap ga-1">
+            <VChip
+              v-for="name in groupDepartments(item)"
+              :key="name"
+              size="small"
+              color="grey"
+              variant="tonal"
+              class="text-no-wrap"
+            >
+              {{ name }}
+            </VChip>
+            <span
+              v-if="!groupDepartments(item).length"
+              class="text-body-2"
+            >-</span>
+          </div>
+        </template>
+        <template #item.status="{ item }">
+          <VChip
+            variant="tonal"
+            :color="groupStatusColor[item.status] || 'grey'"
+            class="text-no-wrap text-capitalize"
+          >
+            <VIcon
+              icon="ri-checkbox-blank-circle-fill"
+              size="8"
+              start
+            />{{ item.status }}
+          </VChip>
+        </template>
       </VDataTable>
     </BrandCard>
 
-    <VDialog v-model="formDialog" max-width="1000" scrollable>
-      <GroupTripForm v-if="formDialog" :loading="submitting" :member-options="memberOptions" :activity-category-options="activityCategoryOptions" :initial-data="editingGroup" @cancel="formDialog = false" @submit="submitGroup" />
+    <VDialog
+      v-model="formDialog"
+      max-width="1000"
+      scrollable
+    >
+      <GroupTripForm
+        v-if="formDialog"
+        :loading="submitting"
+        :member-options="memberOptions"
+        :activity-category-options="activityCategoryOptions"
+        :initial-data="editingGroup"
+        @cancel="formDialog = false"
+        @submit="submitGroup"
+      />
     </VDialog>
-    <GroupTripDetailModal v-model="detailDialog" :group="selectedGroup" :loading="detailLoading" :member-options="memberOptions" />
+    <GroupTripDetailModal
+      v-model="detailDialog"
+      :group="selectedGroup"
+      :loading="detailLoading"
+      :member-options="memberOptions"
+    />
   </div>
 </template>

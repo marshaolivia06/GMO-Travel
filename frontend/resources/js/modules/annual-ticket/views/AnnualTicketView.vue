@@ -10,7 +10,7 @@ import FareReferenceModal from '../components/modal/FareReferenceModal.vue'
 import AnnualTicketSummaryModal from '../components/modal/AnnualTicketSummaryModal.vue'
 import PdfViewerModal from '../../travel-order/components/modal/PdfViewerModal.vue'
 import NoteModal from '../../travel-order/components/modal/NoteModal.vue'
-import { legRouteStatus } from '../utils/routeStatus.js'
+import { legRouteStatus } from '../utils/routeStatus'
 import { canSeeAnnualTicket } from '../../../utils/annualTicketAccess'
 
 const toast = useToastStore()
@@ -38,13 +38,17 @@ function formatPeriod(rowLegs = []) {
   const dates = [...new Set(rowLegs.map(leg => leg.reschedule_date ?? leg.travel_date).filter(Boolean))]
     .sort((a, b) => new Date(a) - new Date(b))
     .map(formatDate)
+
   if (!dates.length) return '-'
+  
   return dates.length > 1 ? `${dates[0]} → ${dates[dates.length - 1]}` : dates[0]
 }
 
 async function fetchRequests() {
   loading.value = true
-  try { const data = await getAnnualTickets(); const rows = Array.isArray(data) ? data : data?.data ?? []; requests.value = rows.map(item => ({ id: item.id, raw: item, status: item.status === 'awaiting_fare_reference_gmo' ? 'awaiting_ticket_processing' : item.status, travel_period: formatPeriod(item.legs ?? []), route_condition: item.route_condition, ticket_arrangement: item.ticket_arrangement, can_process: item.can_process === true, can_gmo_process: item.can_gmo_process === true, can_gmo_summary: item.can_gmo_summary === true, stage_action: item.stage_action, stage_role: item.stage_role })) } catch (err) { toast.error(err.response?.data?.message || 'Failed to load annual tickets.') } finally { loading.value = false }
+  try { const data = await getAnnualTickets(); const rows = Array.isArray(data) ? data : data?.data ?? []
+
+    requests.value = rows.map(item => ({ id: item.id, raw: item, status: item.status === 'awaiting_fare_reference_gmo' ? 'awaiting_ticket_processing' : item.status, travel_period: formatPeriod(item.legs ?? []), route_condition: item.route_condition, ticket_arrangement: item.ticket_arrangement, can_process: item.can_process === true, can_gmo_process: item.can_gmo_process === true, can_gmo_summary: item.can_gmo_summary === true, stage_action: item.stage_action, stage_role: item.stage_role })) } catch (err) { toast.error(err.response?.data?.message || 'Failed to load annual tickets.') } finally { loading.value = false }
 }
 
 async function fetchQuota() {
@@ -178,17 +182,48 @@ const reviewConfirmText = computed(() => {
   if (!isCancellationReview.value) return 'I confirm that I have reviewed the Annual Ticket document and agree that it is ready to proceed.'
   if (reviewItem.value?.stage_action === 'finalization') return 'I confirm that I have reviewed this cancellation request and agree to finalize it. The Annual Ticket will be permanently cancelled.'
   if (reviewItem.value?.stage_action === 'approve') return 'I confirm that I have reviewed this cancellation request.'
+  
   return 'I confirm that I have reviewed this cancellation request.'
 })
 
 const reviewActionLabel = computed(() => {
-  if (isCancellationReview.value) { if (reviewItem.value?.stage_action === 'check') return 'Reviewed Cancellation'; if (reviewItem.value?.stage_action === 'finalization') return 'Cancellation'; return 'Approved Cancellation' }
+  if (isCancellationReview.value) {
+    if (reviewItem.value?.stage_action === 'check')
+      return 'Reviewed Cancellation'
+
+    if (reviewItem.value?.stage_action === 'finalization')
+      return 'Cancellation'
+
+    return 'Approved Cancellation'
+  }
+  
   return reviewItem.value?.stage_action === 'check' ? 'Reviewed' : 'Approved'
 })
 
-function handleReviewRevision() { if (!reviewItem.value) return; noteTarget.value = reviewItem.value; noteMeta.value = revisionMeta; noteDialog.value = true }
-function openCancelRequest(ticketId) { if (!ticketId) return; noteTarget.value = { id: ticketId }; noteMeta.value = cancellationMeta; noteDialog.value = true }
-function handleCancelReject(item) { if (!item) return; noteTarget.value = item; noteMeta.value = cancelRejectMeta; noteDialog.value = true }
+function handleReviewRevision() {
+  if (!reviewItem.value)
+    return
+
+  noteTarget.value = reviewItem.value
+  noteMeta.value = revisionMeta
+  noteDialog.value = true
+}
+function openCancelRequest(ticketId) {
+  if (!ticketId)
+    return
+
+  noteTarget.value = { id: ticketId }
+  noteMeta.value = cancellationMeta
+  noteDialog.value = true
+}
+function handleCancelReject(item) {
+  if (!item)
+    return
+
+  noteTarget.value = item
+  noteMeta.value = cancelRejectMeta
+  noteDialog.value = true
+}
 
 async function handleNoteSubmit({ text }) {
   const target = noteTarget.value
@@ -196,14 +231,34 @@ async function handleNoteSubmit({ text }) {
   const action = noteMeta.value.action
   const isCancellationRequest = action === 'cancel-request'
   const isCancellationReject = action === 'cancel-reject'
-  const confirmed = await confirm(isCancellationRequest ? { title: 'Cancellation Request', text: 'Are you sure you want to request the cancellation of this Annual Ticket?', color: 'error' } : isCancellationReject ? { title: 'Reject Cancellation', text: 'Are you sure you want to reject this cancellation request? The ticket will be restored to its previous status.', confirmText: 'Yes, Reject', color: 'error' } : { title: 'Return for Revision', text: 'Are you sure you want to return this Annual Ticket for revision?', color: 'warning' })
+  let confirmOptions
+
+  if (isCancellationRequest)
+    confirmOptions = { title: 'Cancellation Request', text: 'Are you sure you want to request the cancellation of this Annual Ticket?', color: 'error' }
+  else if (isCancellationReject)
+    confirmOptions = { title: 'Reject Cancellation', text: 'Are you sure you want to reject this cancellation request? The ticket will be restored to its previous status.', confirmText: 'Yes, Reject', color: 'error' }
+  else
+    confirmOptions = { title: 'Return for Revision', text: 'Are you sure you want to return this Annual Ticket for revision?', color: 'warning' }
+
+  const confirmed = await confirm(confirmOptions)
   if (!confirmed) return
   processing.value = true
   try {
     if (isCancellationRequest) { await requestAnnualTicketCancellation(target.id, text); toast.success('Cancellation request has been submitted successfully.'); noteDialog.value = false; summaryDialog.value = false; await fetchRequests() }
     else if (isCancellationReject) { await rejectAnnualTicketCancellation(target.id, text); toast.success('Cancellation request has been rejected. The ticket has been restored.'); noteDialog.value = false; pdfDialog.value = false; await fetchRequests() }
     else { await revisionAnnualTicket(target.id, text); toast.success('Annual Ticket has been returned for revision.'); noteDialog.value = false; pdfDialog.value = false; await fetchRequests() }
-  } catch (err) { toast.error(err.response?.data?.message || (isCancellationRequest ? 'Failed to submit the cancellation request.' : isCancellationReject ? 'Failed to reject the cancellation request.' : 'Failed to return the Annual Ticket for revision.')) } finally { processing.value = false }
+  } catch (err) {
+    let errorMessage = 'Failed to return the Annual Ticket for revision.'
+
+    if (isCancellationRequest)
+      errorMessage = 'Failed to submit the cancellation request.'
+    else if (isCancellationReject)
+      errorMessage = 'Failed to reject the cancellation request.'
+
+    toast.error(err.response?.data?.message || errorMessage)
+  } finally {
+    processing.value = false
+  }
 }
 
 async function handleCheck(item) {
@@ -240,6 +295,7 @@ const historyLogs = ref([])
 function formatDateTime(value) {
   if (!value) return ''
   const date = new Date(value)
+  
   return isNaN(date.getTime()) ? '' : date.toLocaleString('en-GB', { timeZone: 'Asia/Jakarta', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
 }
 
@@ -253,6 +309,7 @@ function buildHistoryRounds(logs) {
     if (log.flow === 'cancellation') { if (log.event === 'checked') chipText = 'Reviewed Cancellation'; else if (log.event === 'approved') chipText = 'Approved Cancellation' }
     groups.get(round).items.push({ key: log.id, chipText, chipColor: meta.color, time: formatDateTime(log.created_at), role: log.role || '-', name: log.causer || '', note: log.note || '', remark: log.remark || '', evidence: log.evidence || '', documents: Array.isArray(log.documents) ? log.documents : [] })
   }
+  
   return [...groups.values()].sort((a, b) => a.round - b.round)
 }
 
@@ -265,7 +322,9 @@ function openSummary(item) { summaryTicket.value = item.raw; summaryPdfUrl.value
 async function loadSummaryPdf() {
   if (!summaryTicket.value?.id || summaryPdfLoading.value) return
   summaryPdfLoading.value = true
-  try { const blob = await getAnnualTicketPdf(summaryTicket.value.id); summaryPdfUrl.value = URL.createObjectURL(blob) } catch { toast.error('Failed to load the Annual Ticket document.') } finally { summaryPdfLoading.value = false }
+  try { const blob = await getAnnualTicketPdf(summaryTicket.value.id)
+
+    summaryPdfUrl.value = URL.createObjectURL(blob) } catch { toast.error('Failed to load the Annual Ticket document.') } finally { summaryPdfLoading.value = false }
 }
 
 async function handleScheduleUpdate({ ticketId, reschedules }) {
@@ -273,7 +332,9 @@ async function handleScheduleUpdate({ ticketId, reschedules }) {
   const confirmed = await confirm({ title: 'Update Travel Schedule', text: 'Are you sure you want to update the travel schedule for this Annual Ticket?', color: 'primary' })
   if (!confirmed) return
   processing.value = true
-  try { await updateAnnualTicketSchedule(ticketId, { reschedules }); toast.success('Travel schedule has been updated successfully.'); await fetchRequests(); const fresh = requests.value.find(row => row.id === ticketId); if (fresh) summaryTicket.value = fresh.raw } catch (err) { toast.error(err.response?.data?.message || 'Failed to update the travel schedule.') } finally { processing.value = false }
+  try { await updateAnnualTicketSchedule(ticketId, { reschedules }); toast.success('Travel schedule has been updated successfully.'); await fetchRequests()
+
+    const fresh = requests.value.find(row => row.id === ticketId); if (fresh) summaryTicket.value = fresh.raw } catch (err) { toast.error(err.response?.data?.message || 'Failed to update the travel schedule.') } finally { processing.value = false }
 }
 
 async function handleAddDocuments({ ticketId, documents }) {
@@ -281,7 +342,9 @@ async function handleAddDocuments({ ticketId, documents }) {
   const confirmed = await confirm({ title: 'Add Issued Travel Document', text: 'Are you sure you want to add the new document(s)? Existing documents will be kept.', color: 'primary' })
   if (!confirmed) return
   processing.value = true
-  try { await addAnnualTicketBookingDocuments(ticketId, documents); toast.success('Issued travel document has been updated successfully.'); await fetchRequests(); const fresh = requests.value.find(row => row.id === ticketId); if (fresh) summaryTicket.value = fresh.raw } catch (err) { toast.error(err.response?.data?.message || 'Failed to add the new document.') } finally { processing.value = false }
+  try { await addAnnualTicketBookingDocuments(ticketId, documents); toast.success('Issued travel document has been updated successfully.'); await fetchRequests()
+
+    const fresh = requests.value.find(row => row.id === ticketId); if (fresh) summaryTicket.value = fresh.raw } catch (err) { toast.error(err.response?.data?.message || 'Failed to add the new document.') } finally { processing.value = false }
 }
 
 async function handleCancelTicket({ ticketId, legId, reason, refundStatus, originalAmount, refundAmount, nonRefundableAmount, confirmation }) {
@@ -289,7 +352,11 @@ async function handleCancelTicket({ ticketId, legId, reason, refundStatus, origi
   const confirmed = await confirm({ title: 'Cancel Ticket', text: 'Are you sure you want to cancel this ticket and record its refund?', color: 'error' })
   if (!confirmed) return
   processing.value = true
-  try { await cancelAnnualTicketLeg(ticketId, legId, { reason, refundStatus, originalAmount, refundAmount, nonRefundableAmount, confirmation }); toast.success('Ticket cancellation has been recorded successfully.'); await fetchRequests(); const fresh = requests.value.find(row => row.id === ticketId); if (fresh) summaryTicket.value = fresh.raw } catch (err) { const errors = err.response?.data?.errors; const firstError = errors ? Object.values(errors).flat()[0] : null; toast.error(firstError || err.response?.data?.message || 'Failed to record the ticket cancellation.') } finally { processing.value = false }
+  try { await cancelAnnualTicketLeg(ticketId, legId, { reason, refundStatus, originalAmount, refundAmount, nonRefundableAmount, confirmation }); toast.success('Ticket cancellation has been recorded successfully.'); await fetchRequests()
+
+    const fresh = requests.value.find(row => row.id === ticketId); if (fresh) summaryTicket.value = fresh.raw } catch (err) { const errors = err.response?.data?.errors; const firstError = errors ? Object.values(errors).flat()[0] : null
+
+    toast.error(firstError || err.response?.data?.message || 'Failed to record the ticket cancellation.') } finally { processing.value = false }
 }
 
 async function handleUpdateRefund({ ticketId, legId, reason, refundStatus, refundAmount, nonRefundableAmount, confirmation }) {
@@ -297,7 +364,11 @@ async function handleUpdateRefund({ ticketId, legId, reason, refundStatus, refun
   const confirmed = await confirm({ title: 'Update Refund', text: 'Are you sure you want to update the refund for this ticket?', color: 'primary' })
   if (!confirmed) return
   processing.value = true
-  try { await updateAnnualTicketLegRefund(ticketId, legId, { reason, refundStatus, refundAmount, nonRefundableAmount, confirmation }); toast.success('Ticket refund has been updated successfully.'); await fetchRequests(); const fresh = requests.value.find(row => row.id === ticketId); if (fresh) summaryTicket.value = fresh.raw } catch (err) { const errors = err.response?.data?.errors; const firstError = errors ? Object.values(errors).flat()[0] : null; toast.error(firstError || err.response?.data?.message || 'Failed to update the ticket refund.') } finally { processing.value = false }
+  try { await updateAnnualTicketLegRefund(ticketId, legId, { reason, refundStatus, refundAmount, nonRefundableAmount, confirmation }); toast.success('Ticket refund has been updated successfully.'); await fetchRequests()
+
+    const fresh = requests.value.find(row => row.id === ticketId); if (fresh) summaryTicket.value = fresh.raw } catch (err) { const errors = err.response?.data?.errors; const firstError = errors ? Object.values(errors).flat()[0] : null
+
+    toast.error(firstError || err.response?.data?.message || 'Failed to update the ticket refund.') } finally { processing.value = false }
 }
 
 async function handleResendEmail({ ticketId, to, cc, subject, message }) {
@@ -305,14 +376,18 @@ async function handleResendEmail({ ticketId, to, cc, subject, message }) {
   const confirmed = await confirm({ title: 'Resend Booking Email', text: 'Are you sure you want to resend the booking confirmation email?', color: 'primary' })
   if (!confirmed) return
   processing.value = true
-  try { await resendAnnualTicketEmail(ticketId, { to, cc, subject, message }); toast.success('Booking confirmation email has been resent successfully.'); await fetchRequests(); const fresh = requests.value.find(row => row.id === ticketId); if (fresh) summaryTicket.value = fresh.raw } catch (err) { toast.error(err.response?.data?.message || 'Failed to resend the booking confirmation email.') } finally { processing.value = false }
+  try { await resendAnnualTicketEmail(ticketId, { to, cc, subject, message }); toast.success('Booking confirmation email has been resent successfully.'); await fetchRequests()
+
+    const fresh = requests.value.find(row => row.id === ticketId); if (fresh) summaryTicket.value = fresh.raw } catch (err) { toast.error(err.response?.data?.message || 'Failed to resend the booking confirmation email.') } finally { processing.value = false }
 }
 
 async function openHistory(item) {
   historyDialog.value = true
   historyLoading.value = true
   historyLogs.value = []
-  try { const response = await getAnnualTicketHistory(item.id); historyLogs.value = response?.data ?? [] } catch (err) { toast.error(err.response?.data?.message || 'Failed to load history log.') } finally { historyLoading.value = false }
+  try { const response = await getAnnualTicketHistory(item.id)
+
+    historyLogs.value = response?.data ?? [] } catch (err) { toast.error(err.response?.data?.message || 'Failed to load history log.') } finally { historyLoading.value = false }
 }
 
 const pdfDialog = ref(false)
@@ -327,14 +402,21 @@ const fareItem = ref(null)
 const summaryPdfUrl = ref(null)
 const summaryPdfLoading = ref(false)
 
-const fareShowFareReference = computed(() => { const raw = fareItem.value?.raw; return raw?.ticket_arrangement === 'Direct Payment' || raw?.route_condition === 'Different Route' })
+const fareShowFareReference = computed(() => { const raw = fareItem.value?.raw 
+
+  return raw?.ticket_arrangement === 'Direct Payment' || raw?.route_condition === 'Different Route' })
+
 const fareDepartureLegs = computed(() => mapFareLegs('departure'))
 const fareReturnLegs = computed(() => mapFareLegs('return'))
 
 const farePaymentLabel = computed(() => {
   const raw = fareItem.value?.raw
   if (!raw) return ''
-  return raw.ticket_arrangement === 'Direct Payment' ? 'Direct Payment · Reimbursable' : `Booked by Company · ${raw.route_condition === 'Different Route' ? 'Excess Potential' : 'Not Reimbursable'}`
+  
+
+  const routeLabel = raw.route_condition === 'Different Route' ? 'Excess Potential' : 'Not Reimbursable'
+  
+  return raw.ticket_arrangement === 'Direct Payment' ? 'Direct Payment · Reimbursable' : `Booked by Company · ${routeLabel}}`
 })
 
 function mapFareLegs(direction) { return (fareItem.value?.raw?.legs ?? []).filter(leg => leg.direction === direction).map((leg, index) => ({ id: leg.id ?? index + 1, name: leg.name, role: leg.relationship || 'Employee', date: formatDate(leg.travel_date), route: `${leg.travel_from} - ${leg.travel_to}`, routeStatus: legRouteStatus(fareItem.value?.raw, leg) })) }
@@ -345,7 +427,9 @@ async function loadPdf(item) {
   pdfDialog.value = true
   pdfLoading.value = true
   pdfUrl.value = null
-  try { const blob = await getAnnualTicketPdf(item.id); pdfUrl.value = URL.createObjectURL(blob) } catch (err) { pdfDialog.value = false; toast.error(err.response?.data?.message || 'Failed to load the Annual Ticket document.') } finally { pdfLoading.value = false }
+  try { const blob = await getAnnualTicketPdf(item.id)
+
+    pdfUrl.value = URL.createObjectURL(blob) } catch (err) { pdfDialog.value = false; toast.error(err.response?.data?.message || 'Failed to load the Annual Ticket document.') } finally { pdfLoading.value = false }
 }
 
 function handlePdfBack() { pdfDialog.value = false; if (pdfBackToSummary.value) { pdfBackToSummary.value = false; summaryDialog.value = true } }
@@ -399,7 +483,9 @@ async function handleFareProcess(payload) {
     if (payload.returnFare) fareReferences.push({ direction: 'return', fare_amount: payload.returnFare, operator_name: payload.returnOperator, currency: 'IDR' })
     await processAnnualTicketByGmoWithFare(fareItem.value.id, { fareReferences, attachments: payload.attachments ?? [], booking: payload.bookingAmount ? { amount: payload.bookingAmount, currency: payload.bookingCurrency } : null, eTicket: payload.eTicket ?? null, email: payload.email ?? null })
     toast.success('Annual Ticket has been processed successfully.'); pdfDialog.value = false; fareDialog.value = false; fareItem.value = null; await fetchRequests()
-  } catch (err) { const errors = err.response?.data?.errors; const firstError = errors ? Object.values(errors).flat()[0] : null; toast.error(firstError || err.response?.data?.message || 'Failed to process the Annual Ticket.') } finally { processing.value = false }
+  } catch (err) { const errors = err.response?.data?.errors; const firstError = errors ? Object.values(errors).flat()[0] : null
+
+    toast.error(firstError || err.response?.data?.message || 'Failed to process the Annual Ticket.') } finally { processing.value = false }
 }
 </script>
 
@@ -408,69 +494,354 @@ async function handleFareProcess(payload) {
     <BrandCard>
       <template #stats>
         <VRow dense>
-          <VCol v-for="tab in statusTabs" :key="tab.value" cols="6" sm="4" lg="3">
-            <VCard :variant="statusTab === tab.value ? 'tonal' : 'outlined'" :color="statusTab === tab.value ? tab.color : undefined" class="pa-3 d-flex align-center cursor-pointer stat-tile h-100" style="gap: 12px" @click="statusTab = tab.value"><VAvatar :color="tab.color" variant="tonal" rounded="lg" size="40"><VIcon :icon="tab.icon" size="20" /></VAvatar><div><div class="text-h6 font-weight-bold">{{ tab.count }}</div><div class="text-caption text-medium-emphasis">{{ tab.title }}</div></div></VCard>
+          <VCol
+            v-for="tab in statusTabs"
+            :key="tab.value"
+            cols="6"
+            sm="4"
+            lg="3"
+          >
+            <VCard
+              :variant="statusTab === tab.value ? 'tonal' : 'outlined'"
+              :color="statusTab === tab.value ? tab.color : undefined"
+              class="pa-3 d-flex align-center cursor-pointer stat-tile h-100"
+              style="gap: 12px"
+              @click="statusTab = tab.value"
+            >
+              <VAvatar
+                :color="tab.color"
+                variant="tonal"
+                rounded="lg"
+                size="40"
+              >
+                <VIcon
+                  :icon="tab.icon"
+                  size="20"
+                />
+              </VAvatar><div>
+                <div class="text-h6 font-weight-bold">
+                  {{ tab.count }}
+                </div><div class="text-caption text-medium-emphasis">
+                  {{ tab.title }}
+                </div>
+              </div>
+            </VCard>
           </VCol>
         </VRow>
-        <div v-if="statusTab === 'cancelled-group'" class="d-flex flex-wrap align-center ga-2 mt-3 px-4 py-3 rounded-lg bg-grey-lighten-4">
-          <span class="text-caption font-weight-bold text-medium-emphasis text-uppercase mr-2">Cancellation Detail</span>
-          <VBtn v-for="sub in cancelSubTabs" :key="sub.value" size="small" variant="tonal" :color="cancelSubTab === sub.value ? 'error' : 'grey'" rounded="pill" class="text-none font-weight-regular" @click="cancelSubTab = sub.value">{{ sub.title }} ({{ sub.count }})</VBtn>
+        <div
+          v-if="statusTab === 'cancelled-group'"
+          class="d-flex flex-wrap align-center ga-2 mt-3 px-4 py-3 rounded-lg bg-grey-lighten-4"
+        >
+          <span class="text-caption font-weight-bold text-medium-emphasis text-uppercase me-2">Cancellation Detail</span>
+          <VBtn
+            v-for="sub in cancelSubTabs"
+            :key="sub.value"
+            size="small"
+            variant="tonal"
+            :color="cancelSubTab === sub.value ? 'error' : 'grey'"
+            rounded="pill"
+            class="text-none font-weight-regular"
+            @click="cancelSubTab = sub.value"
+          >
+            {{ sub.title }} ({{ sub.count }})
+          </VBtn>
         </div>
       </template>
       <template #action>
-        <div class="d-flex flex-wrap align-center" style="gap: 8px">
-          <VTooltip :disabled="!quota || quota.has_quota" location="top">
+        <div
+          class="d-flex flex-wrap align-center"
+          style="gap: 8px"
+        >
+          <VTooltip
+            :disabled="!quota || quota.has_quota"
+            location="top"
+          >
             <template #activator="{ props: activatorProps }">
-              <span v-bind="activatorProps" class="d-inline-block">
-                <VBtn variant="flat" color="primary" prepend-icon="ri-add-line" :disabled="!!quota && !quota.has_quota || !auth.can('annual-ticket.create') || !canSeeAnnualTicket(auth)" @click="openCreate">Create Annual Ticket</VBtn>
+              <span
+                v-bind="activatorProps"
+                class="d-inline-block"
+              >
+                <VBtn
+                  variant="flat"
+                  color="primary"
+                  prepend-icon="ri-add-line"
+                  :disabled="!!quota && !quota.has_quota || !auth.can('annual-ticket.create') || !canSeeAnnualTicket(auth)"
+                  @click="openCreate"
+                >Create Annual Ticket</VBtn>
               </span>
             </template>
             <span>The annual ticket quota for {{ quota?.quota_year }} has already been used or a request is still in progress.</span>
           </VTooltip>
-          <VSelect v-model="yearFilter" :items="yearFilters" item-title="title" item-value="value" placeholder="All Years" clearable density="comfortable" hide-details min-width="180" />
+          <VSelect
+            v-model="yearFilter"
+            :items="yearFilters"
+            item-title="title"
+            item-value="value"
+            placeholder="All Years"
+            clearable
+            density="comfortable"
+            hide-details
+            min-width="180"
+          />
         </div>
       </template>
-      <template #search><VTextField v-model="search" prepend-inner-icon="ri-search-line" placeholder="Search annual ticket..." variant="outlined" density="comfortable" hide-details clearable style="min-width: 260px; max-width: 320px" /></template>
-      <VDataTable class="orders-table" :headers="headers" :items="filteredRows" :loading="loading" show-current-page item-value="id" hover no-data-text="No annual tickets found.">
+      <template #search>
+        <VTextField
+          v-model="search"
+          prepend-inner-icon="ri-search-line"
+          placeholder="Search annual ticket..."
+          variant="outlined"
+          density="comfortable"
+          hide-details
+          clearable
+          style="min-width: 260px; max-width: 320px"
+        />
+      </template>
+      <VDataTable
+        class="orders-table"
+        :headers="headers"
+        :items="filteredRows"
+        :loading="loading"
+        show-current-page
+        item-value="id"
+        hover
+        no-data-text="No annual tickets found."
+      >
         <template #item.action="{ item }">
-          <VBtnGroup density="compact" variant="tonal">
-            <template v-if="item.can_process"><VBtn color="grey-darken-1" :disabled="processing" @click="openReview(item)"><VIcon :icon="item.stage_action === 'check' ? 'ri-eye-line' : 'ri-check-line'" /><VTooltip activator="parent" location="top">{{ item.stage_action === 'check' ? 'Review' : 'Approval' }}</VTooltip></VBtn></template>
-            <VBtn v-else-if="item.can_gmo_process" color="grey-darken-1" :disabled="processing" @click="openProcess(item)"><VIcon icon="ri-task-line" /><VTooltip activator="parent" location="top">Process</VTooltip></VBtn>
-            <VBtn v-else-if="item.status === 'revision_required' && item.raw?.is_owner" color="grey-darken-1" @click="openResubmit(item)"><VIcon icon="ri-edit-line" /><VTooltip activator="parent" location="top">Edit</VTooltip></VBtn>
-            <VBtn v-else-if="['processed_by_gmo', 'partially_cancelled'].includes(item.status) && (item.can_gmo_summary || item.raw?.is_owner)" color="grey-darken-1" :disabled="processing" @click="openSummary(item)"><VIcon icon="ri-eye-line" /><VTooltip activator="parent" location="top">View</VTooltip></VBtn>
-            <VBtn v-else color="grey-darken-1" @click="openPdf(item)"><VIcon icon="ri-eye-line" /><VTooltip activator="parent" location="top">View PDF</VTooltip></VBtn>
-            <VBtn color="grey-darken-1" @click="openHistory(item)"><VIcon icon="ri-history-line" /><VTooltip activator="parent" location="top">History Log</VTooltip></VBtn>
+          <VBtnGroup
+            density="compact"
+            variant="tonal"
+          >
+            <template v-if="item.can_process">
+              <VBtn
+                color="grey-darken-1"
+                :disabled="processing"
+                @click="openReview(item)"
+              >
+                <VIcon :icon="item.stage_action === 'check' ? 'ri-eye-line' : 'ri-check-line'" /><VTooltip
+                  activator="parent"
+                  location="top"
+                >
+                  {{ item.stage_action === 'check' ? 'Review' : 'Approval' }}
+                </VTooltip>
+              </VBtn>
+            </template>
+            <VBtn
+              v-else-if="item.can_gmo_process"
+              color="grey-darken-1"
+              :disabled="processing"
+              @click="openProcess(item)"
+            >
+              <VIcon icon="ri-task-line" /><VTooltip
+                activator="parent"
+                location="top"
+              >
+                Process
+              </VTooltip>
+            </VBtn>
+            <VBtn
+              v-else-if="item.status === 'revision_required' && item.raw?.is_owner"
+              color="grey-darken-1"
+              @click="openResubmit(item)"
+            >
+              <VIcon icon="ri-edit-line" /><VTooltip
+                activator="parent"
+                location="top"
+              >
+                Edit
+              </VTooltip>
+            </VBtn>
+            <VBtn
+              v-else-if="['processed_by_gmo', 'partially_cancelled'].includes(item.status) && (item.can_gmo_summary || item.raw?.is_owner)"
+              color="grey-darken-1"
+              :disabled="processing"
+              @click="openSummary(item)"
+            >
+              <VIcon icon="ri-eye-line" /><VTooltip
+                activator="parent"
+                location="top"
+              >
+                View
+              </VTooltip>
+            </VBtn>
+            <VBtn
+              v-else
+              color="grey-darken-1"
+              @click="openPdf(item)"
+            >
+              <VIcon icon="ri-eye-line" /><VTooltip
+                activator="parent"
+                location="top"
+              >
+                View PDF
+              </VTooltip>
+            </VBtn>
+            <VBtn
+              color="grey-darken-1"
+              @click="openHistory(item)"
+            >
+              <VIcon icon="ri-history-line" /><VTooltip
+                activator="parent"
+                location="top"
+              >
+                History Log
+              </VTooltip>
+            </VBtn>
           </VBtnGroup>
         </template>
-        <template #item.travel_period="{ item }"><span class="text-body-1 text-no-wrap">{{ item.travel_period }}</span></template>
-        <template #item.route_condition="{ item }"><VChip variant="tonal" :color="routeColor[item.route_condition] || 'secondary'" class="text-no-wrap">{{ item.route_condition }}</VChip></template>
-        <template #item.status="{ item }"><VChip variant="tonal" :color="statusMeta[item.status]?.color || 'primary'" class="text-no-wrap"><VIcon icon="ri-checkbox-blank-circle-fill" size="8" start /> {{ statusMeta[item.status]?.title || item.status }}</VChip></template>
+        <template #item.travel_period="{ item }">
+          <span class="text-body-1 text-no-wrap">{{ item.travel_period }}</span>
+        </template>
+        <template #item.route_condition="{ item }">
+          <VChip
+            variant="tonal"
+            :color="routeColor[item.route_condition] || 'secondary'"
+            class="text-no-wrap"
+          >
+            {{ item.route_condition }}
+          </VChip>
+        </template>
+        <template #item.status="{ item }">
+          <VChip
+            variant="tonal"
+            :color="statusMeta[item.status]?.color || 'primary'"
+            class="text-no-wrap"
+          >
+            <VIcon
+              icon="ri-checkbox-blank-circle-fill"
+              size="8"
+              start
+            /> {{ statusMeta[item.status]?.title || item.status }}
+          </VChip>
+        </template>
       </VDataTable>
     </BrandCard>
-    <CreateAnnualTicketModal v-if="showCreateModal" :travelers="travelers" :ticket="resubmitTicket" :quota-year="quota?.quota_year ?? new Date().getFullYear()" @close="showCreateModal = false" @submitted="handleSubmitted" />
-    <HistoryLogModal v-model="historyDialog" :loading="historyLoading" :rounds="historyRounds" />
-    <NoteModal v-model="noteDialog" :meta="noteMeta" @submit="handleNoteSubmit" />
-    <PdfViewerModal v-model="pdfDialog" :title="!pdfCanDecide ? 'Annual Ticket Detail' : reviewItem?.can_gmo_process ? 'Process Annual Ticket' : 'Review Annual Ticket'" :pdf-url="pdfUrl" :loading="pdfLoading" :can-decide="pdfCanDecide" :show-back="pdfBackToSummary" :hide-back="pdfCanDecide && !pdfBackToSummary" :approving="processing" :attachments="pdfAttachments" :confirm-text="reviewConfirmText" @back="handlePdfBack" @update:model-value="value => !value && (pdfReviewMode = 'view')">
+    <CreateAnnualTicketModal
+      v-if="showCreateModal"
+      :travelers="travelers"
+      :ticket="resubmitTicket"
+      :quota-year="quota?.quota_year ?? new Date().getFullYear()"
+      @close="showCreateModal = false"
+      @submitted="handleSubmitted"
+    />
+    <HistoryLogModal
+      v-model="historyDialog"
+      :loading="historyLoading"
+      :rounds="historyRounds"
+    />
+    <NoteModal
+      v-model="noteDialog"
+      :meta="noteMeta"
+      @submit="handleNoteSubmit"
+    />
+    <PdfViewerModal
+      v-model="pdfDialog"
+      :title="!pdfCanDecide ? 'Annual Ticket Detail' : reviewItem?.can_gmo_process ? 'Process Annual Ticket' : 'Review Annual Ticket'"
+      :pdf-url="pdfUrl"
+      :loading="pdfLoading"
+      :can-decide="pdfCanDecide"
+      :show-back="pdfBackToSummary"
+      :hide-back="pdfCanDecide && !pdfBackToSummary"
+      :approving="processing"
+      :attachments="pdfAttachments"
+      :confirm-text="reviewConfirmText"
+      @back="handlePdfBack"
+      @update:model-value="value => !value && (pdfReviewMode = 'view')"
+    >
       <template #decide="{ agreed }">
-        <VCardActions v-if="agreed" class="px-8 pb-5 pt-0 justify-end ga-3">
-          <template v-if="reviewItem?.can_gmo_process"><VBtn variant="flat" color="primary" :loading="processing" @click="handleReviewProcess">Continue</VBtn></template>
+        <VCardActions
+          v-if="agreed"
+          class="px-8 pb-5 pt-0 justify-end ga-3"
+        >
+          <template v-if="reviewItem?.can_gmo_process">
+            <VBtn
+              variant="flat"
+              color="primary"
+              :loading="processing"
+              @click="handleReviewProcess"
+            >
+              Continue
+            </VBtn>
+          </template>
           <template v-else>
             <template v-if="isCancellationReview">
               <template v-if="['check', 'approve'].includes(reviewItem?.stage_action)">
-                <VBtn variant="flat" color="primary" :disabled="processing" @click="handleCancellationProceed(reviewItem)">Cancellation</VBtn>
-                <VBtn variant="flat" color="error" :disabled="processing" @click="handleCancelReject(reviewItem)">Rejected</VBtn>
+                <VBtn
+                  variant="flat"
+                  color="primary"
+                  :disabled="processing"
+                  @click="handleCancellationProceed(reviewItem)"
+                >
+                  Cancellation
+                </VBtn>
+                <VBtn
+                  variant="flat"
+                  color="error"
+                  :disabled="processing"
+                  @click="handleCancelReject(reviewItem)"
+                >
+                  Rejected
+                </VBtn>
               </template>
-              <VBtn v-else variant="flat" color="primary" :loading="processing" @click="handleReviewProcess">{{ reviewActionLabel }}</VBtn>
+              <VBtn
+                v-else
+                variant="flat"
+                color="primary"
+                :loading="processing"
+                @click="handleReviewProcess"
+              >
+                {{ reviewActionLabel }}
+              </VBtn>
             </template>
             <template v-else>
-              <VBtn variant="flat" color="warning" :disabled="processing" @click="handleReviewRevision">Revision</VBtn>
-              <VBtn variant="flat" color="primary" :loading="processing" @click="handleReviewProcess">{{ reviewActionLabel }}</VBtn>
+              <VBtn
+                variant="flat"
+                color="warning"
+                :disabled="processing"
+                @click="handleReviewRevision"
+              >
+                Revision
+              </VBtn>
+              <VBtn
+                variant="flat"
+                color="primary"
+                :loading="processing"
+                @click="handleReviewProcess"
+              >
+                {{ reviewActionLabel }}
+              </VBtn>
             </template>
           </template>
         </VCardActions>
       </template>
     </PdfViewerModal>
-    <FareReferenceModal v-model="fareDialog" :departure-legs="fareDepartureLegs" :return-legs="fareReturnLegs" :payment-label="farePaymentLabel" :booked-by-company="fareItem?.raw?.ticket_arrangement === 'Booked by Company'" :show-fare-reference="fareShowFareReference" :recipient-email="fareItem?.raw?.employee?.email ?? ''" :processing="processing" @back="handleFareBack" @process="handleFareProcess" />
-    <AnnualTicketSummaryModal v-model="summaryDialog" :ticket="summaryTicket" :pdf-url="summaryPdfUrl" :pdf-loading="summaryPdfLoading" :attachments="summaryAttachments" :processing="processing" :can-edit-schedule="summaryTicket?.can_gmo_summary === true" @update-schedule="handleScheduleUpdate" @add-documents="handleAddDocuments" @cancel-ticket="handleCancelTicket" @update-refund="handleUpdateRefund" @resend-email="handleResendEmail" @request-pdf="loadSummaryPdf" @cancel-request="openCancelRequest" />
+    <FareReferenceModal
+      v-model="fareDialog"
+      :departure-legs="fareDepartureLegs"
+      :return-legs="fareReturnLegs"
+      :payment-label="farePaymentLabel"
+      :booked-by-company="fareItem?.raw?.ticket_arrangement === 'Booked by Company'"
+      :show-fare-reference="fareShowFareReference"
+      :recipient-email="fareItem?.raw?.employee?.email ?? ''"
+      :processing="processing"
+      @back="handleFareBack"
+      @process="handleFareProcess"
+    />
+    <AnnualTicketSummaryModal
+      v-model="summaryDialog"
+      :ticket="summaryTicket"
+      :pdf-url="summaryPdfUrl"
+      :pdf-loading="summaryPdfLoading"
+      :attachments="summaryAttachments"
+      :processing="processing"
+      :can-edit-schedule="summaryTicket?.can_gmo_summary === true"
+      @update-schedule="handleScheduleUpdate"
+      @add-documents="handleAddDocuments"
+      @cancel-ticket="handleCancelTicket"
+      @update-refund="handleUpdateRefund"
+      @resend-email="handleResendEmail"
+      @request-pdf="loadSummaryPdf"
+      @cancel-request="openCancelRequest"
+    />
   </div>
 </template>

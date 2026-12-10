@@ -18,6 +18,7 @@ export const useMasterRateStore = defineStore('masterRate', () => {
 
     try {
       const response = await getMasterRates(regionId)
+
       masterRates.value = response.data ?? response
     } catch (err) {
       error.value =

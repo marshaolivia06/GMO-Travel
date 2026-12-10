@@ -22,6 +22,7 @@ export const useSectionStore = defineStore('masterManagement/section', () => {
 
     try {
       const response = await getSections()
+
       sections.value = response.data ?? response
     } catch (err) {
       error.value = err.response?.data?.message || err.message || 'Failed to load sections.'
@@ -35,6 +36,7 @@ export const useSectionStore = defineStore('masterManagement/section', () => {
 
     try {
       const response = await getSectionOptions()
+
       options.value = {
         section_heads: response.section_heads ?? [],
         supervisors: response.supervisors ?? [],

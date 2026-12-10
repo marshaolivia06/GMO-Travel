@@ -1,10 +1,10 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { useAuthStore } from '../../../stores/auth.js'
+import { useAuthStore } from '../../../stores/auth'
 import { useToastStore } from '../../../stores/toast'
-import { getTravelOrders } from '../../travel-order/services/travelOrderService.js'
-import { getAnnualTickets } from '../../annual-ticket/services/annualTicketService.js'
-import { createTravelExpenseReport, getTerConfig, getTravelExpenseReportHistory, getTravelExpenseReports, submitTravelExpenseReport, updateTravelExpenseReportDraft, checkTravelExpenseReport, approveTravelExpenseReport, revisionTravelExpenseReport } from '../services/travelExpenseReportService.js'
+import { getTravelOrders } from '../../travel-order/services/travelOrderService'
+import { getAnnualTickets } from '../../annual-ticket/services/annualTicketService'
+import { createTravelExpenseReport, getTerConfig, getTravelExpenseReportHistory, getTravelExpenseReports, submitTravelExpenseReport, updateTravelExpenseReportDraft, checkTravelExpenseReport, approveTravelExpenseReport, revisionTravelExpenseReport } from '../services/travelExpenseReportService'
 import { useConfirm } from '../../../composables/useConfirm'
 import TravelExpenseReportModal from '../components/modal/TravelExpenseReportModal.vue'
 import AnnualTicketClaimModal from '../components/modal/AnnualTicketClaimModal.vue'
@@ -38,14 +38,35 @@ const terMaxDaysAfterReturn = ref(7)
 const tripTypeLabels = { group: 'Group Trip', individual: 'Individual Trip', annual_ticket: 'Annual Ticket' }
 const normalize = value => String(value ?? '').trim().toLowerCase().replaceAll(' ', '_')
 const tripTypeLabel = type => tripTypeLabels[normalize(type)] ?? type ?? '-'
+
 const tripTypeColor = type => {
   const key = normalize(type)
-  return key === 'group' ? 'info' : key === 'annual_ticket' ? 'success' : 'primary'
+  
+  if (key === 'group')
+    return 'info'
+
+  if (key === 'annual_ticket')
+    return 'success'
+
+  return 'primary'
 }
+
+
+const hireRegionLabel = region => {
+  if (region === 'singapore')
+    return 'Singapore'
+
+  if (region === 'overseas')
+    return 'Overseas'
+
+  return 'Domestic'
+}
+
 // Status tile di atas tabel - kategori sama seperti module lain
 // Setelah submit status jadi banyak (awaiting review/approval per role) - di card digroup
 // menjadi Awaiting Review & Awaiting Approval saja, detail lengkap tetap di kolom status baris
 const statusTab = ref('all')
+
 const statusMeta = {
   new: { title: 'New', color: 'warning', icon: 'ri-add-circle-line' },
   draft: { title: 'Draft', color: 'secondary', icon: 'ri-draft-line' },
@@ -58,10 +79,12 @@ const statusMeta = {
 
 // Peta status backend ke kategori tile - submitted masuk awaiting review (menunggu tahap pertama)
 const categoryMap = { draft: 'draft', submitted: 'awaiting_review', revision_required: 'revision_required', approved: 'approved' }
+
 const rowCategory = item => {
   const key = normalize(item.category ?? item.status)
   if (key.startsWith('awaiting_review')) return 'awaiting_review'
   if (key.startsWith('awaiting_approval')) return 'awaiting_approval'
+  
   return categoryMap[key] ?? key
 }
 
@@ -69,12 +92,19 @@ const rowCategory = item => {
 // admin_gmo (data lama) ikut dinormalkan jadi gmo
 const roleLabelSpecials = { gmo: 'GMO', oc: 'OC', ap: 'AP', hr: 'HR' }
 const statusPhraseSpecials = { finance_treasury: 'Finance & Treasury' }
+
 const statusLabel = status => {
   const key = normalize(status).replace('admin_gmo', 'gmo')
-  const prefix = key.startsWith('awaiting_review') ? 'Awaiting Review' : key.startsWith('awaiting_approval') ? 'Awaiting Approval' : null
+  let prefix = null
+
+  if (key.startsWith('awaiting_review'))
+    prefix = 'Awaiting Review'
+  else if (key.startsWith('awaiting_approval'))
+    prefix = 'Awaiting Approval'
   if (!prefix) return null
-  const rest = key.replace(/^awaiting_(review|approval)_?/, '')
+  const rest = key.replace(/^awaiting_(?:review|approval)_?/, '')
   const label = statusPhraseSpecials[rest] ?? rest.split('_').filter(Boolean).map(word => roleLabelSpecials[word] ?? word.charAt(0).toUpperCase() + word.slice(1)).join(' ')
+  
   return label ? `${prefix} - ${label}` : prefix
 }
 
@@ -96,6 +126,7 @@ const headers = computed(() => [
 const formatDate = date => {
   if (!date) return '-'
   const parsed = new Date(date)
+  
   return Number.isNaN(parsed.getTime()) ? '-' : parsed.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
 }
 
@@ -106,6 +137,7 @@ const formatPeriod = item => {
   const sameMonth = start.getMonth() === end.getMonth() && start.getFullYear() === end.getFullYear()
   const day = date => date.toLocaleDateString('en-GB', { day: '2-digit' })
   const monthYear = date => date.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })
+  
   return sameMonth ? `${day(start)}–${day(end)} ${monthYear(start)}` : `${formatDate(start)} – ${formatDate(end)}`
 }
 
@@ -114,48 +146,64 @@ const formatClaimAmount = (value, currency) => (currency ?? 'IDR') === 'IDR'
   ? new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(Number(value || 0))
   : new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(value || 0))
 
+const unwrapList = res => {
+  if (Array.isArray(res))
+    return res
+
+  if (Array.isArray(res?.data))
+    return res.data
+
+  if (Array.isArray(res?.data?.data))
+    return res.data.data
+
+  return []
+}
+
 async function load() {
   loading.value = true
   try {
     const [ordersRes, ticketsRes, tersRes, configRes] = await Promise.all([getTravelOrders(), getAnnualTickets(), getTravelExpenseReports(), getTerConfig()])
+
     terMaxDaysAfterReturn.value = Number(configRes?.data?.ter_max_days_after_return ?? configRes?.ter_max_days_after_return ?? 7)
 
-    const orders = Array.isArray(ordersRes.data) ? ordersRes.data : Array.isArray(ordersRes.data?.data) ? ordersRes.data.data : Array.isArray(ordersRes) ? ordersRes : []
-    const tickets = Array.isArray(ticketsRes) ? ticketsRes : Array.isArray(ticketsRes?.data) ? ticketsRes.data : []
-    const ters = Array.isArray(tersRes) ? tersRes : Array.isArray(tersRes?.data) ? tersRes.data : []
+    const orders = unwrapList(ordersRes)
+    const tickets = unwrapList(ticketsRes)
+    const ters = unwrapList(tersRes)
 
     const orderItems = orders.filter(to => String(to.user_id) === String(currentUserId.value) && normalize(to.status) === PROCESSED_BY_GMO)
+
       // TO yang sudah punya TER (draft/ter submitting) tampil sebagai baris TER, bukan claimable baru
       .filter(to => !ters.some(ter => normalize(ter.source_type) === 'travel_order' && String(ter.travel_order_id) === String(to.id)))
       .map(to => ({
-      id: to.id,
-      region_id: to.region_id,
-      ticket_arrangement: to.ticket_arrangement,
-      accommodation_arrangement: to.accommodation_arrangement,
-      travel_order_group_id: to.travel_order_group_id,
-      advance_meal_allowance: Number(to.advance?.meal_allowance ?? to.meal_allowance ?? 0) || 0,
-      advance_pocket_money: Number(to.advance?.pocket_money ?? to.pocket_money ?? 0) || 0,
-      advance_currency: to.advance?.currency ?? 'IDR',
-      status: 'new',
-      category: 'new',
-      trip_type: to.trip_type,
-      purpose: to.purpose,
-      to_number: to.to_number ?? to.order_number ?? to.id,
-      travel_region: to.travel_region,
-      travel_from: to.travel_from ?? to.origin,
-      travel_to: to.travel_to ?? to.destination,
-      departure_date: to.departure_date,
-      return_date: to.return_date,
-      etd: to.etd ?? to.departure_time,
-      eta: to.eta ?? to.return_time,
-      total_claim: null,
-    }))
+        id: to.id,
+        region_id: to.region_id,
+        ticket_arrangement: to.ticket_arrangement,
+        accommodation_arrangement: to.accommodation_arrangement,
+        travel_order_group_id: to.travel_order_group_id,
+        advance_meal_allowance: Number(to.advance?.meal_allowance ?? to.meal_allowance ?? 0) || 0,
+        advance_pocket_money: Number(to.advance?.pocket_money ?? to.pocket_money ?? 0) || 0,
+        advance_currency: to.advance?.currency ?? 'IDR',
+        status: 'new',
+        category: 'new',
+        trip_type: to.trip_type,
+        purpose: to.purpose,
+        to_number: to.to_number ?? to.order_number ?? to.id,
+        travel_region: to.travel_region,
+        travel_from: to.travel_from ?? to.origin,
+        travel_to: to.travel_to ?? to.destination,
+        departure_date: to.departure_date,
+        return_date: to.return_date,
+        etd: to.etd ?? to.departure_time,
+        eta: to.eta ?? to.return_time,
+        total_claim: null,
+      }))
 
     // Tiket yang sudah punya TER tidak tampil lagi sebagai claimable - nilainya ada di baris TER
     const terRows = ters.map(ter => {
       // TER berbasis Travel Order (business trip individu & grup) - bawa data TO agar modal bisa lanjut/resume
       if (normalize(ter.source_type) === 'travel_order') {
         const to = ter.travel_order ?? {}
+        
         return {
           id: ter.id,
           ter_id: ter.id,
@@ -184,6 +232,7 @@ async function load() {
           return_date: to.return_date,
           etd: to.departure_time,
           eta: to.return_time,
+
           // settlement_amount negatif = reimburse ke karyawan, positif = kembali ke perusahaan -
           // kolom TOTAL CLAIM menampilkan besar nominalnya saja (tanpa tanda)
           total_claim: ter.settlement_amount == null ? null : Math.abs(Number(ter.settlement_amount)),
@@ -193,7 +242,8 @@ async function load() {
 
       const ticket = ter.annual_ticket ?? {}
       const dates = (ticket.legs ?? []).map(leg => leg.reschedule_date ?? leg.travel_date).filter(Boolean).sort()
-      const region = ticket.employee?.hire_region === 'singapore' ? 'Singapore' : ticket.employee?.hire_region === 'overseas' ? 'Overseas' : 'Domestic'
+      const region = hireRegionLabel(ticket.employee?.hire_region)
+      
       return {
         id: ter.id,
         ter_id: ter.id,
@@ -211,6 +261,7 @@ async function load() {
         travel_region: region,
         departure_date: dates[0] ?? null,
         return_date: dates.at(-1) ?? null,
+
         // Total claim tampil sejak submit - reimbursement pakai settlement_amount (eligible, dihitung server saat submit),
         // excess pakai employee_excess (nominal fixed dari booking - fare reference)
         total_claim: ter.settlement_amount
@@ -223,6 +274,7 @@ async function load() {
         prefill: {
           total_actual_amount: ter.total_actual_amount,
           has_proof: !!ter.proof_of_payment_url,
+
           // File yang sudah terupload di draft - ditampilkan sebagai chips, bisa dihapus saat revisi
           attachments: (ter.attachments ?? []).map(file => ({ id: file.id, name: file.original_name ?? 'attachment', url: file.file_url })),
         },
@@ -236,7 +288,8 @@ async function load() {
       .filter(ticket => !ters.some(ter => String(ter.annual_ticket_id) === String(ticket.id)))
       .map(ticket => {
         const dates = (ticket.legs ?? []).map(leg => leg.reschedule_date ?? leg.travel_date).filter(Boolean).sort()
-        const region = ticket.employee?.hire_region === 'singapore' ? 'Singapore' : ticket.employee?.hire_region === 'overseas' ? 'Overseas' : 'Domestic'
+        const region = hireRegionLabel(ticket.employee?.hire_region)
+        
         return {
           id: `annual-ticket-${ticket.id}`,
           status: 'new',
@@ -262,7 +315,8 @@ async function load() {
       .filter(ticket => !ters.some(ter => String(ter.annual_ticket_id) === String(ticket.id)))
       .map(ticket => {
         const dates = (ticket.legs ?? []).map(leg => leg.reschedule_date ?? leg.travel_date).filter(Boolean).sort()
-        const region = ticket.employee?.hire_region === 'singapore' ? 'Singapore' : ticket.employee?.hire_region === 'overseas' ? 'Overseas' : 'Domestic'
+        const region = hireRegionLabel(ticket.employee?.hire_region)
+        
         return {
           id: `not-eligible-${ticket.id}`,
           status: 'not_eligible',
@@ -314,6 +368,7 @@ const historyChip = {
 function formatDateTime(value) {
   if (!value) return ''
   const date = new Date(value)
+  
   return isNaN(date.getTime()) ? '' : date.toLocaleString('en-GB', { timeZone: 'Asia/Jakarta', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
 }
 
@@ -323,8 +378,10 @@ function buildHistoryRounds(logs) {
     const round = log.round ?? 1
     if (!groups.has(round)) groups.set(round, { round, items: [] })
     const meta = historyChip[log.event] || { text: log.description || log.event, color: 'grey' }
+
     groups.get(round).items.push({ key: log.id, chipText: meta.text, chipColor: meta.color, time: formatDateTime(log.created_at), role: log.role || '-', name: log.causer || '', note: log.note || '', remark: log.remark || '' })
   }
+  
   return [...groups.values()].sort((a, b) => a.round - b.round)
 }
 
@@ -337,6 +394,7 @@ async function openHistory(item) {
   historyLogs.value = []
   try {
     const response = await getTravelExpenseReportHistory(item.ter_id)
+
     historyLogs.value = response?.data ?? []
   } catch (err) {
     toast.error(err.response?.data?.message || 'Failed to load history log.')
@@ -351,6 +409,7 @@ function onContinue(item) {
     claimInitial.value = item.prefill ?? null
     claimTerId.value = item.ter_id ?? null
     showTicketClaim.value = true
+    
     return
   }
   selectedItem.value = item
@@ -359,6 +418,7 @@ function onContinue(item) {
 
 const firstError = err => {
   const errors = err.response?.data?.errors
+  
   return errors ? Object.values(errors).flat()[0] : null
 }
 
@@ -368,10 +428,12 @@ const processing = ref(false)
 async function onProcess(action, rates = null) {
   if (processing.value) return
   const isCheck = action === 'check'
+
   const confirmed = await confirm({
     title: isCheck ? 'Review Travel Expense Report' : 'Approve Travel Expense Report',
     text: `Are you sure you want to mark this claim as ${isCheck ? 'reviewed' : 'approved'}?`,
   })
+
   if (!confirmed) return
 
   processing.value = true
@@ -390,11 +452,13 @@ async function onProcess(action, rates = null) {
 
 async function onRevision(remark) {
   if (processing.value) return
+
   const confirmed = await confirm({
     title: 'Return for Revision',
     text: 'Are you sure you want to return this Travel Expense Report for revision?',
     color: 'warning',
   })
+
   if (!confirmed) return
 
   processing.value = true
@@ -450,11 +514,43 @@ onMounted(load)
 
 <template>
   <BrandCard>
-    <template #action><span /></template>
+    <template #action>
+      <span />
+    </template>
     <template #stats>
       <VRow dense>
-        <VCol v-for="tab in statusTabs" :key="tab.value" cols="6" sm="4" lg="3">
-          <VCard :variant="statusTab === tab.value ? 'tonal' : 'outlined'" :color="statusTab === tab.value ? tab.color : undefined" class="pa-3 d-flex align-center cursor-pointer stat-tile h-100" style="gap: 12px" @click="statusTab = tab.value"><VAvatar :color="tab.color" variant="tonal" rounded="lg" size="40"><VIcon :icon="tab.icon" size="20" /></VAvatar><div><div class="text-h6 font-weight-bold">{{ tab.count }}</div><div class="text-caption text-medium-emphasis">{{ tab.title }}</div></div></VCard>
+        <VCol
+          v-for="tab in statusTabs"
+          :key="tab.value"
+          cols="6"
+          sm="4"
+          lg="3"
+        >
+          <VCard
+            :variant="statusTab === tab.value ? 'tonal' : 'outlined'"
+            :color="statusTab === tab.value ? tab.color : undefined"
+            class="pa-3 d-flex align-center cursor-pointer stat-tile h-100"
+            style="gap: 12px"
+            @click="statusTab = tab.value"
+          >
+            <VAvatar
+              :color="tab.color"
+              variant="tonal"
+              rounded="lg"
+              size="40"
+            >
+              <VIcon
+                :icon="tab.icon"
+                size="20"
+              />
+            </VAvatar><div>
+              <div class="text-h6 font-weight-bold">
+                {{ tab.count }}
+              </div><div class="text-caption text-medium-emphasis">
+                {{ tab.title }}
+              </div>
+            </div>
+          </VCard>
         </VCol>
       </VRow>
     </template>
@@ -471,63 +567,162 @@ onMounted(load)
       />
     </template>
 
-      <VDataTable :headers="headers" :items="filteredRows" :search="search" :loading="loading" item-value="id" hover class="ter-table" :items-per-page="10" :items-per-page-options="[10, 25, 50]" no-data-text="No Travel Expense Report found" loading-text="Loading travel reports...">
-        <template #item.action="{ item }">
-          <VBtnGroup density="compact" variant="tonal">
-            <VBtn v-if="['new'].includes(rowCategory(item)) && canEditItem(item)" color="grey-darken-1" @click="onContinue(item)">
-              <VIcon icon="ri-edit-line" />
-              <VTooltip activator="parent" location="top">Claim</VTooltip>
-            </VBtn>
-            <VBtn v-else-if="['draft', 'revision_required'].includes(rowCategory(item)) && canEditItem(item)" color="grey-darken-1" @click="onContinue(item)">
-              <VIcon icon="ri-edit-line" />
-              <VTooltip activator="parent" location="top">{{ rowCategory(item) === 'revision_required' ? 'Revise & Resubmit' : 'Continue' }}</VTooltip>
-            </VBtn>
-            <VBtn v-else-if="item.ter_id" color="grey-darken-1" @click="openClaimDetail(item)">
-              <VIcon icon="ri-eye-line" />
-              <VTooltip activator="parent" location="top">View</VTooltip>
-            </VBtn>
-            <VBtn v-if="item.ter_id && rowCategory(item) !== 'draft'" color="grey-darken-1" @click="openHistory(item)">
-              <VIcon icon="ri-history-line" />
-              <VTooltip activator="parent" location="top">History Log</VTooltip>
-            </VBtn>
-          </VBtnGroup>
-          <VIcon v-if="!item.ter_id && rowCategory(item) === 'not_eligible'" icon="ri-forbid-line" color="grey-darken-1">
-            <VTooltip activator="parent" location="top">Booked by Company with Same Route is not claimable</VTooltip>
-          </VIcon>
-        </template>
-        <template #item.status="{ item }">
-          <VChip :color="statusMeta[rowCategory(item)]?.color ?? 'primary'" variant="tonal" size="small">
-            {{ statusLabel(item.status) ?? statusMeta[rowCategory(item)]?.title ?? item.status }}
-          </VChip>
-        </template>
-        <template #item.employee_name="{ item }">
-          <span>{{ item.employee_name || '-' }}</span>
-        </template>
-        <template #item.trip_type="{ item }">
-          <VChip :color="tripTypeColor(item.trip_type)" variant="tonal" size="small">{{ tripTypeLabel(item.trip_type) }}</VChip>
-        </template>
-        <template #item.purpose="{ item }">
-          <div class="py-1">
-            <div class="font-weight-medium">{{ item.purpose || '-' }}</div>
-            <div class="text-caption text-medium-emphasis mt-1">{{ item.to_number }}</div>
+    <VDataTable
+      :headers="headers"
+      :items="filteredRows"
+      :search="search"
+      :loading="loading"
+      item-value="id"
+      hover
+      class="ter-table"
+      :items-per-page="10"
+      :items-per-page-options="[10, 25, 50]"
+      no-data-text="No Travel Expense Report found"
+      loading-text="Loading travel reports..."
+    >
+      <template #item.action="{ item }">
+        <VBtnGroup
+          density="compact"
+          variant="tonal"
+        >
+          <VBtn
+            v-if="['new'].includes(rowCategory(item)) && canEditItem(item)"
+            color="grey-darken-1"
+            @click="onContinue(item)"
+          >
+            <VIcon icon="ri-edit-line" />
+            <VTooltip
+              activator="parent"
+              location="top"
+            >
+              Claim
+            </VTooltip>
+          </VBtn>
+          <VBtn
+            v-else-if="['draft', 'revision_required'].includes(rowCategory(item)) && canEditItem(item)"
+            color="grey-darken-1"
+            @click="onContinue(item)"
+          >
+            <VIcon icon="ri-edit-line" />
+            <VTooltip
+              activator="parent"
+              location="top"
+            >
+              {{ rowCategory(item) === 'revision_required' ? 'Revise & Resubmit' : 'Continue' }}
+            </VTooltip>
+          </VBtn>
+          <VBtn
+            v-else-if="item.ter_id"
+            color="grey-darken-1"
+            @click="openClaimDetail(item)"
+          >
+            <VIcon icon="ri-eye-line" />
+            <VTooltip
+              activator="parent"
+              location="top"
+            >
+              View
+            </VTooltip>
+          </VBtn>
+          <VBtn
+            v-if="item.ter_id && rowCategory(item) !== 'draft'"
+            color="grey-darken-1"
+            @click="openHistory(item)"
+          >
+            <VIcon icon="ri-history-line" />
+            <VTooltip
+              activator="parent"
+              location="top"
+            >
+              History Log
+            </VTooltip>
+          </VBtn>
+        </VBtnGroup>
+        <VIcon
+          v-if="!item.ter_id && rowCategory(item) === 'not_eligible'"
+          icon="ri-forbid-line"
+          color="grey-darken-1"
+        >
+          <VTooltip
+            activator="parent"
+            location="top"
+          >
+            Booked by Company with Same Route is not claimable
+          </VTooltip>
+        </VIcon>
+      </template>
+      <template #item.status="{ item }">
+        <VChip
+          :color="statusMeta[rowCategory(item)]?.color ?? 'primary'"
+          variant="tonal"
+          size="small"
+        >
+          {{ statusLabel(item.status) ?? statusMeta[rowCategory(item)]?.title ?? item.status }}
+        </VChip>
+      </template>
+      <template #item.employee_name="{ item }">
+        <span>{{ item.employee_name || '-' }}</span>
+      </template>
+      <template #item.trip_type="{ item }">
+        <VChip
+          :color="tripTypeColor(item.trip_type)"
+          variant="tonal"
+          size="small"
+        >
+          {{ tripTypeLabel(item.trip_type) }}
+        </VChip>
+      </template>
+      <template #item.purpose="{ item }">
+        <div class="py-1">
+          <div class="font-weight-medium">
+            {{ item.purpose || '-' }}
           </div>
-        </template>
-        <template #item.travel_region="{ item }">
-          <span>{{ item.travel_region || '-' }}</span>
-        </template>
-        <template #item.period="{ item }">
-          <span class="text-no-wrap">{{ formatPeriod(item) }}</span>
-        </template>
-        <template #item.total_claim="{ item }">
-          <span v-if="item.total_claim != null" class="font-weight-semibold text-no-wrap">
-            {{ item.currency ?? 'IDR' }} {{ formatClaimAmount(item.total_claim, item.currency) }}{{ item.is_excess ? ' Excess' : '' }}
-          </span>
-          <span v-else>-</span>
-        </template>
-      </VDataTable>
+          <div class="text-caption text-medium-emphasis mt-1">
+            {{ item.to_number }}
+          </div>
+        </div>
+      </template>
+      <template #item.travel_region="{ item }">
+        <span>{{ item.travel_region || '-' }}</span>
+      </template>
+      <template #item.period="{ item }">
+        <span class="text-no-wrap">{{ formatPeriod(item) }}</span>
+      </template>
+      <template #item.total_claim="{ item }">
+        <span
+          v-if="item.total_claim != null"
+          class="font-weight-semibold text-no-wrap"
+        >
+          {{ item.currency ?? 'IDR' }} {{ formatClaimAmount(item.total_claim, item.currency) }}{{ item.is_excess ? ' Excess' : '' }}
+        </span>
+        <span v-else>-</span>
+      </template>
+    </VDataTable>
   </BrandCard>
-    <TravelExpenseReportModal v-model="showDetail" :item="selectedItem" @submitted="load" />
-    <AnnualTicketClaimModal v-model="showTicketClaim" :ticket="ticketClaimRaw" :initial="claimInitial" :processing="claimProcessing" :report-id="claimTerId" @submit="onClaimSubmit" @draft="onClaimDraft" />
-    <TerClaimDetailModal v-model="showClaimDetail" :report="claimDetail" :processing="processing" @process="onProcess" @revision="onRevision" />
-    <HistoryLogModal v-model="historyDialog" :loading="historyLoading" :rounds="historyRounds" />
+  <TravelExpenseReportModal
+    v-model="showDetail"
+    :item="selectedItem"
+    @submitted="load"
+  />
+  <AnnualTicketClaimModal
+    v-model="showTicketClaim"
+    :ticket="ticketClaimRaw"
+    :initial="claimInitial"
+    :processing="claimProcessing"
+    :report-id="claimTerId"
+    @submit="onClaimSubmit"
+    @draft="onClaimDraft"
+  />
+  <TerClaimDetailModal
+    v-model="showClaimDetail"
+    :report="claimDetail"
+    :processing="processing"
+    @process="onProcess"
+    @revision="onRevision"
+  />
+  <HistoryLogModal
+    v-model="historyDialog"
+    :loading="historyLoading"
+    :rounds="historyRounds"
+  />
 </template>

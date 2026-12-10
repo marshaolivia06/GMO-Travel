@@ -8,8 +8,8 @@ export const travelExpenseReportRoutes = [
     meta: {
       title: 'Travel Expense Report',
       requiresAuth: true,
-      permission: 'travel-expense-report.view'
-    }
-  }
+      permission: 'travel-expense-report.view',
+    },
+  },
 ]
 

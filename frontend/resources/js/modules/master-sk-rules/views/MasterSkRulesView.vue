@@ -39,6 +39,7 @@ async function deleteRule(item) {
     title: 'Delete SK Rule',
     text: `Are you sure you want to delete the rule "${item.name}"?`,
   })
+
   if (!confirmed) return
 
   deletingId.value = item.id
@@ -79,7 +80,10 @@ onMounted(() => {
 <template>
   <BrandCard>
     <template #action>
-      <div class="d-flex align-center" style="gap: 12px">
+      <div
+        class="d-flex align-center"
+        style="gap: 12px"
+      >
         <VBtn
           variant="flat"
           color="primary"
@@ -105,18 +109,50 @@ onMounted(() => {
       />
     </template>
 
-    <VDataTable class="text-no-wrap" :headers="headers" :items="masterSkRuleStore.masterSkRules" :loading="masterSkRuleStore.loading" :search="search" item-value="id" hover>
-      <template #item.value="{ item }"><span class="font-weight-medium">{{ formatAmount(item.value) }}</span> <span class="text-medium-emphasis">{{ item.unit === 'persen' ? '%' : item.unit }}</span></template>
+    <VDataTable
+      class="text-no-wrap"
+      :headers="headers"
+      :items="masterSkRuleStore.masterSkRules"
+      :loading="masterSkRuleStore.loading"
+      :search="search"
+      item-value="id"
+      hover
+    >
+      <template #item.value="{ item }">
+        <span class="font-weight-medium">{{ formatAmount(item.value) }}</span> <span class="text-medium-emphasis">{{ item.unit === 'persen' ? '%' : item.unit }}</span>
+      </template>
 
       <template #item.actions="{ item }">
         <div class="d-flex align-center ga-1 flex-nowrap">
-          <VBtn icon="ri-edit-line" size="small" variant="text" color="primary" :disabled="!canUpdate" @click="openEdit(item)" />
-          <VBtn icon="ri-delete-bin-line" size="small" variant="text" color="error" :disabled="!canDelete" :loading="deletingId === item.id" @click="deleteRule(item)" />
+          <VBtn
+            icon="ri-edit-line"
+            size="small"
+            variant="text"
+            color="primary"
+            :disabled="!canUpdate"
+            @click="openEdit(item)"
+          />
+          <VBtn
+            icon="ri-delete-bin-line"
+            size="small"
+            variant="text"
+            color="error"
+            :disabled="!canDelete"
+            :loading="deletingId === item.id"
+            @click="deleteRule(item)"
+          />
         </div>
       </template>
     </VDataTable>
   </BrandCard>
 
-  <AddMasterSkRule v-if="showAddModal" @close="showAddModal = false" />
-  <EditMasterSkRule v-if="showEditModal" :rule="selectedRule" @close="closeEdit" />
+  <AddMasterSkRule
+    v-if="showAddModal"
+    @close="showAddModal = false"
+  />
+  <EditMasterSkRule
+    v-if="showEditModal"
+    :rule="selectedRule"
+    @close="closeEdit"
+  />
 </template>

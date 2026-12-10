@@ -26,31 +26,19 @@ export const useRoleStore = () => {
     }
   }
 
-  const addRole = async (role) => {
-    try {
-      await createRole(role)
-      await fetchRoles()
-    } catch (err) {
-      throw err
-    }
+  const addRole = async role => {
+    await createRole(role)
+    await fetchRoles()
   }
 
   const editRole = async (id, role) => {
-    try {
-      await updateRole(id, role)
-      await fetchRoles()
-    } catch (err) {
-      throw err
-    }
+    await updateRole(id, role)
+    await fetchRoles()
   }
 
-  const removeRole = async (id) => {
-    try {
-      await deleteRole(id)
-      await fetchRoles()
-    } catch (err) {
-      throw err
-    }
+  const removeRole = async id => {
+    await deleteRole(id)
+    await fetchRoles()
   }
 
   return {

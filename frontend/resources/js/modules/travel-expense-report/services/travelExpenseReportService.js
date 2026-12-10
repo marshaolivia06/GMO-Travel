@@ -5,6 +5,9 @@ export const getTravelExpenseReports = () => http.get('/v1/travel-expense-report
 // Aturan TER per perjalanan (laundry start day, telepon pribadi) dari Master SK Rules & Other Limit
 export const getTerConfig = params => http.get('/v1/travel-expense-reports/config', { params }).then(res => res.data)
 
+// Rate per anggota group (sesuai grade masing-masing) untuk hitung eligible Pay for Others live di form
+export const getPayForOthersRates = travelOrderId => http.get('/v1/travel-expense-reports/pay-for-others-rates', { params: { travel_order_id: travelOrderId } }).then(res => res.data)
+
 export const getTravelExpenseReport = id => http.get(`/v1/travel-expense-reports/${id}`).then(res => res.data)
 
 export const getTravelExpenseReportHistory = id => http.get(`/v1/travel-expense-reports/${id}/history`).then(res => res.data)

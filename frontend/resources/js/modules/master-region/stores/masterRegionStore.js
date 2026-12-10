@@ -18,6 +18,7 @@ export const useMasterRegionStore = defineStore('masterRegion', () => {
 
     try {
       const response = await getMasterRegions()
+
       masterRegions.value = response.data ?? response
     } catch (err) {
       error.value =

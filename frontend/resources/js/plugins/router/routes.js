@@ -44,6 +44,7 @@ const routes = [
       {
         path: 'home',
         name: 'home',
+
         // Komponen tidak pernah dirender - beforeEnter selalu mengalihkan ke menu yang diizinkan
         component: { render: () => null },
         meta: { requiresAuth: true },

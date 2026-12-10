@@ -12,7 +12,7 @@ export const requiredValidator = value => {
 export const emailValidator = value => {
   if (isEmpty(value))
     return true
-  const re = /^(?:[^<>()[\]\\.,;:\s@"]+(?:\.[^<>()[\]\\.,;:\s@"]+)*|".+")@(?:\[\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\]|(?:[a-z\-\d]+\.)+[a-z]{2,})$/i
+  const re = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i
   if (Array.isArray(value))
     return value.every(val => re.test(String(val))) || 'The Email field must be a valid email'
   
@@ -21,8 +21,11 @@ export const emailValidator = value => {
 
 // Password Validator
 export const passwordValidator = password => {
-  const regExp = /(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[!@#$%&*()]).{8,}/
-  const validPassword = regExp.test(password)
+  const hasDigit = /\d/.test(password)
+  const hasLower = /[a-z]/.test(password)
+  const hasUpper = /[A-Z]/.test(password)
+  const hasSpecial = /[!@#$%&*()]/.test(password)
+  const validPassword = password.length >= 8 && hasDigit && hasLower && hasUpper && hasSpecial
   
   return validPassword || 'Field must contain at least one uppercase, lowercase, special character and digit with min 8 chars'
 }

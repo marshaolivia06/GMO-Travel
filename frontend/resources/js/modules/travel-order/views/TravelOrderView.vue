@@ -82,6 +82,7 @@ async function openPickGroup() {
   try {
     const response = await getMyTravelOrderGroups()
     const data = response.data ?? response
+
     myGroups.value = Array.isArray(data) ? data : data.data ?? []
   } catch (error) {
     myGroups.value = []
@@ -103,6 +104,7 @@ const gmoOwnStatuses = ['awaiting_approval', 'draft', 'revision_required', 'awai
 const gmoAwaitingStatuses = ['awaiting_gmo_open_travel_advance', 'awaiting_gmo_processing', 'awaiting_gmo_booking_document_issuance']
 const gmoHistoryStatuses = ['processed_by_gmo', 'cancelled']
 const statusLabel = { awaiting_approval: 'Awaiting Approval', revision_required: 'Revision Required', draft: 'Draft', cancelled: 'Cancelled', rejected: 'Rejected', revision: 'Revision Required', awaiting_gmo_open_travel_advance: 'Awaiting Review Open Travel Advance - GMO', awaiting_input_travel_advance: 'Awaiting Input Travel Advance', awaiting_submit_without_travel_advance: 'Awaiting Submit Without Travel Advance', awaiting_gmo_processing: 'Awaiting GMO Processing', awaiting_gmo_booking_document_issuance: 'Awaiting GMO Booking & Document Issuance', processed_by_gmo: 'Processed by GMO' }
+
 const statusMeta = {
   draft: { color: 'secondary', icon: 'ri-draft-line' },
   awaiting_approval: { color: 'warning', icon: 'ri-time-line' },
@@ -116,6 +118,7 @@ const statusMeta = {
   cancelled: { color: 'error', icon: 'ri-forbid-line' },
   rejected: { color: 'error', icon: 'ri-forbid-line' },
 }
+
 const statusKey = status => (status === 'revision' ? 'revision_required' : status)
 const typeColor = { 'Business Trip - Individual': 'primary', 'Business Trip - Group Trip': 'info' }
 const typeLabel = { individual: 'Business Trip - Individual', group: 'Business Trip - Group Trip' }
@@ -175,6 +178,7 @@ function toStatusLabel(status) { return status ? statusLabel[status] || status :
 function formatDate(value) {
   if (!value) return '-'
   const date = new Date(value)
+  
   return isNaN(date.getTime()) ? '-' : date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
 }
 
@@ -182,6 +186,7 @@ function formatDateTime(value) {
   if (!value) return ''
   const date = new Date(value)
   if (isNaN(date.getTime())) return ''
+  
   return date.toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).replace(',', '')
 }
 
@@ -192,6 +197,7 @@ function resolveArrangement(order) {
   if (!b || a === b) return a || b
   if (!a) return b
   if (b === 'Not Required') return a
+  
   return 'Mixed'
 }
 
@@ -199,12 +205,14 @@ function normalize(order) {
   const organization = order.requester_role === 'Div Head' ? order.requester_division_name || '-' : order.department?.name || order.department_name || '-'
   const baseStatus = toStatusLabel(order.status)
   const status = order.status === 'awaiting_approval' && order.current_stage_role ? `${baseStatus} - ${order.current_stage_role}` : baseStatus
+  
   return { raw: order, id: order.id, type: typeLabel[order.trip_type] || 'Business Trip - Individual', subject: order.subject || order.user?.name || '-', department: organization, period: `${formatDate(order.departure_date)} – ${formatDate(order.return_date)}`, arrangement: resolveArrangement(order), status }
 }
 
 const canApprove = computed(() => selected.value?.can_approve === true)
 const canDecide = computed(() => detailMode.value === 'review' && canApprove.value)
 const rows = computed(() => orders.value.map(normalize))
+
 const scopedRows = computed(() => {
   if (!isAdminGmo.value) return rows.value
 
@@ -216,6 +224,7 @@ const scopedRows = computed(() => {
 const statusTabs = computed(() => {
   const statuses = isAdminGmo.value ? [...gmoOwnStatuses, ...gmoAwaitingStatuses, ...gmoHistoryStatuses] : Object.keys(statusMeta)
   const countOf = status => scopedRows.value.filter(row => statusKey(row.raw.status) === status).length
+  
   return [
     { value: 'all', title: 'Total', icon: 'ri-stack-line', color: 'primary', count: scopedRows.value.length },
     ...statuses.map(status => ({ value: status, title: statusLabel[status], ...statusMeta[status], count: countOf(status) })),
@@ -224,11 +233,13 @@ const statusTabs = computed(() => {
 
 const filteredRows = computed(() => {
   const query = filters.search.trim().toLowerCase()
+  
   return scopedRows.value.filter(row => (statusTab.value === 'all' || statusKey(row.raw.status) === statusTab.value) && (!query || `${row.id} ${row.subject}`.toLowerCase().includes(query)))
 })
 
 const currentNoteMeta = computed(() => {
   const meta = noteMeta[noteAction.value] || noteMeta.reject
+  
   return { ...meta, source: noteSource.value, ...(noteSource.value === 'gmo' && noteAction.value === 'revision' ? { title: 'Return Travel Order for Revision', label: 'Remark', requireEvidence: false } : {}) }
 })
 
@@ -240,11 +251,14 @@ const approvalCards = computed(() => {
   const department = selected.value?.department?.name || ''
   const division = selected.value?.requester_division_name || selected.value?.department?.division_head?.division_name || ''
   const section = selected.value?.requester_section_name || ''
+  
   return steps.map((step, index) => {
     const meta = approvalChip[step.status] || approvalChip.pending
     const role = step.role_name || '-'
     const displayRole = role.replace(' ', '.')
-    const organization = role === 'Sect Head' ? section : role === 'Dept Head' ? department : role === 'Div Head' ? division : ''
+    const organizationByRole = { 'Sect Head': section, 'Dept Head': department, 'Div Head': division }
+    const organization = organizationByRole[role] ?? ''
+    
     return { key: step.id, title: organization ? `${organization} (${displayRole})` : displayRole, chipText: meta.text, chipColor: meta.color, caption: meta.caption, name: ['pending', 'cancelled'].includes(step.status) ? '' : (step.name || '-'), time: formatDateTime(step.acted_at), note: ['rejected', 'revision'].includes(step.status) ? (step.note || '') : '', isCurrent: step.status === 'pending' && index === currentIndex }
   })
 })
@@ -260,11 +274,27 @@ const historyRounds = computed(() => {
     const isGmoActivity = ['gmo_booking_saved', 'gmo_processing_completed', 'booking_schedule_updated', 'booking_confirmation_email_sent', 'advance_opened', 'advance_declined'].includes(log.event)
     const role = (log.role || '-').trim()
     const normalizedRole = role.toLowerCase().replace(/[.\s_-]+/g, '')
-    const displayRole = normalizedRole === 'admingmo' ? 'Admin-GMO' : normalizedRole === 'secthead' ? 'Sect.Head' : normalizedRole === 'depthead' ? 'Dept.Head' : ['divhead', 'director'].includes(normalizedRole) ? 'Div.Head' : role.replace(/\s+/g, '.')
-    const organization = ['secthead', 'sectionhead'].includes(normalizedRole) ? section : ['depthead', 'departmenthead'].includes(normalizedRole) ? department : ['divhead', 'divisionhead', 'director'].includes(normalizedRole) ? division : ''
+    const displayRoleByRole = { admingmo: 'Admin-GMO', secthead: 'Sect.Head', depthead: 'Dept.Head' }
+    const displayRole = displayRoleByRole[normalizedRole] ?? (['divhead', 'director'].includes(normalizedRole) ? 'Div.Head' : role.replace(/\s+/g, '.'))
+    let organization = ''
+
+    if (['secthead', 'sectionhead'].includes(normalizedRole))
+      organization = section
+    else if (['depthead', 'departmenthead'].includes(normalizedRole))
+      organization = department
+    else if (['divhead', 'divisionhead', 'director'].includes(normalizedRole))
+      organization = division
+    let roleLabel = displayRole
+
+    if (isGmoActivity)
+      roleLabel = 'Admin-GMO'
+    else if (organization)
+      roleLabel = `${organization} (${displayRole})`
+
     if (!groups.has(round)) groups.set(round, [])
-    groups.get(round).push({ key: log.id, chipText: log.final ? 'Approved' : meta.text, chipColor: meta.color, role: isGmoActivity ? 'Admin-GMO' : organization ? `${organization} (${displayRole})` : displayRole, name: isGmoActivity || ['admingmo', 'admin'].includes(normalizedRole) ? '' : log.causer || '-', time: formatDateTime(log.created_at), note: log.remark || log.note || '', evidence: log.evidence_path || log.evidence || null })
+    groups.get(round).push({ key: log.id, chipText: log.final ? 'Approved' : meta.text, chipColor: meta.color, role: roleLabel, name: isGmoActivity || ['admingmo', 'admin'].includes(normalizedRole) ? '' : log.causer || '-', time: formatDateTime(log.created_at), note: log.remark || log.note || '', evidence: log.evidence_path || log.evidence || null })
   }
+  
   return [...groups.entries()].sort((a, b) => a[0] - b[0]).map(([round, items]) => ({ round, items }))
 })
 
@@ -277,6 +307,7 @@ function backToBusiness() {
     dialogType.value = null
     orderGroup.value = null
     pickGroupDialog.value = true
+    
     return
   }
   dialogType.value = null
@@ -294,14 +325,18 @@ function backToBusinessType() { pickGroupDialog.value = false; businessDialog.va
 
 function selectBusinessType(type) {
   businessDialog.value = false
-  if (type === 'group') { openPickGroup(); return }
+  if (type === 'group') { openPickGroup() 
+
+    return }
   dialogType.value = type
   dialog.value = true
 }
 
 function backToApproval() {
   detailDialog.value = false
-  if (pdfFromGmoHistory.value) { pdfFromGmoHistory.value = false; return }
+  if (pdfFromGmoHistory.value) { pdfFromGmoHistory.value = false 
+
+    return }
   approvalDialog.value = true
 }
 
@@ -317,7 +352,12 @@ function revokePdf() {
   pdfUrl.value = ''
 }
 
-watch(detailDialog, open => { if (open) return; revokePdf(); pdfFromGmoHistory.value = false })
+watch(detailDialog, open => {
+  if (open)
+    return
+  revokePdf()
+  pdfFromGmoHistory.value = false
+})
 
 async function resolveOrderGroup(order) {
   if (order.trip_type !== 'group') return null
@@ -325,6 +365,7 @@ async function resolveOrderGroup(order) {
   if (!groupId) return null
   if (order.group?.members) return order.group
   const groupResponse = await getTravelOrderGroup(groupId)
+  
   return groupResponse?.data?.data ?? groupResponse?.data ?? groupResponse
 }
 
@@ -334,6 +375,7 @@ async function continueDraft(row) {
   try {
     const response = await getTravelOrder(row.id)
     const order = response?.data?.data ?? response?.data ?? response
+
     orderGroup.value = await resolveOrderGroup(order)
     selected.value = order
     dialogType.value = order.trip_type || 'individual'
@@ -354,6 +396,7 @@ async function viewRequest(row) {
   try {
     const response = await getTravelOrder(row.id)
     const order = response?.data?.data ?? response?.data ?? response
+
     orderGroup.value = await resolveOrderGroup(order)
     selected.value = order
     dialogType.value = order.trip_type || 'individual'
@@ -371,6 +414,7 @@ async function viewRequest(row) {
 async function refreshDetail(id) {
   try {
     const response = await getTravelOrder(id)
+
     selected.value = response?.data?.data ?? response?.data ?? response
   } catch (error) {
     console.error('Load detail error:', error)
@@ -381,9 +425,12 @@ async function loadPdf(id) {
   pdfLoading.value = true
   try {
     const blob = await getTravelOrderPdf(id)
+
     revokePdf()
+
     const name = selected.value?.order_number || `travel-order-${id}`
     const file = new File([blob], `${name}.pdf`, { type: 'application/pdf' })
+
     pdfUrl.value = URL.createObjectURL(file)
   } catch (error) {
     console.error('Load PDF error:', error)
@@ -419,6 +466,7 @@ async function openProcess(row) {
   processLoading.value = true
   try {
     await refreshDetail(row.id)
+
     const order = selected.value
     const status = order?.status
     if (status === 'awaiting_gmo_processing') {
@@ -474,6 +522,7 @@ async function openGmoHistory(row) {
   try {
     const response = await getTravelOrder(row.id)
     const detail = response?.data?.data ?? response?.data ?? response
+
     gmoHistoryOrder.value = detail
     gmoHistoryBooking.value = detail?.booking || null
     gmoHistoryEmail.value = detail?.emails || []
@@ -493,6 +542,7 @@ async function loadGmoHistoryPdf() {
   try {
     if (gmoHistoryPdfUrl.value) URL.revokeObjectURL(gmoHistoryPdfUrl.value)
     const blob = await getTravelOrderPdf(id)
+
     gmoHistoryPdfUrl.value = URL.createObjectURL(blob)
   } catch (error) {
     showMessage(error?.response?.data?.message || 'Failed to load the Travel Order PDF.', 'error')
@@ -516,6 +566,7 @@ async function refreshGmoHistory(id = gmoHistoryOrder.value?.id) {
   if (!id) return
   const response = await getTravelOrder(id)
   const detail = response?.data?.data ?? response?.data ?? response
+
   gmoHistoryOrder.value = detail
   gmoHistoryBooking.value = detail?.booking || null
   gmoHistoryEmail.value = detail?.emails || []
@@ -530,6 +581,7 @@ async function handleUpdateGmoSchedule(payload) {
   gmoHistoryProcessing.value = true
   try {
     const { orderId, ...schedule } = payload
+
     await updateGmoSchedule(id, schedule)
     await refreshGmoHistory(id)
     await loadOrders()
@@ -548,7 +600,9 @@ async function handleUpdateGmoBooking(payload) {
   gmoHistoryProcessing.value = true
   try {
     const formData = new FormData()
+
     ;['ticket_currency', 'ticket_amount', 'accommodation_currency', 'accommodation_amount'].forEach(key => { if (payload[key] !== null && payload[key] !== undefined) formData.append(key, payload[key]) })
+
     const ticketFile = payload.e_ticket || payload.airplane_attachment
     const hotelFile = payload.hotel_reservation || payload.accommodation_attachment
     if (ticketFile instanceof File) formData.append('e_ticket', ticketFile)
@@ -574,6 +628,7 @@ async function handleCancelBookingItems(payload) {
   try {
     for (const [index, item] of items.entries()) {
       const formData = new FormData()
+
       formData.append('reason', item.reason)
       formData.append('refund_status', item.refundStatus)
       if (item.currency) formData.append('currency', item.currency)
@@ -607,6 +662,7 @@ async function handleSaveRefund(payload) {
   gmoHistoryProcessing.value = true
   try {
     const formData = new FormData()
+
     formData.append('_method', 'PUT')
     formData.append('reason', payload.reason)
     formData.append('refund_status', payload.refundStatus)
@@ -631,6 +687,7 @@ async function handleResendGmoEmail(payload) {
   gmoHistoryProcessing.value = true
   try {
     const email = { ...payload }
+
     delete email.orderId
     await resendGmoBookingEmail(id, email)
     await refreshGmoHistory(id)
@@ -650,6 +707,7 @@ async function openHistory(row) {
   historyLoading.value = true
   try {
     const [detail, response] = await Promise.all([getTravelOrder(row.id), getTravelOrderHistory(row.id)])
+
     selected.value = detail?.data?.data ?? detail?.data ?? detail
     historyLogs.value = response?.data ?? []
   } catch (error) {
@@ -670,6 +728,7 @@ const pdfAttachments = computed(() => {
   if (order.accommodation_arrangement === 'Booked by Company' && order.booking?.hotel_reservation_path) list.push({ key: 'hotel', title: 'Final Hotel Reservation', path: order.booking.hotel_reservation_path })
 
   const refundFiles = (order.booking_cancellations || []).flatMap(item => [item.confirmation_file, ...(Array.isArray(item.confirmation_files) ? item.confirmation_files : [])]).filter(Boolean)
+
   ;[...new Set(refundFiles)].forEach((path, index) => list.push({ key: `refund-${index}`, title: `Refund Confirmation ${index + 1}`, path }))
 
   return list
@@ -724,6 +783,7 @@ async function loadOrders() {
   try {
     const response = await getTravelOrders({ per_page: 1000 })
     const data = response.data ?? response
+
     orders.value = Array.isArray(data) ? data : data.data || []
   } catch (error) {
     errorMessage.value = error?.response?.data?.message || 'Failed to load travel orders.'
@@ -743,7 +803,14 @@ async function submitOrder(payload) {
     editingDraft.value = false
     selected.value = null
     await loadOrders()
-    showMessage(requestPayload.status === 'draft' ? 'Travel order saved as draft.' : requestPayload.status === 'awaiting_gmo_open_travel_advance' ? 'Travel Advance request sent to GMO.' : 'Travel order submitted successfully.')
+    let successMessage = 'Travel order submitted successfully.'
+
+    if (requestPayload.status === 'draft')
+      successMessage = 'Travel order saved as draft.'
+    else if (requestPayload.status === 'awaiting_gmo_open_travel_advance')
+      successMessage = 'Travel Advance request sent to GMO.'
+
+    showMessage(successMessage)
   } catch (error) {
     showMessage(errorText(error, 'Failed to save travel order.'), 'error')
   } finally {
@@ -765,12 +832,38 @@ onMounted(() => {
     <BrandCard>
       <template #stats>
         <VRow dense>
-          <VCol v-for="tab in statusTabs" :key="tab.value" cols="6" sm="4" lg="3">
-            <VCard :variant="statusTab === tab.value ? 'tonal' : 'outlined'" :color="statusTab === tab.value ? tab.color : undefined" class="pa-3 d-flex align-center cursor-pointer stat-tile h-100" style="gap: 12px" @click="statusTab = tab.value">
-              <VAvatar :color="tab.color" variant="tonal" rounded="lg" size="40"><VIcon :icon="tab.icon" size="20" /></VAvatar>
+          <VCol
+            v-for="tab in statusTabs"
+            :key="tab.value"
+            cols="6"
+            sm="4"
+            lg="3"
+          >
+            <VCard
+              :variant="statusTab === tab.value ? 'tonal' : 'outlined'"
+              :color="statusTab === tab.value ? tab.color : undefined"
+              class="pa-3 d-flex align-center cursor-pointer stat-tile h-100"
+              style="gap: 12px"
+              @click="statusTab = tab.value"
+            >
+              <VAvatar
+                :color="tab.color"
+                variant="tonal"
+                rounded="lg"
+                size="40"
+              >
+                <VIcon
+                  :icon="tab.icon"
+                  size="20"
+                />
+              </VAvatar>
               <div>
-                <div class="text-h6 font-weight-bold">{{ tab.count }}</div>
-                <div class="text-caption text-medium-emphasis">{{ tab.title }}</div>
+                <div class="text-h6 font-weight-bold">
+                  {{ tab.count }}
+                </div>
+                <div class="text-caption text-medium-emphasis">
+                  {{ tab.title }}
+                </div>
               </div>
             </VCard>
           </VCol>
@@ -778,54 +871,331 @@ onMounted(() => {
       </template>
 
       <template #action>
-        <VBtn variant="flat" color="primary" prepend-icon="ri-add-line" :disabled="!authStore.can('travel-order.create')" @click="openNewRequest">New Request</VBtn>
+        <VBtn
+          variant="flat"
+          color="primary"
+          prepend-icon="ri-add-line"
+          :disabled="!authStore.can('travel-order.create')"
+          @click="openNewRequest"
+        >
+          New Request
+        </VBtn>
       </template>
 
       <template #search>
-        <VTextField v-model="filters.search" prepend-inner-icon="ri-search-line" placeholder="Search travel order..." variant="outlined" density="comfortable" hide-details clearable style="min-width: 260px; max-width: 320px" />
+        <VTextField
+          v-model="filters.search"
+          prepend-inner-icon="ri-search-line"
+          placeholder="Search travel order..."
+          variant="outlined"
+          density="comfortable"
+          hide-details
+          clearable
+          style="min-width: 260px; max-width: 320px"
+        />
       </template>
 
-      <VAlert v-if="errorMessage" type="error" variant="tonal" class="ma-4">{{ errorMessage }}</VAlert>
+      <VAlert
+        v-if="errorMessage"
+        type="error"
+        variant="tonal"
+        class="ma-4"
+      >
+        {{ errorMessage }}
+      </VAlert>
 
-      <VDataTable class="orders-table" :headers="headers" :items="filteredRows" :loading="loading" show-current-page item-value="id" hover no-data-text="No travel orders found.">
-      <template #item.id="{ item }"><span class="font-weight-bold text-body-1 text-no-wrap">{{ item.id }}</span></template>
-      <template #item.type="{ item }"><VChip variant="tonal" :color="typeColor[item.type] || 'primary'" class="text-no-wrap">{{ item.type }}</VChip></template>
-      <template #item.subject="{ item }"><div class="font-weight-bold text-body-1">{{ item.subject }}</div><div class="text-caption text-medium-emphasis">{{ item.department || '-' }}</div></template>
-      <template #item.period="{ item }"><span class="text-body-1 text-no-wrap">{{ item.period }}</span></template>
-      <template #item.arrangement="{ item }"><span class="text-body-1 text-no-wrap d-block text-center">{{ item.arrangement }}</span></template>
-      <template #item.status="{ item }"><VChip variant="tonal" :color="statusMeta[statusKey(item.raw.status)]?.color || 'primary'" class="text-no-wrap"><VIcon icon="ri-checkbox-blank-circle-fill" size="8" start />{{ item.status }}</VChip></template>
+      <VDataTable
+        class="orders-table"
+        :headers="headers"
+        :items="filteredRows"
+        :loading="loading"
+        show-current-page
+        item-value="id"
+        hover
+        no-data-text="No travel orders found."
+      >
+        <template #item.id="{ item }">
+          <span class="font-weight-bold text-body-1 text-no-wrap">{{ item.id }}</span>
+        </template>
+        <template #item.type="{ item }">
+          <VChip
+            variant="tonal"
+            :color="typeColor[item.type] || 'primary'"
+            class="text-no-wrap"
+          >
+            {{ item.type }}
+          </VChip>
+        </template>
+        <template #item.subject="{ item }">
+          <div class="font-weight-bold text-body-1">
+            {{ item.subject }}
+          </div><div class="text-caption text-medium-emphasis">
+            {{ item.department || '-' }}
+          </div>
+        </template>
+        <template #item.period="{ item }">
+          <span class="text-body-1 text-no-wrap">{{ item.period }}</span>
+        </template>
+        <template #item.arrangement="{ item }">
+          <span class="text-body-1 text-no-wrap d-block text-center">{{ item.arrangement }}</span>
+        </template>
+        <template #item.status="{ item }">
+          <VChip
+            variant="tonal"
+            :color="statusMeta[statusKey(item.raw.status)]?.color || 'primary'"
+            class="text-no-wrap"
+          >
+            <VIcon
+              icon="ri-checkbox-blank-circle-fill"
+              size="8"
+              start
+            />{{ item.status }}
+          </VChip>
+        </template>
         <template #item.action="{ item }">
-          <VBtnGroup density="compact" variant="tonal">
-            <VBtn v-if="['draft', 'revision_required', 'awaiting_input_travel_advance', 'awaiting_submit_without_travel_advance'].includes(item.raw.status)" color="blue-grey-darken-1" :loading="editingDraftId === item.id" @click="continueDraft(item)"><VIcon icon="ri-edit-line" /><VTooltip activator="parent" location="top">{{ item.raw.status === 'draft' ? 'Edit Draft' : item.raw.status === 'revision_required' ? 'Edit' : 'Continue' }}</VTooltip></VBtn>
+          <VBtnGroup
+            density="compact"
+            variant="tonal"
+          >
+            <VBtn
+              v-if="['draft', 'revision_required', 'awaiting_input_travel_advance', 'awaiting_submit_without_travel_advance'].includes(item.raw.status)"
+              color="blue-grey-darken-1"
+              :loading="editingDraftId === item.id"
+              @click="continueDraft(item)"
+            >
+              <VIcon icon="ri-edit-line" /><VTooltip
+                activator="parent"
+                location="top"
+              >
+                {{ item.raw.status === 'draft' ? 'Edit Draft' : item.raw.status === 'revision_required' ? 'Edit' : 'Continue' }}
+              </VTooltip>
+            </VBtn>
             <template v-if="isAdminGmo">
-              <template v-if="item.raw.status === 'awaiting_gmo_open_travel_advance'"><VBtn color="blue-grey-darken-1" :loading="editingDraftId === item.id" @click="viewRequest(item)"><VIcon icon="ri-eye-line" /><VTooltip activator="parent" location="top">View</VTooltip></VBtn></template>
-              <template v-else-if="gmoAwaitingStatuses.includes(item.raw.status)"><VBtn color="blue-grey-darken-1" :loading="processingOrderId === item.id" @click="openProcess(item)"><VIcon icon="ri-task-line" /><VTooltip activator="parent" location="top">Process</VTooltip></VBtn></template>
-              <template v-else-if="gmoHistoryStatuses.includes(item.raw.status)"><VBtn color="blue-grey-darken-1" :loading="gmoHistoryLoading && gmoHistoryOrder?.id === item.id" @click="openGmoHistory(item)"><VIcon icon="ri-eye-line" /><VTooltip activator="parent" location="top">View History</VTooltip></VBtn></template>
-              <template v-else-if="!['draft', 'revision_required', 'awaiting_input_travel_advance', 'awaiting_submit_without_travel_advance'].includes(item.raw.status)"><VBtn color="blue-grey-darken-1" @click="openDetail(item)"><VIcon icon="ri-eye-line" /><VTooltip activator="parent" location="top">View PDF</VTooltip></VBtn></template>
-              <VBtn color="blue-grey-darken-1" @click="openHistory(item)"><VIcon icon="ri-history-line" /><VTooltip activator="parent" location="top">History Log</VTooltip></VBtn>
+              <template v-if="item.raw.status === 'awaiting_gmo_open_travel_advance'">
+                <VBtn
+                  color="blue-grey-darken-1"
+                  :loading="editingDraftId === item.id"
+                  @click="viewRequest(item)"
+                >
+                  <VIcon icon="ri-eye-line" /><VTooltip
+                    activator="parent"
+                    location="top"
+                  >
+                    View
+                  </VTooltip>
+                </VBtn>
+              </template>
+              <template v-else-if="gmoAwaitingStatuses.includes(item.raw.status)">
+                <VBtn
+                  color="blue-grey-darken-1"
+                  :loading="processingOrderId === item.id"
+                  @click="openProcess(item)"
+                >
+                  <VIcon icon="ri-task-line" /><VTooltip
+                    activator="parent"
+                    location="top"
+                  >
+                    Process
+                  </VTooltip>
+                </VBtn>
+              </template>
+              <template v-else-if="gmoHistoryStatuses.includes(item.raw.status)">
+                <VBtn
+                  color="blue-grey-darken-1"
+                  :loading="gmoHistoryLoading && gmoHistoryOrder?.id === item.id"
+                  @click="openGmoHistory(item)"
+                >
+                  <VIcon icon="ri-eye-line" /><VTooltip
+                    activator="parent"
+                    location="top"
+                  >
+                    View History
+                  </VTooltip>
+                </VBtn>
+              </template>
+              <template v-else-if="!['draft', 'revision_required', 'awaiting_input_travel_advance', 'awaiting_submit_without_travel_advance'].includes(item.raw.status)">
+                <VBtn
+                  color="blue-grey-darken-1"
+                  @click="openDetail(item)"
+                >
+                  <VIcon icon="ri-eye-line" /><VTooltip
+                    activator="parent"
+                    location="top"
+                  >
+                    View PDF
+                  </VTooltip>
+                </VBtn>
+              </template>
+              <VBtn
+                color="blue-grey-darken-1"
+                @click="openHistory(item)"
+              >
+                <VIcon icon="ri-history-line" /><VTooltip
+                  activator="parent"
+                  location="top"
+                >
+                  History Log
+                </VTooltip>
+              </VBtn>
             </template>
             <template v-else-if="item.raw.can_approve === true">
-              <VBtn color="blue-grey-darken-1" @click="openApproval(item)"><VIcon icon="ri-check-line" /><VTooltip activator="parent" location="top">Approval</VTooltip></VBtn>
-              <VBtn color="blue-grey-darken-1" @click="openHistory(item)"><VIcon icon="ri-history-line" /><VTooltip activator="parent" location="top">History Log</VTooltip></VBtn>
+              <VBtn
+                color="blue-grey-darken-1"
+                @click="openApproval(item)"
+              >
+                <VIcon icon="ri-check-line" /><VTooltip
+                  activator="parent"
+                  location="top"
+                >
+                  Approval
+                </VTooltip>
+              </VBtn>
+              <VBtn
+                color="blue-grey-darken-1"
+                @click="openHistory(item)"
+              >
+                <VIcon icon="ri-history-line" /><VTooltip
+                  activator="parent"
+                  location="top"
+                >
+                  History Log
+                </VTooltip>
+              </VBtn>
             </template>
             <template v-else>
-              <VBtn v-if="item.raw.status === 'awaiting_gmo_open_travel_advance'" color="blue-grey-darken-1" :loading="editingDraftId === item.id" @click="viewRequest(item)"><VIcon icon="ri-eye-line" /><VTooltip activator="parent" location="top">View</VTooltip></VBtn>
-              <VBtn v-if="!['draft', 'revision_required', 'awaiting_gmo_open_travel_advance', 'awaiting_input_travel_advance', 'awaiting_submit_without_travel_advance'].includes(item.raw.status)" color="blue-grey-darken-1" @click="openDetail(item)"><VIcon icon="ri-eye-line" /><VTooltip activator="parent" location="top">View PDF</VTooltip></VBtn>
-              <VBtn color="blue-grey-darken-1" @click="openHistory(item)"><VIcon icon="ri-history-line" /><VTooltip activator="parent" location="top">History Log</VTooltip></VBtn>
+              <VBtn
+                v-if="item.raw.status === 'awaiting_gmo_open_travel_advance'"
+                color="blue-grey-darken-1"
+                :loading="editingDraftId === item.id"
+                @click="viewRequest(item)"
+              >
+                <VIcon icon="ri-eye-line" /><VTooltip
+                  activator="parent"
+                  location="top"
+                >
+                  View
+                </VTooltip>
+              </VBtn>
+              <VBtn
+                v-if="!['draft', 'revision_required', 'awaiting_gmo_open_travel_advance', 'awaiting_input_travel_advance', 'awaiting_submit_without_travel_advance'].includes(item.raw.status)"
+                color="blue-grey-darken-1"
+                @click="openDetail(item)"
+              >
+                <VIcon icon="ri-eye-line" /><VTooltip
+                  activator="parent"
+                  location="top"
+                >
+                  View PDF
+                </VTooltip>
+              </VBtn>
+              <VBtn
+                color="blue-grey-darken-1"
+                @click="openHistory(item)"
+              >
+                <VIcon icon="ri-history-line" /><VTooltip
+                  activator="parent"
+                  location="top"
+                >
+                  History Log
+                </VTooltip>
+              </VBtn>
             </template>
           </VBtnGroup>
         </template>
       </VDataTable>
     </BrandCard>
 
-<PickTypeModal v-model="businessDialog" title="New Travel Request" subtitle="How many people are traveling?" :items="businessTypes" @select="selectBusinessType" />
-    <TripFormModal v-model="dialog" :type="dialogType" :loading="submitting" :initial-data="editingDraft || viewingOrder ? selected : null" :group="orderGroup" :view-only="viewingOrder" :can-decide-advance="isAdminGmo && viewingOrder && selected?.status === 'awaiting_gmo_open_travel_advance'" @back="backToBusiness" @close="closeDialog" @submit="submitOrder" @approve="decideAdvanceOpen(true)" @reject="decideAdvanceOpen(false)" />
-    <PdfViewerModal v-model="detailDialog" :title="detailMode === 'review' ? 'Review Travel Order' : 'Travel Order Detail'" :pdf-url="pdfUrl" :loading="pdfLoading" :can-decide="canDecide" :approving="approving" :attachments="pdfAttachments" @back="backToApproval" @reject="handleReject" @revision="handleRevision" @approve="handleApprove" />
-    <ApprovalFlowModal v-model="approvalDialog" :loading="approvalLoading" :cards="approvalCards" :can-approve="canApprove" @review="openReview" />
-    <HistoryLogModal v-model="historyDialog" :loading="historyLoading" :rounds="historyRounds" />
-    <NoteModal v-model="noteDialog" :meta="currentNoteMeta" @submit="handleNoteSubmit" @back="backToGmoModal" />
-    <GmoProcessModal v-model="processDialog" :title="processMode === 'view-only' ? 'Travel Order PDF' : processMode === 'direct-payment' ? 'Direct Payment' : 'Booked by Company'" :mode="processMode" :status="selected?.status" :order="selected" :pdf-url="pdfUrl" :loading="processLoading || pdfLoading" :processing="processSubmitting" @cancel="processDialog = false" @reject="handleGmoReject" @revision="handleGmoRevision('process')" @continue="continueToBooking" @complete="handleCompleteGmo" />
-    <GmoHistoryModal v-model="gmoHistoryDialog" title="GMO Processing History" :order="gmoHistoryOrder" :saved-booking="gmoHistoryBooking" :saved-email="gmoHistoryEmail" :loading="gmoHistoryLoading" :processing="gmoHistoryProcessing" :pdf-url="gmoHistoryPdfUrl" :pdf-loading="gmoHistoryPdfLoading" @close="gmoHistoryDialog = false" @update-schedule="handleUpdateGmoSchedule" @update-booking="handleUpdateGmoBooking" @cancel-booking-items="handleCancelBookingItems" @save-refund="handleSaveRefund" @resend-email="handleResendGmoEmail" @request-pdf="loadGmoHistoryPdf" />
-    <PickGroupTripModal v-model="pickGroupDialog" :groups="myGroups" :loading="pickGroupLoading" @select="selectGroup" @back="backToBusinessType" />
+    <PickTypeModal
+      v-model="businessDialog"
+      title="New Travel Request"
+      subtitle="How many people are traveling?"
+      :items="businessTypes"
+      @select="selectBusinessType"
+    />
+    <TripFormModal
+      v-model="dialog"
+      :type="dialogType"
+      :loading="submitting"
+      :initial-data="editingDraft || viewingOrder ? selected : null"
+      :group="orderGroup"
+      :view-only="viewingOrder"
+      :can-decide-advance="isAdminGmo && viewingOrder && selected?.status === 'awaiting_gmo_open_travel_advance'"
+      @back="backToBusiness"
+      @close="closeDialog"
+      @submit="submitOrder"
+      @approve="decideAdvanceOpen(true)"
+      @reject="decideAdvanceOpen(false)"
+    />
+    <PdfViewerModal
+      v-model="detailDialog"
+      :title="detailMode === 'review' ? 'Review Travel Order' : 'Travel Order Detail'"
+      :pdf-url="pdfUrl"
+      :loading="pdfLoading"
+      :can-decide="canDecide"
+      :approving="approving"
+      :attachments="pdfAttachments"
+      @back="backToApproval"
+      @reject="handleReject"
+      @revision="handleRevision"
+      @approve="handleApprove"
+    />
+    <ApprovalFlowModal
+      v-model="approvalDialog"
+      :loading="approvalLoading"
+      :cards="approvalCards"
+      :can-approve="canApprove"
+      @review="openReview"
+    />
+    <HistoryLogModal
+      v-model="historyDialog"
+      :loading="historyLoading"
+      :rounds="historyRounds"
+    />
+    <NoteModal
+      v-model="noteDialog"
+      :meta="currentNoteMeta"
+      @submit="handleNoteSubmit"
+      @back="backToGmoModal"
+    />
+    <GmoProcessModal
+      v-model="processDialog"
+      :title="processMode === 'view-only' ? 'Travel Order PDF' : processMode === 'direct-payment' ? 'Direct Payment' : 'Booked by Company'"
+      :mode="processMode"
+      :status="selected?.status"
+      :order="selected"
+      :pdf-url="pdfUrl"
+      :loading="processLoading || pdfLoading"
+      :processing="processSubmitting"
+      @cancel="processDialog = false"
+      @reject="handleGmoReject"
+      @revision="handleGmoRevision('process')"
+      @continue="continueToBooking"
+      @complete="handleCompleteGmo"
+    />
+    <GmoHistoryModal
+      v-model="gmoHistoryDialog"
+      title="GMO Processing History"
+      :order="gmoHistoryOrder"
+      :saved-booking="gmoHistoryBooking"
+      :saved-email="gmoHistoryEmail"
+      :loading="gmoHistoryLoading"
+      :processing="gmoHistoryProcessing"
+      :pdf-url="gmoHistoryPdfUrl"
+      :pdf-loading="gmoHistoryPdfLoading"
+      @close="gmoHistoryDialog = false"
+      @update-schedule="handleUpdateGmoSchedule"
+      @update-booking="handleUpdateGmoBooking"
+      @cancel-booking-items="handleCancelBookingItems"
+      @save-refund="handleSaveRefund"
+      @resend-email="handleResendGmoEmail"
+      @request-pdf="loadGmoHistoryPdf"
+    />
+    <PickGroupTripModal
+      v-model="pickGroupDialog"
+      :groups="myGroups"
+      :loading="pickGroupLoading"
+      @select="selectGroup"
+      @back="backToBusinessType"
+    />
   </div>
 </template>

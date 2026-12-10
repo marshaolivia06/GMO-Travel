@@ -163,39 +163,113 @@ async function submit() {
 </script>
 
 <template>
-  <VDialog :model-value="modelValue" max-width="1000" scrollable @update:model-value="!$event && close()">
+  <VDialog
+    :model-value="modelValue"
+    max-width="1000"
+    scrollable
+    @update:model-value="!$event && close()"
+  >
     <VCard rounded="lg">
       <VCardTitle class="d-flex align-center justify-space-between pa-5">
-        <div class="text-h6 font-weight-bold">{{ isEdit ? 'Edit Hotel Reservation Request' : 'New Hotel Reservation Request' }}</div>
-        <VBtn icon="ri-close-line" variant="text" @click="close" />
+        <div class="text-h6 font-weight-bold">
+          {{ isEdit ? 'Edit Hotel Reservation Request' : 'New Hotel Reservation Request' }}
+        </div>
+        <VBtn
+          icon="ri-close-line"
+          variant="text"
+          @click="close"
+        />
       </VCardTitle>
       <VDivider />
 
-      <VCardText class="pa-6" style="max-height: calc(100vh - 220px)">
+      <VCardText
+        class="pa-6"
+        style="max-height: calc(100vh - 220px)"
+      >
         <VRow dense>
           <!-- RESERVATION INFORMATION -->
           <VCol cols="12">
-            <VCard rounded="lg" elevation="2" color="grey-lighten-5" class="h-100">
+            <VCard
+              rounded="lg"
+              elevation="2"
+              color="grey-lighten-5"
+              class="h-100"
+            >
               <VCardItem class="pb-2 pt-3">
-                <VCardTitle class="text-subtitle-2 font-weight-bold pa-0">Reservation Information</VCardTitle>
+                <VCardTitle class="text-subtitle-2 font-weight-bold pa-0">
+                  Reservation Information
+                </VCardTitle>
               </VCardItem>
               <VCardText class="pt-0 pb-4 px-4">
                 <VRow dense>
-                  <VCol cols="12" md="6">
-                    <div class="text-caption mb-1">1. Purpose</div>
-                    <VTextField v-model="form.purpose" placeholder="Enter the purpose of this reservation" variant="outlined" bg-color="white" density="comfortable" hide-details="auto" :error-messages="errors.purpose ? [errors.purpose] : []" />
+                  <VCol
+                    cols="12"
+                    md="6"
+                  >
+                    <div class="text-caption mb-1">
+                      1. Purpose
+                    </div>
+                    <VTextField
+                      v-model="form.purpose"
+                      placeholder="Enter the purpose of this reservation"
+                      variant="outlined"
+                      bg-color="white"
+                      density="comfortable"
+                      hide-details="auto"
+                      :error-messages="errors.purpose ? [errors.purpose] : []"
+                    />
                   </VCol>
-                  <VCol cols="12" md="6">
-                    <div class="text-caption mb-1">2. Vendor / Customer</div>
-                    <VTextField v-model="form.vendor_customer" placeholder="Enter vendor or customer name" variant="outlined" bg-color="white" density="comfortable" hide-details="auto" :error-messages="errors.vendor_customer ? [errors.vendor_customer] : []" />
+                  <VCol
+                    cols="12"
+                    md="6"
+                  >
+                    <div class="text-caption mb-1">
+                      2. Vendor / Customer
+                    </div>
+                    <VTextField
+                      v-model="form.vendor_customer"
+                      placeholder="Enter vendor or customer name"
+                      variant="outlined"
+                      bg-color="white"
+                      density="comfortable"
+                      hide-details="auto"
+                      :error-messages="errors.vendor_customer ? [errors.vendor_customer] : []"
+                    />
                   </VCol>
-                  <VCol cols="12" md="6">
-                    <div class="text-caption mb-1">3. Check In Date</div>
-                    <VTextField v-model="form.check_in_date" type="date" variant="outlined" bg-color="white" density="comfortable" hide-details="auto" :error-messages="errors.check_in_date ? [errors.check_in_date] : []" />
+                  <VCol
+                    cols="12"
+                    md="6"
+                  >
+                    <div class="text-caption mb-1">
+                      3. Check In Date
+                    </div>
+                    <VTextField
+                      v-model="form.check_in_date"
+                      type="date"
+                      variant="outlined"
+                      bg-color="white"
+                      density="comfortable"
+                      hide-details="auto"
+                      :error-messages="errors.check_in_date ? [errors.check_in_date] : []"
+                    />
                   </VCol>
-                  <VCol cols="12" md="6">
-                    <div class="text-caption mb-1">4. Check Out Date</div>
-                    <VTextField v-model="form.check_out_date" type="date" :min="form.check_in_date || undefined" variant="outlined" bg-color="white" density="comfortable" hide-details="auto" :error-messages="errors.check_out_date ? [errors.check_out_date] : []" />
+                  <VCol
+                    cols="12"
+                    md="6"
+                  >
+                    <div class="text-caption mb-1">
+                      4. Check Out Date
+                    </div>
+                    <VTextField
+                      v-model="form.check_out_date"
+                      type="date"
+                      :min="form.check_in_date || undefined"
+                      variant="outlined"
+                      bg-color="white"
+                      density="comfortable"
+                      hide-details="auto"
+                      :error-messages="errors.check_out_date ? [errors.check_out_date] : []"
+                    />
                   </VCol>
                 </VRow>
               </VCardText>
@@ -204,33 +278,95 @@ async function submit() {
 
           <!-- REMARK -->
           <VCol cols="12">
-            <VCard rounded="lg" elevation="2" color="grey-lighten-5" class="h-100">
+            <VCard
+              rounded="lg"
+              elevation="2"
+              color="grey-lighten-5"
+              class="h-100"
+            >
               <VCardItem class="pb-2 pt-3">
-                <VCardTitle class="text-subtitle-2 font-weight-bold pa-0">Remark</VCardTitle>
+                <VCardTitle class="text-subtitle-2 font-weight-bold pa-0">
+                  Remark
+                </VCardTitle>
               </VCardItem>
               <VCardText class="pt-0 pb-4 px-4">
-                <VTextarea v-model="form.remark" placeholder="Enter remark (optional)" variant="outlined" bg-color="white" density="comfortable" rows="3" hide-details="auto" />
+                <VTextarea
+                  v-model="form.remark"
+                  placeholder="Enter remark (optional)"
+                  variant="outlined"
+                  bg-color="white"
+                  density="comfortable"
+                  rows="3"
+                  hide-details="auto"
+                />
               </VCardText>
             </VCard>
           </VCol>
 
           <!-- GUEST INFORMATION -->
           <VCol cols="12">
-            <VCard rounded="lg" elevation="2" color="grey-lighten-5" class="h-100">
+            <VCard
+              rounded="lg"
+              elevation="2"
+              color="grey-lighten-5"
+              class="h-100"
+            >
               <VCardItem class="pb-2 pt-3">
-                <VCardTitle class="text-subtitle-2 font-weight-bold pa-0">Guest Information</VCardTitle>
+                <VCardTitle class="text-subtitle-2 font-weight-bold pa-0">
+                  Guest Information
+                </VCardTitle>
                 <template #append>
-                  <VBtn variant="tonal" color="primary" size="small" prepend-icon="ri-add-line" @click="addGuest">Add Guest</VBtn>
+                  <VBtn
+                    variant="tonal"
+                    color="primary"
+                    size="small"
+                    prepend-icon="ri-add-line"
+                    @click="addGuest"
+                  >
+                    Add Guest
+                  </VBtn>
                 </template>
               </VCardItem>
               <VCardText class="pt-0 pb-4 px-4">
-                <div v-for="(guest, index) in form.guests" :key="index" class="d-flex align-center ga-2 mb-2">
-                  <VAvatar size="30" color="primary" variant="tonal" class="text-body-2 font-weight-bold">{{ index + 1 }}</VAvatar>
-                  <VTextField v-model="guest.name" placeholder="Enter guest name" variant="outlined" bg-color="white" density="comfortable" hide-details="auto" class="flex-grow-1" />
-                  <VBtn icon="ri-delete-bin-line" variant="text" color="error" :disabled="form.guests.length <= 1" @click="removeGuest(index)" />
+                <div
+                  v-for="(guest, index) in form.guests"
+                  :key="index"
+                  class="d-flex align-center ga-2 mb-2"
+                >
+                  <VAvatar
+                    size="30"
+                    color="primary"
+                    variant="tonal"
+                    class="text-body-2 font-weight-bold"
+                  >
+                    {{ index + 1 }}
+                  </VAvatar>
+                  <VTextField
+                    v-model="guest.name"
+                    placeholder="Enter guest name"
+                    variant="outlined"
+                    bg-color="white"
+                    density="comfortable"
+                    hide-details="auto"
+                    class="flex-grow-1"
+                  />
+                  <VBtn
+                    icon="ri-delete-bin-line"
+                    variant="text"
+                    color="error"
+                    :disabled="form.guests.length <= 1"
+                    @click="removeGuest(index)"
+                  />
                 </div>
 
-                <VAlert v-if="errors.guests" type="error" variant="tonal" density="compact">{{ errors.guests }}</VAlert>
+                <VAlert
+                  v-if="errors.guests"
+                  type="error"
+                  variant="tonal"
+                  density="compact"
+                >
+                  {{ errors.guests }}
+                </VAlert>
               </VCardText>
             </VCard>
           </VCol>
@@ -239,9 +375,30 @@ async function submit() {
 
       <VDivider />
       <VCardActions class="pa-5 ga-2 justify-end">
-        <VBtn variant="outlined" color="secondary" @click="close">Cancel</VBtn>
-        <VBtn variant="tonal" color="secondary" :disabled="submitting" :loading="submitting" @click="saveDraft">Draft</VBtn>
-        <VBtn variant="flat" color="primary" :disabled="submitting" @click="submit">Submit</VBtn>
+        <VBtn
+          variant="outlined"
+          color="secondary"
+          @click="close"
+        >
+          Cancel
+        </VBtn>
+        <VBtn
+          variant="tonal"
+          color="secondary"
+          :disabled="submitting"
+          :loading="submitting"
+          @click="saveDraft"
+        >
+          Draft
+        </VBtn>
+        <VBtn
+          variant="flat"
+          color="primary"
+          :disabled="submitting"
+          @click="submit"
+        >
+          Submit
+        </VBtn>
       </VCardActions>
     </VCard>
   </VDialog>

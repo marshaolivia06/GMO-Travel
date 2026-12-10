@@ -87,19 +87,50 @@ onMounted(() => {
       />
     </template>
 
-      <VDataTable :headers="headers" :items="masterRegionStore.masterRegions" :loading="masterRegionStore.loading" :search="search" item-value="id" hover>
+    <VDataTable
+      :headers="headers"
+      :items="masterRegionStore.masterRegions"
+      :loading="masterRegionStore.loading"
+      :search="search"
+      item-value="id"
+      hover
+    >
+      <template #item.travel_area_label="{ item }">
+        {{ item.travel_area_label || '-' }}
+      </template>
 
-        <template #item.travel_area_label="{ item }">{{ item.travel_area_label || '-' }}</template>
-
-        <template #item.destinations="{ item }">{{ item.destinations?.length ? item.destinations.join(', ') : '-' }}</template>
-        <template #item.actions="{ item }">
-  <div class="d-flex align-center ga-1 flex-nowrap">
-    <VBtn icon="ri-edit-line" size="small" variant="text" color="primary" :disabled="!canUpdate" @click="openEditMasterRegion(item)" />
-    <VBtn icon="ri-delete-bin-line" size="small" variant="text" color="error" :disabled="!canDelete" @click="deleteMasterRegion(item)" />
-  </div>
-</template>
-      </VDataTable>
+      <template #item.destinations="{ item }">
+        {{ item.destinations?.length ? item.destinations.join(', ') : '-' }}
+      </template>
+      <template #item.actions="{ item }">
+        <div class="d-flex align-center ga-1 flex-nowrap">
+          <VBtn
+            icon="ri-edit-line"
+            size="small"
+            variant="text"
+            color="primary"
+            :disabled="!canUpdate"
+            @click="openEditMasterRegion(item)"
+          />
+          <VBtn
+            icon="ri-delete-bin-line"
+            size="small"
+            variant="text"
+            color="error"
+            :disabled="!canDelete"
+            @click="deleteMasterRegion(item)"
+          />
+        </div>
+      </template>
+    </VDataTable>
   </BrandCard>
-  <AddMasterRegion v-if="showAddMasterRegionModal" @close="showAddMasterRegionModal = false" />
-  <EditMasterRegion v-if="showEditMasterRegionModal && selectedMasterRegion" :item="selectedMasterRegion" @close="showEditMasterRegionModal = false" />
+  <AddMasterRegion
+    v-if="showAddMasterRegionModal"
+    @close="showAddMasterRegionModal = false"
+  />
+  <EditMasterRegion
+    v-if="showEditMasterRegionModal && selectedMasterRegion"
+    :item="selectedMasterRegion"
+    @close="showEditMasterRegionModal = false"
+  />
 </template>

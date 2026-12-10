@@ -40,6 +40,7 @@ async function deleteLimit(item) {
     title: 'Delete Master Other Limit',
     text: `Are you sure you want to delete the limit for "${item.item_name}" (${item.region_scope})?`,
   })
+
   if (!confirmed) return
 
   deletingId.value = item.id
@@ -81,12 +82,14 @@ const basisLabel = {
 
 function formatAmount(value) {
   if (value === null || value === undefined || value === '') return '-'
+  
   return Number(value).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 }
 
 // Max / Trip kosong -> tampil kosong, bukan "-"
 function formatMaxPerTrip(item) {
   if (item.max_per_trip === null || item.max_per_trip === undefined || item.max_per_trip === '') return ''
+  
   return formatAmount(item.max_per_trip)
 }
 
@@ -102,7 +105,10 @@ onMounted(() => {
 <template>
   <BrandCard>
     <template #action>
-      <div class="d-flex align-center" style="gap: 12px">
+      <div
+        class="d-flex align-center"
+        style="gap: 12px"
+      >
         <VBtn
           variant="flat"
           color="primary"
@@ -140,22 +146,64 @@ onMounted(() => {
       />
     </template>
 
-    <VDataTable class="text-no-wrap" :headers="headers" :items="masterOtherLimitStore.masterOtherLimits" :loading="masterOtherLimitStore.loading" :search="search" item-value="id" hover>
-      <template #item.per_day="{ item }">{{ formatAmount(item.per_day) }}</template>
-      <template #item.max_per_trip="{ item }">{{ formatMaxPerTrip(item) }}</template>
-      <template #item.basis="{ item }">{{ basisLabel[item.basis] || item.basis }}</template>
-      <template #item.created_at="{ item }">{{ item.created_at || '-' }}</template>
-      <template #item.updated_at="{ item }">{{ item.updated_at || '-' }}</template>
+    <VDataTable
+      class="text-no-wrap"
+      :headers="headers"
+      :items="masterOtherLimitStore.masterOtherLimits"
+      :loading="masterOtherLimitStore.loading"
+      :search="search"
+      item-value="id"
+      hover
+    >
+      <template #item.per_day="{ item }">
+        {{ formatAmount(item.per_day) }}
+      </template>
+      <template #item.max_per_trip="{ item }">
+        {{ formatMaxPerTrip(item) }}
+      </template>
+      <template #item.basis="{ item }">
+        {{ basisLabel[item.basis] || item.basis }}
+      </template>
+      <template #item.created_at="{ item }">
+        {{ item.created_at || '-' }}
+      </template>
+      <template #item.updated_at="{ item }">
+        {{ item.updated_at || '-' }}
+      </template>
 
       <template #item.actions="{ item }">
         <div class="d-flex align-center ga-1 flex-nowrap">
-          <VBtn icon="ri-edit-line" size="small" variant="text" color="primary" :disabled="!canUpdate" @click="openEdit(item)" />
-          <VBtn icon="ri-delete-bin-line" size="small" variant="text" color="error" :disabled="!canDelete" :loading="deletingId === item.id" @click="deleteLimit(item)" />
+          <VBtn
+            icon="ri-edit-line"
+            size="small"
+            variant="text"
+            color="primary"
+            :disabled="!canUpdate"
+            @click="openEdit(item)"
+          />
+          <VBtn
+            icon="ri-delete-bin-line"
+            size="small"
+            variant="text"
+            color="error"
+            :disabled="!canDelete"
+            :loading="deletingId === item.id"
+            @click="deleteLimit(item)"
+          />
         </div>
       </template>
     </VDataTable>
   </BrandCard>
 
-  <AddMasterOtherLimit v-if="showAddModal" :item-filter="itemFilter" @close="showAddModal = false" />
-  <EditMasterOtherLimit v-if="showEditModal" :limit="selectedLimit" :item-filter="itemFilter" @close="closeEdit" />
+  <AddMasterOtherLimit
+    v-if="showAddModal"
+    :item-filter="itemFilter"
+    @close="showAddModal = false"
+  />
+  <EditMasterOtherLimit
+    v-if="showEditModal"
+    :limit="selectedLimit"
+    :item-filter="itemFilter"
+    @close="closeEdit"
+  />
 </template>

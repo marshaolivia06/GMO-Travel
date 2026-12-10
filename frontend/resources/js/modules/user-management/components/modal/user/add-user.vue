@@ -69,36 +69,43 @@ async function submitUser() {
 
   if (!form.name.trim()) {
     errors.name = 'Name is required.'
+    
     return
   }
 
   if (!form.email.trim()) {
     errors.email = 'Email is required.'
+    
     return
   }
 
   if (!form.password) {
     errors.password = 'Password is required.'
+    
     return
   }
 
   if (form.password.length < 8) {
     errors.password = 'Password must be at least 8 characters.'
+    
     return
   }
 
   if (!form.confirmPassword) {
     errors.confirmPassword = 'Please confirm your password.'
+    
     return
   }
 
   if (form.password !== form.confirmPassword) {
     errors.confirmPassword = 'Password confirmation does not match.'
+    
     return
   }
 
   if (!form.role) {
     errors.role = 'Role is required.'
+    
     return
   }
 
@@ -149,37 +156,105 @@ onMounted(() => {
 </script>
 
 <template>
-  <VDialog :model-value="true" max-width="520" persistent>
-    <VCard rounded="lg" class="d-flex flex-column" style="max-height: 90vh">
-      <div class="d-flex align-center justify-space-between px-5 bg-primary rounded-t-lg flex-shrink-0" style="height: 60px">
+  <VDialog
+    model-value
+    max-width="520"
+    persistent
+  >
+    <VCard
+      rounded="lg"
+      class="d-flex flex-column"
+      style="max-height: 90vh"
+    >
+      <div
+        class="d-flex align-center justify-space-between px-5 bg-primary rounded-t-lg flex-shrink-0"
+        style="height: 60px"
+      >
         <span class="text-title-large font-weight-bold text-white">Add User</span>
-        <VBtn icon="ri-close-line" variant="text" color="white" density="comfortable" @click="close" />
+        <VBtn
+          icon="ri-close-line"
+          variant="text"
+          color="white"
+          density="comfortable"
+          @click="close"
+        />
       </div>
 
-      <VForm class="d-flex flex-column" style="min-height: 0; flex: 1 1 auto" @submit.prevent="submitUser">
-        <VCardText class="pa-5" style="overflow-y: auto; flex: 1 1 auto">
-          <VAlert v-if="rolesError" type="warning" class="mb-4">{{ rolesError }}</VAlert>
+      <VForm
+        class="d-flex flex-column"
+        style="min-height: 0; flex: 1 1 auto"
+        @submit.prevent="submitUser"
+      >
+        <VCardText
+          class="pa-5"
+          style="overflow-y: auto; flex: 1 1 auto"
+        >
+          <VAlert
+            v-if="rolesError"
+            type="warning"
+            class="mb-4"
+          >
+            {{ rolesError }}
+          </VAlert>
 
           <VRow dense>
             <VCol cols="12">
               <label class="text-body-medium font-weight-600 d-block mb-1">Name</label>
-              <VTextField v-model="form.name" :disabled="loading" :error-messages="errors.name ? [errors.name] : []" placeholder="Enter name" hide-details="auto"/>
+              <VTextField
+                v-model="form.name"
+                :disabled="loading"
+                :error-messages="errors.name ? [errors.name] : []"
+                placeholder="Enter name"
+                hide-details="auto"
+              />
             </VCol>
             <VCol cols="12">
               <label class="text-body-medium font-weight-600 d-block mb-1">Email</label>
-              <VTextField v-model="form.email" type="email" :disabled="loading" :error-messages="errors.email ? [errors.email] : []" placeholder="Enter email" hide-details="auto"/>
+              <VTextField
+                v-model="form.email"
+                type="email"
+                :disabled="loading"
+                :error-messages="errors.email ? [errors.email] : []"
+                placeholder="Enter email"
+                hide-details="auto"
+              />
             </VCol>
             <VCol cols="12">
               <label class="text-body-medium font-weight-600 d-block mb-1">Password</label>
-              <VTextField v-model="form.password" type="password" :disabled="loading" :error-messages="errors.password ? [errors.password] : []" placeholder="Enter password" hide-details="auto"/>
+              <VTextField
+                v-model="form.password"
+                type="password"
+                :disabled="loading"
+                :error-messages="errors.password ? [errors.password] : []"
+                placeholder="Enter password"
+                hide-details="auto"
+              />
             </VCol>
             <VCol cols="12">
               <label class="text-body-medium font-weight-600 d-block mb-1">Confirm Password</label>
-              <VTextField v-model="form.confirmPassword" type="password" :disabled="loading" :error-messages="errors.confirmPassword ? [errors.confirmPassword] : []" placeholder="Enter confirm password" hide-details="auto"/>
+              <VTextField
+                v-model="form.confirmPassword"
+                type="password"
+                :disabled="loading"
+                :error-messages="errors.confirmPassword ? [errors.confirmPassword] : []"
+                placeholder="Enter confirm password"
+                hide-details="auto"
+              />
             </VCol>
             <VCol cols="12">
               <label class="text-body-medium font-weight-600 d-block mb-1">Role</label>
-              <VAutocomplete v-model="form.role" :items="roles" item-title="name" item-value="name" :loading="rolesLoading" :disabled="loading || rolesLoading" :error-messages="errors.role ? [errors.role] : []" clearable placeholder="Select role" hide-details="auto"/>
+              <VAutocomplete
+                v-model="form.role"
+                :items="roles"
+                item-title="name"
+                item-value="name"
+                :loading="rolesLoading"
+                :disabled="loading || rolesLoading"
+                :error-messages="errors.role ? [errors.role] : []"
+                clearable
+                placeholder="Select role"
+                hide-details="auto"
+              />
             </VCol>
           </VRow>
         </VCardText>
@@ -187,8 +262,22 @@ onMounted(() => {
         <VDivider class="flex-shrink-0" />
         <VCardActions class="pa-5 flex-shrink-0">
           <VSpacer />
-          <VBtn variant="tonal" :disabled="loading" @click="close">Close</VBtn>
-          <VBtn type="submit" color="primary" variant="flat" :loading="loading" :disabled="rolesLoading">Add</VBtn>
+          <VBtn
+            variant="tonal"
+            :disabled="loading"
+            @click="close"
+          >
+            Close
+          </VBtn>
+          <VBtn
+            type="submit"
+            color="primary"
+            variant="flat"
+            :loading="loading"
+            :disabled="rolesLoading"
+          >
+            Add
+          </VBtn>
         </VCardActions>
       </VForm>
     </VCard>

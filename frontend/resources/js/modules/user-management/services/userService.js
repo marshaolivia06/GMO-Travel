@@ -4,11 +4,11 @@ export const getUsers = () => {
   return http.get('/v1/users').then(res => res.data)
 }
 
-export const getUser = (id) => {
+export const getUser = id => {
   return http.get(`/v1/users/${id}`).then(res => res.data)
 }
 
-export const createUser = (user) => {
+export const createUser = user => {
   return http.post('/v1/users', user).then(res => res.data)
 }
 
@@ -40,7 +40,7 @@ export const updateUser = (id, user) => {
   return http.put(`/v1/users/${id}`, user).then(res => res.data)
 }
 
-export const deleteUser = (id) => {
+export const deleteUser = id => {
   return http.delete(`/v1/users/${id}`).then(res => res.data)
 }
 

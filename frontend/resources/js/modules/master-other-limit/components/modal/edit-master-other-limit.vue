@@ -20,6 +20,7 @@ const loading = ref(false)
 const generalError = ref('')
 
 const currencyOptions = ['IDR', 'USD', 'SGD', 'EUR']
+
 const basisOptions = [
   { title: 'Fixed Entitlement', value: 'fixed_entitlement' },
   { title: 'Actual Bill', value: 'actual_bill' },
@@ -47,6 +48,7 @@ const form = reactive({
 function toNumberString(value) {
   if (value === null || value === undefined || value === '') return ''
   const number = Number(value)
+  
   return isNaN(number) ? '' : number.toFixed(2)
 }
 
@@ -117,11 +119,21 @@ async function submitLimit() {
 
   clearErrors()
 
-  if (!form.item_name) { errors.item_name = 'Item is required.'; return }
-  if (!form.region_scope) { errors.region_scope = 'Region is required.'; return }
-  if (!form.basis) { errors.basis = 'Basis is required.'; return }
-  if (form.per_day !== '' && !form.currency) { errors.currency = 'Currency is required when per day is filled.'; return }
-  if (form.max_per_trip !== '' && form.per_day === '') { errors.per_day = 'Per day is required when max per trip is filled.'; return }
+  if (!form.item_name) { errors.item_name = 'Item is required.' 
+
+    return }
+  if (!form.region_scope) { errors.region_scope = 'Region is required.' 
+
+    return }
+  if (!form.basis) { errors.basis = 'Basis is required.' 
+
+    return }
+  if (form.per_day !== '' && !form.currency) { errors.currency = 'Currency is required when per day is filled.' 
+
+    return }
+  if (form.max_per_trip !== '' && form.per_day === '') { errors.per_day = 'Per day is required when max per trip is filled.' 
+
+    return }
 
   const confirmed = await confirm({ title: 'Update Other Limit', text: 'Are you sure you want to save changes to this other limit?' })
   if (!confirmed) return
@@ -162,45 +174,152 @@ onMounted(() => {
 </script>
 
 <template>
-  <VDialog :model-value="true" max-width="820" scrollable persistent>
-    <VCard rounded="lg" class="d-flex flex-column" style="max-height: 90vh">
-      <div class="d-flex align-center justify-space-between px-5 bg-primary rounded-t-lg flex-shrink-0" style="height: 60px">
+  <VDialog
+    model-value
+    max-width="820"
+    scrollable
+    persistent
+  >
+    <VCard
+      rounded="lg"
+      class="d-flex flex-column"
+      style="max-height: 90vh"
+    >
+      <div
+        class="d-flex align-center justify-space-between px-5 bg-primary rounded-t-lg flex-shrink-0"
+        style="height: 60px"
+      >
         <span class="text-title-large font-weight-bold text-white">Edit Other Limit</span>
-        <VBtn icon="ri-close-line" variant="text" color="white" density="comfortable" @click="close" />
+        <VBtn
+          icon="ri-close-line"
+          variant="text"
+          color="white"
+          density="comfortable"
+          @click="close"
+        />
       </div>
 
-      <VForm class="d-flex flex-column" style="min-height: 0; flex: 1 1 auto" @submit.prevent="submitLimit">
-        <VCardText class="pa-5" style="overflow-y: auto; flex: 1 1 auto">
-          <VAlert v-if="generalError" type="error" class="mb-4">{{ generalError }}</VAlert>
+      <VForm
+        class="d-flex flex-column"
+        style="min-height: 0; flex: 1 1 auto"
+        @submit.prevent="submitLimit"
+      >
+        <VCardText
+          class="pa-5"
+          style="overflow-y: auto; flex: 1 1 auto"
+        >
+          <VAlert
+            v-if="generalError"
+            type="error"
+            class="mb-4"
+          >
+            {{ generalError }}
+          </VAlert>
 
           <VRow dense>
-            <VCol cols="12" sm="6">
+            <VCol
+              cols="12"
+              sm="6"
+            >
               <label class="text-body-medium font-weight-600 d-block mb-1">Item</label>
-              <VTextField v-model="form.item_name" placeholder="e.g. Laundry" hide-details="auto" :disabled="loading" :error-messages="errors.item_name ? [errors.item_name] : []" />
+              <VTextField
+                v-model="form.item_name"
+                placeholder="e.g. Laundry"
+                hide-details="auto"
+                :disabled="loading"
+                :error-messages="errors.item_name ? [errors.item_name] : []"
+              />
             </VCol>
-            <VCol cols="12" sm="6">
+            <VCol
+              cols="12"
+              sm="6"
+            >
               <label class="text-body-medium font-weight-600 d-block mb-1">Region</label>
-              <VSelect v-model="form.region_scope" :items="scopeOptions" placeholder="Select region" hide-details="auto" :disabled="loading" :error-messages="errors.region_scope ? [errors.region_scope] : []" />
+              <VSelect
+                v-model="form.region_scope"
+                :items="scopeOptions"
+                placeholder="Select region"
+                hide-details="auto"
+                :disabled="loading"
+                :error-messages="errors.region_scope ? [errors.region_scope] : []"
+              />
             </VCol>
-            <VCol cols="12" sm="6">
+            <VCol
+              cols="12"
+              sm="6"
+            >
               <label class="text-body-medium font-weight-600 d-block mb-1">Basis</label>
-              <VSelect v-model="form.basis" :items="basisOptions" item-title="title" item-value="value" placeholder="Select basis" hide-details="auto" :disabled="loading" :error-messages="errors.basis ? [errors.basis] : []" />
+              <VSelect
+                v-model="form.basis"
+                :items="basisOptions"
+                item-title="title"
+                item-value="value"
+                placeholder="Select basis"
+                hide-details="auto"
+                :disabled="loading"
+                :error-messages="errors.basis ? [errors.basis] : []"
+              />
             </VCol>
-            <VCol cols="12" sm="6">
+            <VCol
+              cols="12"
+              sm="6"
+            >
               <label class="text-body-medium font-weight-600 d-block mb-1">Currency</label>
-              <VSelect v-model="form.currency" :items="currencyOptions" placeholder="Select currency" clearable hide-details="auto" :disabled="loading" :error-messages="errors.currency ? [errors.currency] : []" />
+              <VSelect
+                v-model="form.currency"
+                :items="currencyOptions"
+                placeholder="Select currency"
+                clearable
+                hide-details="auto"
+                :disabled="loading"
+                :error-messages="errors.currency ? [errors.currency] : []"
+              />
             </VCol>
-            <VCol cols="12" sm="6">
+            <VCol
+              cols="12"
+              sm="6"
+            >
               <label class="text-body-medium font-weight-600 d-block mb-1">Per Day (optional)</label>
-              <VTextField :model-value="formatNumber(form.per_day)" placeholder="0" type="text" inputmode="decimal" hide-details="auto" class="text-right-input" :disabled="loading" :error-messages="errors.per_day ? [errors.per_day] : []" @input="e => handleNumberInput('per_day', e)" @blur="handleNumberBlur('per_day')" />
+              <VTextField
+                :model-value="formatNumber(form.per_day)"
+                placeholder="0"
+                type="text"
+                inputmode="decimal"
+                hide-details="auto"
+                class="text-right-input"
+                :disabled="loading"
+                :error-messages="errors.per_day ? [errors.per_day] : []"
+                @input="e => handleNumberInput('per_day', e)"
+                @blur="handleNumberBlur('per_day')"
+              />
             </VCol>
-            <VCol cols="12" sm="6">
+            <VCol
+              cols="12"
+              sm="6"
+            >
               <label class="text-body-medium font-weight-600 d-block mb-1">Max / Trip (optional)</label>
-              <VTextField :model-value="formatNumber(form.max_per_trip)" placeholder="0" type="text" inputmode="decimal" hide-details="auto" class="text-right-input" :disabled="loading" :error-messages="errors.max_per_trip ? [errors.max_per_trip] : []" @input="e => handleNumberInput('max_per_trip', e)" @blur="handleNumberBlur('max_per_trip')" />
+              <VTextField
+                :model-value="formatNumber(form.max_per_trip)"
+                placeholder="0"
+                type="text"
+                inputmode="decimal"
+                hide-details="auto"
+                class="text-right-input"
+                :disabled="loading"
+                :error-messages="errors.max_per_trip ? [errors.max_per_trip] : []"
+                @input="e => handleNumberInput('max_per_trip', e)"
+                @blur="handleNumberBlur('max_per_trip')"
+              />
             </VCol>
             <VCol cols="12">
               <label class="text-body-medium font-weight-600 d-block mb-1">Notes (optional)</label>
-              <VTextarea v-model="form.notes" placeholder="Notes" rows="3" hide-details="auto" :disabled="loading" />
+              <VTextarea
+                v-model="form.notes"
+                placeholder="Notes"
+                rows="3"
+                hide-details="auto"
+                :disabled="loading"
+              />
             </VCol>
           </VRow>
         </VCardText>
@@ -208,8 +327,21 @@ onMounted(() => {
         <VDivider class="flex-shrink-0" />
         <VCardActions class="pa-5 flex-shrink-0">
           <VSpacer />
-          <VBtn variant="tonal" :disabled="loading" @click="close">Close</VBtn>
-          <VBtn type="submit" color="primary" variant="flat" :loading="loading">Save</VBtn>
+          <VBtn
+            variant="tonal"
+            :disabled="loading"
+            @click="close"
+          >
+            Close
+          </VBtn>
+          <VBtn
+            type="submit"
+            color="primary"
+            variant="flat"
+            :loading="loading"
+          >
+            Save
+          </VBtn>
         </VCardActions>
       </VForm>
     </VCard>
