@@ -7,22 +7,20 @@ namespace Modules\TravelOrder\Services;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Validation\ValidationException;
 use Modules\TravelOrder\Models\MasterRate;
+use Modules\TravelOrder\Repositories\MasterRateRepository;
 
 class MasterRateService
 {
+    public function __construct(private MasterRateRepository $repository) {}
+
     public function getAll(?int $regionId = null): Collection
     {
-        return MasterRate::with('region')
-            ->when($regionId, fn ($query, $id) => $query->where('region_id', $id))
-            ->orderBy('region_id')
-            ->orderBy('grade_min')
-            ->orderByDesc('effective_from')
-            ->get();
+        return $this->repository->getAllWithRegion($regionId);
     }
 
     public function findById(int $id): MasterRate
     {
-        return MasterRate::with('region')->findOrFail($id);
+        return $this->repository->findOrFailWithRegion($id);
     }
 
     public function create(array $data): MasterRate
@@ -30,12 +28,12 @@ class MasterRateService
         $data = $this->normalize($data);
         $this->assertNoOverlap($data);
 
-        return MasterRate::create($data)->load('region');
+        return $this->repository->create($data)->load('region');
     }
 
     public function update(int $id, array $data): MasterRate
     {
-        $rate = MasterRate::findOrFail($id);
+        $rate = $this->repository->findOrFail($id);
         $data = $this->normalize($data);
         $this->assertNoOverlap($data, $id);
         $rate->update($data);
@@ -45,7 +43,7 @@ class MasterRateService
 
     public function delete(int $id): void
     {
-        MasterRate::findOrFail($id)->delete();
+        $this->repository->deleteById($id);
     }
 
     private function normalize(array $data): array
@@ -64,15 +62,7 @@ class MasterRateService
 
     private function assertNoOverlap(array $data, ?int $ignoreId = null): void
     {
-        $overlap = MasterRate::where('region_id', $data['region_id'])
-            ->when($ignoreId, fn ($query, $id) => $query->where('id', '!=', $id))
-            ->where('grade_min', '<=', $data['grade_max'])
-            ->where('grade_max', '>=', $data['grade_min'])
-            ->where(fn ($query) => $query->whereNull('effective_to')->orWhere('effective_to', '>=', $data['effective_from']))
-            ->when($data['effective_to'] ?? null, fn ($query, $to) => $query->where('effective_from', '<=', $to))
-            ->exists();
-
-        if ($overlap) {
+        if ($this->repository->hasOverlappingRate($data, $ignoreId)) {
             throw ValidationException::withMessages(['grade_min' => 'The grade range overlaps another rate in the same region and effective period.']);
         }
     }

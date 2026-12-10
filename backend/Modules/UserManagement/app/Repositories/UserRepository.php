@@ -33,6 +33,56 @@ class UserRepository
         return User::query()->find($id);
     }
 
+    public function findWithRolesById(int $id): ?User
+    {
+        return User::with('roles')->find($id);
+    }
+
+    /** @param array<int, int> $ids @return Collection<int, User> */
+    public function findByIds(array $ids): Collection
+    {
+        return User::query()->whereIn('id', $ids)->get();
+    }
+
+    /** @param array<int, int> $ids */
+    public function findActiveByIds(array $ids): Collection
+    {
+        return User::query()
+            ->whereIn('id', $ids)
+            ->where('status', 1)
+            ->get();
+    }
+
+    /** @param array<int, int> $ids @return Collection<int, User> */
+    public function findActiveByIdsIndexed(array $ids): Collection
+    {
+        return $this->findActiveByIds($ids)->keyBy('id');
+    }
+
+    /** @return Collection<int, User> */
+    public function groupTripCandidateUsers(): Collection
+    {
+        return User::query()
+            ->with('roles:id,name')
+            ->where('status', 1)
+            ->whereDoesntHave('roles', fn ($query) => $query->where('name', 'Admin'))
+            ->orderBy('name')
+            ->get(['id', 'name', 'email']);
+    }
+
+    /** @return array<int, string> */
+    public function activeEmailsByRoleName(string $roleName): array
+    {
+        return User::query()
+            ->whereHas('roles', fn ($query) => $query->where('name', $roleName))
+            ->where('status', 1)
+            ->pluck('email')
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
+    }
+
     public function createUser(array $data): User
     {
         $role = Role::where('name', $data['role'])

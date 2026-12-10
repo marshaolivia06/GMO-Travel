@@ -14,6 +14,13 @@ class RoleRepository
         private PermissionRegistrar $permissionRegistrar
     ) {}
 
+    public function idByName(string $name): ?int
+    {
+        return DB::table('roles')
+            ->where('name', $name)
+            ->value('id');
+    }
+
     public function getAll(): Collection
     {
         $roles = DB::table('roles')

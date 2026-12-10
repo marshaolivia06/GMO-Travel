@@ -14,8 +14,8 @@ Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
 
         Route::put('/{id}/gmo/schedule', [TravelOrderController::class, 'updateGmoSchedule'])->middleware(['permission:travel-order.approve', 'can:travel-order.approve,id']);
         Route::post('/{id}/gmo/booking-items', [TravelOrderController::class, 'updateGmoBookingItems'])->middleware(['permission:travel-order.approve', 'can:travel-order.approve,id']);
-        Route::post('/{id}/gmo/cancellations/{itemType}', [TravelOrderController::class, 'cancelGmoBookingItem'])->middleware(['permission:travel-order.approve', 'can:travel-order.approve,id|itemType']);
-        Route::put('/{id}/gmo/cancellations/{itemType}/refund', [TravelOrderController::class, 'updateGmoRefund'])->middleware(['permission:travel-order.approve', 'can:travel-order.approve,id|itemType']);
+        Route::post('/{id}/gmo/cancellations/{itemType}', [TravelOrderController::class, 'cancelGmoBookingItem'])->middleware(['permission:travel-order.approve', 'can:travel-order.approve,id', 'can:travel-order.approve,itemType']);
+        Route::put('/{id}/gmo/cancellations/{itemType}/refund', [TravelOrderController::class, 'updateGmoRefund'])->middleware(['permission:travel-order.approve', 'can:travel-order.approve,id', 'can:travel-order.approve,itemType']);
         Route::post('/{id}/gmo/resend-email', [TravelOrderController::class, 'resendGmoBookingEmail'])->middleware(['permission:travel-order.approve', 'can:travel-order.approve,id']);
 
         Route::get('/{id}', [TravelOrderController::class, 'show'])->middleware('permission:travel-order.view');
@@ -49,7 +49,7 @@ Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
         Route::post('/{id}/close', [TravelOrderGroupController::class, 'close'])->middleware(['permission:travel-order.update', 'can:travel-order.update,id']);
 
         Route::post('/{id}/members', [TravelOrderGroupController::class, 'addMembers'])->middleware(['permission:travel-order.update', 'can:travel-order.update,id']);
-        Route::delete('/{id}/members/{userId}', [TravelOrderGroupController::class, 'removeMember'])->middleware(['permission:travel-order.update', 'can:travel-order.update,id|userId']);
+        Route::delete('/{id}/members/{userId}', [TravelOrderGroupController::class, 'removeMember'])->middleware(['permission:travel-order.update', 'can:travel-order.update,id', 'can:travel-order.update,userId']);
     });
     Route::apiResource('master-regions', MasterRegionController::class)
         ->middlewareFor(['index', 'show'], 'permission:travel-order.view')

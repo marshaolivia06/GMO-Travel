@@ -192,6 +192,17 @@ class TravelOrderRepository
         ])->findOrFail($id);
     }
 
+    public function findOrFail(int $id): TravelOrder
+    {
+        return TravelOrder::findOrFail($id);
+    }
+
+    /** @param array<int, string> $relations */
+    public function findOrFailWith(int $id, array $relations): TravelOrder
+    {
+        return TravelOrder::with($relations)->findOrFail($id);
+    }
+
     public function create(array $data): TravelOrder
     {
         return TravelOrder::create($data);

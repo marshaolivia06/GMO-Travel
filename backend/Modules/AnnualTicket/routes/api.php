@@ -25,8 +25,8 @@ Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
         Route::post('annualtickets/{id}/process', [AnnualTicketController::class, 'process'])->middleware('can:annual-ticket.approve,id');
         Route::post('annualtickets/{id}/schedule', [AnnualTicketController::class, 'updateSchedule'])->middleware('can:annual-ticket.approve,id');
         Route::post('annualtickets/{id}/booking-documents', [AnnualTicketController::class, 'updateBookingDocuments'])->middleware('can:annual-ticket.approve,id');
-        Route::post('annualtickets/{id}/legs/{legId}/cancel', [AnnualTicketController::class, 'cancelLeg'])->middleware('can:annual-ticket.approve,id|legId');
-        Route::post('annualtickets/{id}/legs/{legId}/refund', [AnnualTicketController::class, 'updateLegRefund'])->middleware('can:annual-ticket.approve,id|legId');
+        Route::post('annualtickets/{id}/legs/{legId}/cancel', [AnnualTicketController::class, 'cancelLeg'])->middleware(['can:annual-ticket.approve,id', 'can:annual-ticket.approve,legId']);
+        Route::post('annualtickets/{id}/legs/{legId}/refund', [AnnualTicketController::class, 'updateLegRefund'])->middleware(['can:annual-ticket.approve,id', 'can:annual-ticket.approve,legId']);
         Route::post('annualtickets/{id}/resend-email', [AnnualTicketController::class, 'resendEmail'])->middleware('can:annual-ticket.approve,id');
         Route::post('annualtickets/{id}/cancel-finalize', [AnnualTicketController::class, 'cancelFinalize'])->middleware('can:annual-ticket.approve,id');
         Route::post('annualtickets/{id}/cancel-reject', [AnnualTicketController::class, 'cancelReject'])->middleware('can:annual-ticket.approve,id');

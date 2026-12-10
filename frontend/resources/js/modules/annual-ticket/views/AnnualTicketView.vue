@@ -231,16 +231,16 @@ async function handleNoteSubmit({ text }) {
   const action = noteMeta.value.action
   const isCancellationRequest = action === 'cancel-request'
   const isCancellationReject = action === 'cancel-reject'
-  let confirmOptions
+
+  let confirmed = false
 
   if (isCancellationRequest)
-    confirmOptions = { title: 'Cancellation Request', text: 'Are you sure you want to request the cancellation of this Annual Ticket?', color: 'error' }
+    confirmed = await confirm({ title: 'Cancellation Request', text: 'Are you sure you want to request the cancellation of this Annual Ticket?', color: 'error' })
   else if (isCancellationReject)
-    confirmOptions = { title: 'Reject Cancellation', text: 'Are you sure you want to reject this cancellation request? The ticket will be restored to its previous status.', confirmText: 'Yes, Reject', color: 'error' }
+    confirmed = await confirm({ title: 'Reject Cancellation', text: 'Are you sure you want to reject this cancellation request? The ticket will be restored to its previous status.', confirmText: 'Yes, Reject', color: 'error' })
   else
-    confirmOptions = { title: 'Return for Revision', text: 'Are you sure you want to return this Annual Ticket for revision?', color: 'warning' }
+    confirmed = await confirm({ title: 'Return for Revision', text: 'Are you sure you want to return this Annual Ticket for revision?', color: 'warning' })
 
-  const confirmed = await confirm(confirmOptions)
   if (!confirmed) return
   processing.value = true
   try {

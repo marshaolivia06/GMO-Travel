@@ -10,6 +10,69 @@ use Modules\UserManagement\Models\User;
 
 class SectionRepository
 {
+    public function sectionNameByHead(int $userId): ?string
+    {
+        return Section::where('section_head_id', $userId)->value('name');
+    }
+
+    public function valueById(int $id, string $column): mixed
+    {
+        return Section::where('id', $id)->value($column);
+    }
+
+    public function findHeadSection(int $userId): ?Section
+    {
+        return Section::where('section_head_id', $userId)->first();
+    }
+
+    public function findHeadSectionWithDepartment(int $userId): ?Section
+    {
+        return Section::with('department')
+            ->where('section_head_id', $userId)
+            ->first();
+    }
+
+    public function findActiveHeadSectionWithDepartment(int $userId): ?Section
+    {
+        return Section::query()
+            ->with('department')
+            ->where('section_head_id', $userId)
+            ->where('status', 1)
+            ->whereHas('department', fn ($query) => $query->where('status', 1))
+            ->first();
+    }
+
+    /** @param array<int, int> $userIds @return Collection<int, Section> */
+    public function findActiveHeadSectionsWithDepartment(array $userIds): Collection
+    {
+        return Section::query()
+            ->with('department')
+            ->where('status', 1)
+            ->whereIn('section_head_id', $userIds)
+            ->whereHas('department', fn ($query) => $query->where('status', 1))
+            ->get();
+    }
+
+    /** @param array<int, int> $userIds @return Collection<int, Section> */
+    public function activeHeadSectionsWithDepartmentIndexed(array $userIds): Collection
+    {
+        return Section::query()
+            ->with('department:id,name')
+            ->where('status', 1)
+            ->whereIn('section_head_id', $userIds)
+            ->get()
+            ->keyBy('section_head_id');
+    }
+
+    /** @return Collection<int, Section> */
+    public function findActiveByDepartmentId(int $departmentId): Collection
+    {
+        return Section::query()
+            ->where('status', 1)
+            ->where('department_id', $departmentId)
+            ->get();
+    }
+    /** @return Collection<int, Section> */
     public function getAll(): Collection
     {
         return Section::with([
@@ -35,6 +98,7 @@ class SectionRepository
             ->findOrFail($id);
     }
 
+    /** @param array<string, mixed> $data */
     public function create(array $data): Section
     {
         $staffIds = $data['staff_ids'] ?? [];
@@ -55,6 +119,7 @@ class SectionRepository
         ]);
     }
 
+    /** @param array<string, mixed> $data */
     public function update(
         Section $section,
         array $data
@@ -76,6 +141,7 @@ class SectionRepository
     }
 
     // Sinkronisasi staff section - user yang dihapus dari daftar dikeluarkan dari pivot
+    /** @param array<int, int> $staffIds */
     private function syncStaff(Section $section, array $staffIds): void
     {
         $current = $section->staff()->pluck('user_id')->all();
@@ -99,6 +165,7 @@ class SectionRepository
         ]);
     }
 
+    /** @return array{section_heads: Collection<int, User>, supervisors: Collection<int, User>, staffs: Collection<int, User>, departments: Collection<int, Department>} */
     public function getOptions(): array
     {
         return [

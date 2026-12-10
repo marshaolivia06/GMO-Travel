@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace Modules\TravelOrder\Services;
 
-use Modules\TravelOrder\Models\MasterNoDailyAllowanceDestination;
-use Modules\TravelOrder\Models\MasterRate;
-use Modules\TravelOrder\Models\MasterRegion;
+use Modules\TravelOrder\Repositories\MasterRateRepository;
 
 class MasterRateLimitService
 {
     private const MEALS_PER_DAY = 3;
 
+    public function __construct(private MasterRateRepository $rateRepository) {}
+
     public function getLimits(int $regionId, ?string $destination, int $grade, int $days, string $date): ?array
     {
-        $region = MasterRegion::find($regionId);
-        $rate = $region ? MasterRate::query()->where('region_id', $regionId)->where('grade_min', '<=', $grade)->where('grade_max', '>=', $grade)->whereDate('effective_from', '<=', $date)->where(fn ($query) => $query->whereNull('effective_to')->orWhereDate('effective_to', '>=', $date))->orderByDesc('effective_from')->first() : null;
+        $region = $this->rateRepository->findRegion($regionId);
+        $rate = $region ? $this->rateRepository->findActiveRate($regionId, $grade, $date) : null;
 
         if (! $rate) {
             return null;
@@ -23,7 +23,7 @@ class MasterRateLimitService
 
         $days = max($days, 1);
         $pocketDays = min($days, (int) ($rate->daily_allowance_max_days ?: $days));
-        $noDaily = filled($destination) && MasterNoDailyAllowanceDestination::query()->where('region_id', $regionId)->whereRaw('LOWER(name) = ?', [mb_strtolower(trim($destination))])->exists();
+        $noDaily = $this->rateRepository->isNoDailyAllowanceDestination($regionId, $destination);
         $mealUnlimited = $rate->meal_basis === 'at_cost';
 
         return ['region_id' => $regionId, 'currency' => $region->currency, 'days' => $days, 'daily_allowance' => $noDaily ? 0.0 : (float) $rate->daily_allowance, 'pocket_money_limit' => $noDaily ? 0.0 : (float) $rate->daily_allowance * $pocketDays, 'meal_basis' => $rate->meal_basis, 'meal_limit_per_meal' => $mealUnlimited ? null : (float) $rate->meal_limit_per_meal, 'meal_allowance_limit' => $mealUnlimited ? null : (float) $rate->meal_limit_per_meal * self::MEALS_PER_DAY * $days, 'hotel_star' => (int) $rate->hotel_star, 'hotel_rate' => (float) $rate->hotel_rate, 'hotel_rate_currency' => $rate->hotel_rate_currency, 'flight_class' => $rate->flight_class];

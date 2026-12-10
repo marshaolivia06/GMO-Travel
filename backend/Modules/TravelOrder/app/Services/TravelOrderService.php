@@ -10,25 +10,29 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
-use Modules\MasterManagement\Models\Department;
-use Modules\MasterManagement\Models\MasterDivision;
-use Modules\MasterManagement\Models\Section;
+use Modules\MasterManagement\Repositories\DepartmentRepository;
+use Modules\MasterManagement\Repositories\MasterDivisionRepository;
+use Modules\MasterManagement\Repositories\SectionRepository;
 use Modules\TravelOrder\Emails\TravelOrderAdvanceOpenRequestMail;
 use Modules\TravelOrder\Emails\TravelOrderDeclinedMail;
-use Modules\TravelOrder\Models\MasterRegion;
 use Modules\TravelOrder\Models\TravelOrder;
-use Modules\TravelOrder\Models\TravelOrderGroup;
+use Modules\TravelOrder\Repositories\MasterRegionRepository;
 use Modules\TravelOrder\Repositories\TravelOrderAdvanceRepository;
 use Modules\TravelOrder\Repositories\TravelOrderGroupRepository;
 use Modules\TravelOrder\Repositories\TravelOrderRepository;
-use Modules\UserManagement\Models\User;
+use Modules\UserManagement\Repositories\UserRepository;
 
 class TravelOrderService
 {
     public function __construct(
         private TravelOrderRepository $repository, private TravelOrderAdvanceRepository $advanceRepository,
         private MasterRateLimitService $rateLimitService, private TravelOrderApprovalService $approvalService,
-        private TravelOrderGroupRepository $groupRepository
+        private TravelOrderGroupRepository $groupRepository,
+        private UserRepository $userRepository,
+        private DepartmentRepository $departmentRepository,
+        private SectionRepository $sectionRepository,
+        private MasterDivisionRepository $divisionRepository,
+        private MasterRegionRepository $masterRegionRepository
     ) {}
 
     public function list(User $user, array $filters = [], int $perPage = 10): LengthAwarePaginator
@@ -46,7 +50,7 @@ class TravelOrderService
             $filters['gmo_status'] = ['awaiting_approval_gmo', 'awaiting_gmo_open_travel_advance', 'awaiting_gmo_processing', 'awaiting_gmo_booking_document_issuance', 'processed_by_gmo', 'cancelled'];
             $filters['gmo_user_id'] = $user->id;
         } elseif ($isDeptHead) {
-            $department = Department::where('dept_head_id', $user->id)->first();
+            $department = $this->departmentRepository->findByHead($user->id);
 
             if ($department) {
                 $filters['manager_id'] = $user->id;
@@ -66,7 +70,7 @@ class TravelOrderService
         $orders = $this->repository->paginate($filters, $perPage);
 
         $orders->getCollection()->each(function ($order) use ($user) {
-            $requester = User::find($order->created_by ?? $order->user_id);
+            $requester = $this->userRepository->findUserById($order->created_by ?? $order->user_id);
             $roles = $requester?->getRoleNames() ?? collect();
 
             $requesterRole = $roles->contains('Div Head') ? 'Div Head'
@@ -74,7 +78,7 @@ class TravelOrderService
                 : ($roles->contains('Sect Head') ? 'Sect Head' : null));
 
             $order->setAttribute('requester_role', $requesterRole);
-            $order->setAttribute('requester_division_name', $requesterRole === 'Div Head' ? MasterDivision::where('division_head_id', $requester->id)->value('division_name') : null);
+            $order->setAttribute('requester_division_name', $requesterRole === 'Div Head' ? $this->divisionRepository->divisionNameByHead($requester->id) : null);
             $order->setAttribute('can_approve', $this->approvalService->canApprove($order, $user));
         });
 
@@ -90,8 +94,8 @@ class TravelOrderService
             $this->groupRepository->attachDepartments(new Collection([$order->group]));
         }
 
-        $order->setAttribute('requester_section_name', Section::where('section_head_id', $order->created_by)->value('name'));
-        $order->setAttribute('requester_division_name', MasterDivision::where('division_head_id', $order->created_by)->value('division_name'));
+        $order->setAttribute('requester_section_name', $this->sectionRepository->sectionNameByHead($order->created_by));
+        $order->setAttribute('requester_division_name', $this->divisionRepository->divisionNameByHead($order->created_by));
         $order->setAttribute('can_approve', $user ? $this->approvalService->canApprove($order, $user) : false);
 
         return $order;
@@ -150,13 +154,13 @@ class TravelOrderService
             return ['locked' => false, 'department' => null];
         }
 
-        $section = Section::where('section_head_id', $user->id)->first();
+        $section = $this->sectionRepository->findHeadSection($user->id);
         $department = $section
-            ? Department::where('id', $section->department_id)->where('status', 1)->first()
-            : Department::where('status', 1)->where(fn ($query) => $query->where('dept_head_id', $user->id)->orWhere('dept_admin_id', $user->id))->first();
+            ? $this->departmentRepository->findActiveById($section->department_id)
+            : $this->departmentRepository->findActiveByHeadOrAdmin($user->id);
 
         if (! $department && $section) {
-            $department = Department::where('status', 1)->where(fn ($query) => $query->where('dept_head_id', $user->id)->orWhere('dept_admin_id', $user->id))->first();
+            $department = $this->departmentRepository->findActiveByHeadOrAdmin($user->id);
         }
 
         return $department ? ['locked' => true, 'department' => ['id' => $department->id, 'name' => $department->name]] : ['locked' => false, 'department' => null];
@@ -168,20 +172,11 @@ class TravelOrderService
 
         abort_if(empty($memberIds), 422, 'Select at least one member for the Group Trip.');
 
-        $members = User::query()
-            ->whereIn('id', $memberIds)
-            ->where('status', 1)
-            ->get()
-            ->keyBy('id');
+        $members = $this->userRepository->findActiveByIdsIndexed($memberIds);
 
         abort_if($members->count() !== count($memberIds), 422, 'One or more members are invalid or inactive.');
 
-        $sections = Section::query()
-            ->with('department')
-            ->where('status', 1)
-            ->whereIn('section_head_id', $memberIds)
-            ->whereHas('department', fn ($query) => $query->where('status', 1))
-            ->get()
+        $sections = $this->sectionRepository->findActiveHeadSectionsWithDepartment($memberIds)
             ->unique('section_head_id')
             ->keyBy('section_head_id');
 
@@ -204,30 +199,17 @@ class TravelOrderService
             }
 
             if ($roles->contains('Dept Head')) {
-                $department = Department::query()
-                    ->where('status', 1)
-                    ->where('dept_head_id', $memberId)
-                    ->first();
+                $department = $this->departmentRepository->findActiveByHead($memberId);
 
                 abort_if(! $department, 422, "No active department found for user ID {$memberId}.");
 
                 return ['user_id' => $memberId, 'department_id' => $department->id];
             }
 
-            $department = Department::query()
-                ->where('status', 1)
-                ->where(fn ($query) => $query
-                    ->where('dept_admin_id', $memberId)
-                    ->orWhere('dept_head_id', $memberId))
-                ->first();
+            $department = $this->departmentRepository->findActiveByHeadOrAdmin($memberId);
 
             if (! $department) {
-                $section = Section::query()
-                    ->with('department')
-                    ->where('section_head_id', $memberId)
-                    ->where('status', 1)
-                    ->whereHas('department', fn ($query) => $query->where('status', 1))
-                    ->first();
+                $section = $this->sectionRepository->findActiveHeadSectionWithDepartment($memberId);
 
                 $department = $section?->department;
             }
@@ -245,7 +227,7 @@ class TravelOrderService
 
         abort_if(! $groupId, 422, 'Group Trip is required.');
 
-        $group = TravelOrderGroup::query()->whereKey($groupId)->where('status', 'open')->first();
+        $group = $this->groupRepository->findOpenById($groupId);
 
         abort_if(! $group, 422, 'Group Trip not found or inactive.');
         abort_if(! $group->members()->where('user_id', $user->id)->exists(), 403, 'You are not a member of this Group Trip.');
@@ -257,10 +239,7 @@ class TravelOrderService
 
         abort_if(! $groupId, 422, 'Group Trip is required.');
 
-        $group = TravelOrderGroup::query()
-            ->whereKey($groupId)
-            ->where('status', 'open')
-            ->first();
+        $group = $this->groupRepository->findOpenById($groupId);
 
         abort_if(! $group, 422, 'Group Trip not found or inactive.');
 
@@ -471,14 +450,7 @@ class TravelOrderService
     private function notifyAdvanceOpenRequest(TravelOrder $travelOrder, ?string $remarks): void
     {
         DB::afterCommit(function () use ($travelOrder, $remarks) {
-            $recipients = User::query()
-                ->whereHas('roles', fn ($query) => $query->where('name', 'Admin-GMO'))
-                ->where('status', 1)
-                ->pluck('email')
-                ->filter()
-                ->unique()
-                ->values()
-                ->all();
+            $recipients = $this->userRepository->activeEmailsByRoleName('Admin-GMO');
 
             if (! $recipients) {
                 return;
@@ -494,7 +466,7 @@ class TravelOrderService
             return $data;
         }
 
-        $region = MasterRegion::findOrFail($data['region_id']);
+        $region = $this->masterRegionRepository->findOrFail((int) $data['region_id']);
         $data['travel_region'] = match ($region->code) {
             'DN' => 'Domestic', 'LN-SG' => 'Singapore', default => 'Overseas'
         };
@@ -542,7 +514,7 @@ class TravelOrderService
                 $this->approvalService->logGmoActivity($travelOrder, $user, $action, $description, ['role' => 'Admin-GMO', 'remark' => $remark, 'evidence' => $evidencePath]);
 
                 DB::afterCommit(function () use ($travelOrder, $user, $remark, $action) {
-                    $requester = User::find($travelOrder->user_id);
+                    $requester = $this->userRepository->findUserById($travelOrder->user_id);
                     if (! $requester?->email) {
                         return;
                     }

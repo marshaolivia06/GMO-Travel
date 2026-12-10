@@ -355,4 +355,47 @@ class TravelExpenseReportRepository
 
         return $report->load(['days', 'expenses']);
     }
+
+    // Expense pay_for_others di TER member group (bukan milik user) yang mencakup user pada kategori+hari sama
+    public function findGroupCoveredExpense(int $groupId, int $userId, string $category, int $dayNumber): ?TravelExpenseReportExpense
+    {
+        $expense = TravelExpenseReportExpense::query()
+            ->where('category', $category)
+            ->where('day_number', $dayNumber)
+            ->where('payment_mode', TravelExpenseReportExpense::PAYMENT_PAY_FOR_OTHERS)
+            ->whereHas('report', fn ($query) => $this->groupBlockingReportQuery($query, $groupId))
+            ->orderBy('id')
+            ->get()
+            ->first(fn ($row) => $row->report->employee_id !== $userId && in_array($userId, array_map('intval', (array) $row->paid_for)));
+
+        $expense?->loadMissing('report.employee:id,name');
+
+        return $expense;
+    }
+
+    // Expense milik member group pada kategori+hari sama dengan mode tertentu (hanya TER yang sudah final)
+    public function findGroupClaimedExpense(int $groupId, int $employeeId, string $category, int $dayNumber, string $mode): ?TravelExpenseReportExpense
+    {
+        $expense = TravelExpenseReportExpense::query()
+            ->where('category', $category)
+            ->where('day_number', $dayNumber)
+            ->where('payment_mode', $mode)
+            ->whereHas('report', fn ($query) => $this->groupBlockingReportQuery($query, $groupId)->where('employee_id', $employeeId))
+            ->first();
+
+        $expense?->loadMissing('report.employee:id,name');
+
+        return $expense;
+    }
+
+    // TER group yang menghalangi klaim: submitted / awaiting_* / approved
+    // (draft, revision_required, cancelled, rejected tidak menghalangi)
+    private function groupBlockingReportQuery($query, int $groupId)
+    {
+        return $query->whereHas('travelOrder', fn ($q) => $q->where('travel_order_group_id', $groupId))
+            ->where(function ($q) {
+                $q->whereIn('status', [TravelExpenseReport::STATUS_SUBMITTED, TravelExpenseReport::STATUS_APPROVED])
+                    ->orWhere('status', 'like', 'awaiting_%');
+            });
+    }
 }

@@ -7,13 +7,17 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Modules\TravelOrder\Http\Requests\StoreTravelOrderRequest;
-use Modules\TravelOrder\Models\TravelOrder;
+use Modules\TravelOrder\Repositories\TravelOrderRepository;
 use Modules\TravelOrder\Services\TravelOrderBookingService;
 use Modules\TravelOrder\Services\TravelOrderService;
 
 class TravelOrderController extends Controller
 {
-    public function __construct(private TravelOrderService $service, private TravelOrderBookingService $bookingService) {}
+    public function __construct(
+        private TravelOrderService $service,
+        private TravelOrderBookingService $bookingService,
+        private TravelOrderRepository $travelOrderRepository
+    ) {}
 
     public function index(Request $request): JsonResponse
     {
@@ -103,7 +107,7 @@ class TravelOrderController extends Controller
 
     public function completeGmoProcessing(Request $request, int $id): JsonResponse
     {
-        $order = TravelOrder::with(['user', 'department', 'booking'])->findOrFail($id);
+        $order = $this->travelOrderRepository->findOrFailWith($id, ['user', 'department', 'booking']);
         $order = $this->bookingService->completeGmoProcessing($order, $request->user(), $request->all(), $request->file('e_ticket'), $request->file('hotel_reservation'));
 
         return response()->json(['message' => 'GMO processing has been completed successfully.', 'data' => $order->refresh()->load(['user', 'department', 'booking'])]);
@@ -111,14 +115,14 @@ class TravelOrderController extends Controller
 
     public function updateGmoSchedule(Request $request, int $id): JsonResponse
     {
-        $updated = $this->bookingService->updateSchedule(TravelOrder::findOrFail($id), $request->user(), $request->all());
+        $updated = $this->bookingService->updateSchedule($this->travelOrderRepository->findOrFail($id), $request->user(), $request->all());
 
         return response()->json(['message' => 'Travel Order schedule has been updated successfully.', 'data' => $updated->refresh()->load(['user', 'department', 'booking'])]);
     }
 
     public function updateGmoBookingItems(Request $request, int $id): JsonResponse
     {
-        $updated = $this->bookingService->updateBookingItems(TravelOrder::findOrFail($id), $request->user(), $request->all(), $request->file('e_ticket'), $request->file('hotel_reservation'));
+        $updated = $this->bookingService->updateBookingItems($this->travelOrderRepository->findOrFail($id), $request->user(), $request->all(), $request->file('e_ticket'), $request->file('hotel_reservation'));
 
         return response()->json(['message' => 'Booking items have been updated successfully.', 'data' => $updated->refresh()->load(['user', 'department', 'booking'])]);
     }
@@ -134,7 +138,7 @@ class TravelOrderController extends Controller
             $files = [$request->file('confirmation_file')];
         }
 
-        $cancellation = $this->bookingService->cancelBookingItem(TravelOrder::findOrFail($id), $request->user(), $itemType, $request->all(), $files);
+        $cancellation = $this->bookingService->cancelBookingItem($this->travelOrderRepository->findOrFail($id), $request->user(), $itemType, $request->all(), $files);
 
         return response()->json(['message' => ucfirst($itemType).' cancellation has been recorded successfully.', 'data' => $cancellation]);
     }
@@ -142,14 +146,14 @@ class TravelOrderController extends Controller
     public function updateGmoRefund(Request $request, int $id, string $itemType): JsonResponse
     {
         abort_unless(in_array($itemType, ['ticket', 'accommodation'], true), 404);
-        $cancellation = $this->bookingService->updateCancellationRefund(TravelOrder::findOrFail($id), $request->user(), $itemType, $request->all(), $request->file('confirmation_file'));
+        $cancellation = $this->bookingService->updateCancellationRefund($this->travelOrderRepository->findOrFail($id), $request->user(), $itemType, $request->all(), $request->file('confirmation_file'));
 
         return response()->json(['message' => ucfirst($itemType).' refund has been updated successfully.', 'data' => $cancellation]);
     }
 
     public function resendGmoBookingEmail(Request $request, int $id): JsonResponse
     {
-        $email = $this->bookingService->resendBookingEmail(TravelOrder::findOrFail($id), $request->user(), $request->all());
+        $email = $this->bookingService->resendBookingEmail($this->travelOrderRepository->findOrFail($id), $request->user(), $request->all());
 
         return response()->json(['message' => 'Booking email has been resent successfully.', 'data' => $email]);
     }

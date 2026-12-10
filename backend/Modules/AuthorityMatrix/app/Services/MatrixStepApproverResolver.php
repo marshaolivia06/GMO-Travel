@@ -4,16 +4,21 @@ namespace Modules\AuthorityMatrix\Services;
 
 use Illuminate\Support\Collection;
 use Modules\AuthorityMatrix\Models\AuthorityMatrixStep;
-use Modules\MasterManagement\Models\Department;
-use Modules\MasterManagement\Models\MasterDivision;
+use Modules\AuthorityMatrix\Repositories\AuthorityMatrixRepository;
 use Modules\MasterManagement\Models\Section;
+use Modules\MasterManagement\Repositories\DepartmentRepository;
+use Modules\MasterManagement\Repositories\MasterDivisionRepository;
+use Modules\MasterManagement\Repositories\SectionRepository;
 use Modules\UserManagement\Models\User;
+use Modules\UserManagement\Repositories\UserRepository;
 
 // Menentukan siapa approver untuk satu step matrix berdasarkan pengaturannya:
 // supervisor spesifik -> section spesifik -> area/department -> semua user dengan role tsb.
 // Step tanpa pengaturan apa pun match semua pemilik role (tidak dibatasi unit organisasi).
 class MatrixStepApproverResolver
 {
+    public function __construct(private UserRepository $userRepository, private SectionRepository $sectionRepository, private DepartmentRepository $departmentRepository, private MasterDivisionRepository $divisionRepository, private AuthorityMatrixRepository $matrixRepository) {}
+
     // Kolom penanda orang di section sesuai role step: Sect Head -> section_head_id, Supervisor -> supervisor_id
     private function sectionUserColumn(?AuthorityMatrixStep $step): ?string
     {
@@ -38,19 +43,19 @@ class MatrixStepApproverResolver
     {
         // Divisi spesifik -> kepala divisi yang dipilih (1 divisi = 1 kepala)
         if ($step?->is_specific_division && $step->division_id) {
-            return User::whereKey(MasterDivision::where('id', $step->division_id)->value('division_head_id'))->get();
+            return $this->userRepository->findByIds([$this->divisionRepository->headIdById($step->division_id)]);
         }
 
         if ($step?->is_specific_supervisor && $step->supervisor_id) {
-            return User::whereKey($step->supervisor_id)->get();
+            return $this->userRepository->findByIds([$step->supervisor_id]);
         }
 
         if ($step?->section_id) {
             $column = $this->sectionUserColumn($step) ?? 'section_head_id';
 
-            return User::whereKey(
-                Section::where('id', $step->section_id)->value($column)
-            )->get();
+            return $this->userRepository->findByIds([
+                $this->sectionRepository->valueById($step->section_id, $column),
+            ]);
         }
 
         // Department spesifik + role Dept Head/Div Head -> kepala departemen / kepala divisi departemen tsb
@@ -58,27 +63,23 @@ class MatrixStepApproverResolver
             $stepRole = strtolower(trim($step->role?->name ?? ''));
 
             if ($stepRole === 'dept head') {
-                return User::whereKey(Department::where('id', $step->department_id)->value('dept_head_id'))->get();
+                return $this->userRepository->findByIds([$this->departmentRepository->headIdById($step->department_id)]);
             }
 
             if ($stepRole === 'div head') {
-                $division = MasterDivision::find(Department::where('id', $step->department_id)->value('division_head_id'));
+                $divisionHeadId = $this->departmentRepository->divisionHeadIdById($step->department_id);
+                $division = $divisionHeadId === null ? null : $this->divisionRepository->find($divisionHeadId);
 
-                return User::whereKey($division?->division_head_id)->get();
+                return $this->userRepository->findByIds([$division?->division_head_id]);
             }
         }
 
         // Area / department spesifik -> orang pada section yang cocok (Sect Head / Supervisor)
         if ($step && ($step->department_id || filled($step->area)) && ($column = $this->sectionUserColumn($step))) {
-            return User::whereIn('id', Section::query()
-                ->when($step->area, fn ($query) => $query->where('area', $step->area))
-                ->when($step->department_id, fn ($query) => $query->where('department_id', $step->department_id))
-                ->whereNotNull($column)
-                ->select($column))
-                ->get();
+            return $this->matrixRepository->usersBySectionColumn($step->area, $step->department_id, $column);
         }
 
-        return User::role($roleName)->get();
+        return $this->matrixRepository->usersByRoleName($roleName);
     }
 
     public function canAct(?AuthorityMatrixStep $step, string $roleName, User $user): bool
@@ -90,16 +91,13 @@ class MatrixStepApproverResolver
     // - dipakai untuk scope daftar dokumen yang perlu dia approve
     public function stepIdsMatchingUser(User $user): array
     {
-        $userSections = Section::where(fn ($query) => $query
-            ->where('section_head_id', $user->id)
-            ->orWhere('supervisor_id', $user->id))
-            ->get();
+        $userSections = $this->matrixRepository->sectionsWhereHeadOrSupervisor($user->id);
 
         if ($userSections->isEmpty()) {
             return [];
         }
 
-        return AuthorityMatrixStep::with('role')->get()
+        return $this->matrixRepository->allStepsWithRole()
             ->filter(fn ($step) => $this->isConstrained($step) && $this->stepMatchesUser($step, $user, $userSections))
             ->pluck('id')
             ->all();
@@ -113,7 +111,7 @@ class MatrixStepApproverResolver
 
         // Divisi spesifik -> user adalah kepala divisi tsb
         if ($step->division_id) {
-            return (string) MasterDivision::where('id', $step->division_id)->value('division_head_id') === (string) $user->id;
+            return (string) $this->divisionRepository->headIdById($step->division_id) === (string) $user->id;
         }
 
         $column = $this->sectionUserColumn($step);
@@ -137,16 +135,6 @@ class MatrixStepApproverResolver
             return [];
         }
 
-        return AuthorityMatrixStep::query()
-            ->whereIn('role_id', $roleIds)
-            ->whereNull('section_id')
-            ->whereNull('department_id')
-            ->whereNull('division_id')
-            ->whereNull('area')
-            ->where(fn ($query) => $query->where('is_specific_supervisor', false)->orWhereNull('supervisor_id'))
-            ->pluck('role_id')
-            ->unique()
-            ->values()
-            ->all();
+        return $this->matrixRepository->unconstrainedRoleIds($roleIds);
     }
 }

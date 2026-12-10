@@ -57,9 +57,18 @@ class TravelOrderGroupRepository
         });
     }
 
-    public function findOrFail(int $id): TravelOrderGroup
+    public function findOpenById(int $id): ?TravelOrderGroup
     {
-        $group = TravelOrderGroup::with([
+        return TravelOrderGroup::query()->whereKey($id)->where('status', 'open')->first();
+    }
+
+    public function findById(int $id): ?TravelOrderGroup
+    {
+        return TravelOrderGroup::query()->find($id);
+    }
+
+    public function findOrFail(int $id): TravelOrderGroup
+    {        $group = TravelOrderGroup::with([
             'creator',
             'members.user',
             'travelOrders.approvals.role',

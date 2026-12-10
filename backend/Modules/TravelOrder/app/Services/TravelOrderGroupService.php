@@ -7,13 +7,13 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Modules\TravelOrder\Enums\ActivityCategory;
-use Modules\TravelOrder\Models\MasterRegion;
 use Modules\TravelOrder\Models\TravelOrderGroup;
+use Modules\TravelOrder\Repositories\MasterRegionRepository;
 use Modules\TravelOrder\Repositories\TravelOrderGroupRepository;
 
 class TravelOrderGroupService
 {
-    public function __construct(protected TravelOrderGroupRepository $repository) {}
+    public function __construct(protected TravelOrderGroupRepository $repository, protected MasterRegionRepository $masterRegionRepository) {}
 
     public function list(array $filters = [], int $perPage = 10): LengthAwarePaginator
     {
@@ -142,7 +142,7 @@ class TravelOrderGroupService
 
     protected function resolveTravelRegion(int $regionId): string
     {
-        $region = MasterRegion::find($regionId);
+        $region = $this->masterRegionRepository->find($regionId);
 
         return match ($region?->code) {
             'DN' => 'Domestic',

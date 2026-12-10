@@ -11,14 +11,19 @@ use Illuminate\Validation\ValidationException;
 use Modules\TravelOrder\Emails\TravelOrderBookingCompletedMail;
 use Modules\TravelOrder\Models\TravelOrder;
 use Modules\TravelOrder\Models\TravelOrderBooking;
-use Modules\TravelOrder\Models\TravelOrderBookingCancellation;
-use Modules\TravelOrder\Models\TravelOrderEmail;
-use Modules\TravelOrder\Models\TravelOrderGroup;
+use Modules\TravelOrder\Repositories\TravelOrderBookingCancellationRepository;
+use Modules\TravelOrder\Repositories\TravelOrderEmailRepository;
+use Modules\TravelOrder\Repositories\TravelOrderGroupRepository;
 use Modules\UserManagement\Models\User;
 
 class TravelOrderBookingService
 {
-    public function __construct(private TravelOrderApprovalService $approvalService) {}
+    public function __construct(
+        private TravelOrderApprovalService $approvalService,
+        private TravelOrderEmailRepository $emailRepository,
+        private TravelOrderGroupRepository $groupRepository,
+        private TravelOrderBookingCancellationRepository $bookingCancellationRepository
+    ) {}
 
     public function completeGmoProcessing(TravelOrder $travelOrder, User $user, array $data = [], ?UploadedFile $eTicket = null, ?UploadedFile $hotelReservation = null): TravelOrder
     {
@@ -148,7 +153,7 @@ class TravelOrderBookingService
             $to = array_values(array_filter(array_map('trim', $to)));
             $cc = array_values(array_filter(array_map('trim', $cc)));
 
-            $emailLog = TravelOrderEmail::create([
+            $emailLog = $this->emailRepository->create([
                 'travel_order_id' => $order->id, 'sent_by' => $user->id, 'to' => json_encode($to), 'cc' => $cc ? json_encode($cc) : null,
                 'subject' => $emailData['subject'], 'message' => $emailData['message'], 'status' => 'pending',
             ]);
@@ -192,7 +197,7 @@ class TravelOrderBookingService
             return;
         }
 
-        $group = TravelOrderGroup::query()->find($travelOrder->travel_order_group_id);
+        $group = $this->groupRepository->findById($travelOrder->travel_order_group_id);
 
         if (! $group || $group->status !== 'open') {
             return;
@@ -369,7 +374,7 @@ class TravelOrderBookingService
             }
 
             $cancellation = DB::transaction(function () use ($travelOrder, $booking, $user, $itemType, $isTicket, $validated, $currency, $originalAmount, $refundAmount, $nonRefundableAmount, $confirmationPaths) {
-                $cancellation = TravelOrderBookingCancellation::create([
+                $cancellation = $this->bookingCancellationRepository->create([
                     'travel_order_id' => $travelOrder->id, 'booking_id' => $booking->id, 'item_type' => $itemType,
                     'reason' => $validated['reason'], 'refund_status' => $validated['refund_status'], 'currency' => $validated['currency'] ?? $currency,
                     'original_amount' => $originalAmount, 'refund_amount' => $refundAmount, 'non_refundable_amount' => $nonRefundableAmount,
@@ -411,7 +416,7 @@ class TravelOrderBookingService
     {
         abort_unless(in_array($itemType, ['ticket', 'accommodation'], true), 422, 'Invalid booking item type.');
 
-        $cancellation = TravelOrderBookingCancellation::where('travel_order_id', $travelOrder->id)->where('item_type', $itemType)->firstOrFail();
+        $cancellation = $this->bookingCancellationRepository->findOrFailByOrderAndItemType($travelOrder->id, $itemType);
 
         $validated = Validator::make(array_merge($data, ['confirmation_file' => $confirmationFile]), [
             'reason' => ['required', 'string', 'max:2000'],
@@ -498,7 +503,7 @@ class TravelOrderBookingService
 
         abort_if(! $to, 422, 'At least one valid recipient email is required.');
 
-        $emailLog = TravelOrderEmail::create([
+        $emailLog = $this->emailRepository->create([
             'travel_order_id' => $travelOrder->id, 'sent_by' => $user->id, 'to' => json_encode($to), 'cc' => $cc ? json_encode($cc) : null,
             'subject' => $validated['subject'], 'message' => $validated['message'], 'status' => 'pending',
         ]);

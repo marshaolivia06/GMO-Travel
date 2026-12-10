@@ -8,18 +8,18 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Modules\AnnualTicket\Models\AnnualTicket;
-use Modules\MasterManagement\Models\Department;
-use Modules\MasterManagement\Models\MasterDivision;
-use Modules\MasterManagement\Models\MasterEmployee;
-use Modules\MasterManagement\Models\Section;
+use Modules\MasterManagement\Repositories\DepartmentRepository;
+use Modules\MasterManagement\Repositories\MasterDivisionRepository;
+use Modules\MasterManagement\Repositories\MasterEmployeeRepository;
+use Modules\MasterManagement\Repositories\SectionRepository;
 use Modules\TravelExpenseReport\Models\TravelExpenseReport;
 use Modules\TravelExpenseReport\Models\TravelExpenseReportExpense;
+use Modules\TravelExpenseReport\Repositories\ActivityLogRepository;
 use Modules\TravelExpenseReport\Repositories\TravelExpenseReportRepository;
-use Modules\TravelOrder\Models\MasterRegion;
 use Modules\TravelOrder\Models\TravelOrder;
+use Modules\TravelOrder\Repositories\MasterRegionRepository;
 use Modules\TravelOrder\Services\MasterRateLimitService;
 use Modules\UserManagement\Models\User;
-use Spatie\Activitylog\Models\Activity;
 
 class TravelExpenseReportService
 {
@@ -28,6 +28,12 @@ class TravelExpenseReportService
         private TravelExpenseReportApprovalService $approvalService,
         private TerConfigService $terConfig,
         private MasterRateLimitService $rateLimits,
+        private ActivityLogRepository $activityLogs,
+        private DepartmentRepository $departments,
+        private SectionRepository $sections,
+        private MasterDivisionRepository $divisions,
+        private MasterEmployeeRepository $employees,
+        private MasterRegionRepository $regions,
     ) {}
 
     public function listFor(User $user)
@@ -245,12 +251,7 @@ class TravelExpenseReportService
         $approvals = $report->approvals()->with('matrixStep.section', 'matrixStep.department')->get()->keyBy('sequence');
         [$section, $department, $division] = $this->requesterOrganization($report->employee_id);
 
-        return Activity::with('causer')
-            ->where('log_name', 'travel-expense-report')
-            ->where('subject_type', $report->getMorphClass())
-            ->where('subject_id', $report->id)
-            ->orderBy('id')
-            ->get()
+        return $this->activityLogs->historyFor($report)
             ->map(function ($log) use ($approvals, $section, $department, $division) {
                 $step = $approvals->get($log->properties->get('sequence'))?->matrixStep;
 
@@ -280,11 +281,11 @@ class TravelExpenseReportService
     // Konteks organisasi pengaju: section (jika sect head), department, division
     private function requesterOrganization(int $employeeId): array
     {
-        $section = Section::with('department')->where('section_head_id', $employeeId)->first();
+        $section = $this->sections->findHeadSectionWithDepartment($employeeId);
         $department = $section?->department
-            ?? Department::where('dept_head_id', $employeeId)->first()
-            ?? Department::where('dept_admin_id', $employeeId)->first();
-        $division = $department ? MasterDivision::find($department->division_head_id) : null;
+            ?? $this->departments->findByHead($employeeId)
+            ?? $this->departments->findByAdmin($employeeId);
+        $division = $department ? $this->divisions->find($department->division_head_id) : null;
 
         return [$section, $department, $division];
     }
@@ -337,11 +338,7 @@ class TravelExpenseReportService
     // Activity log TER - aktivitas tercatat mulai dari submit, submit membuka round baru
     public function logActivity(TravelExpenseReport $report, ?User $causer, string $event, string $description, array $props = []): void
     {
-        $submittedCount = Activity::where('log_name', 'travel-expense-report')
-            ->where('subject_type', $report->getMorphClass())
-            ->where('subject_id', $report->id)
-            ->where('event', 'submitted')
-            ->count();
+        $submittedCount = $this->activityLogs->submittedCountFor($report);
 
         $round = max(1, $submittedCount + ($event === 'submitted' ? 1 : 0));
 
@@ -535,7 +532,7 @@ class TravelExpenseReportService
 
                         abort_if($coveredId === $user->id, 422, "You cannot include yourself in \"Pay for Others\" ({$label}).");
 
-                        $claimed = $this->findGroupClaimedExpense($group->id, $coveredId, $expense['category'], (int) $expense['day_number'], TravelExpenseReportExpense::PAYMENT_MYSELF);
+                        $claimed = $this->repository->findGroupClaimedExpense($group->id, $coveredId, $expense['category'], (int) $expense['day_number'], TravelExpenseReportExpense::PAYMENT_MYSELF);
 
                         if ($claimed) {
                             $name = $claimed->report->employee->name;
@@ -548,7 +545,7 @@ class TravelExpenseReportService
                     continue;
                 }
 
-                $covered = $this->findGroupCoveredExpense($group->id, $user->id, $expense['category'], (int) $expense['day_number']);
+                $covered = $this->repository->findGroupCoveredExpense($group->id, $user->id, $expense['category'], (int) $expense['day_number']);
 
                 if ($covered) {
                     $name = $covered->report->employee->name;
@@ -558,49 +555,6 @@ class TravelExpenseReportService
                 }
             }
         }
-    }
-
-    // Expense pay_for_others di TER member group (bukan milik user) yang mencakup user pada kategori+hari sama
-    private function findGroupCoveredExpense(int $groupId, int $userId, string $category, int $dayNumber): ?TravelExpenseReportExpense
-    {
-        $expense = TravelExpenseReportExpense::query()
-            ->where('category', $category)
-            ->where('day_number', $dayNumber)
-            ->where('payment_mode', TravelExpenseReportExpense::PAYMENT_PAY_FOR_OTHERS)
-            ->whereHas('report', fn ($query) => $this->groupBlockingReportQuery($query, $groupId))
-            ->orderBy('id')
-            ->get()
-            ->first(fn ($row) => $row->report->employee_id !== $userId && in_array($userId, array_map('intval', (array) $row->paid_for)));
-
-        $expense?->loadMissing('report.employee:id,name');
-
-        return $expense;
-    }
-
-    // Expense milik member group pada kategori+hari sama dengan mode tertentu (hanya TER yang sudah final)
-    private function findGroupClaimedExpense(int $groupId, int $employeeId, string $category, int $dayNumber, string $mode): ?TravelExpenseReportExpense
-    {
-        $expense = TravelExpenseReportExpense::query()
-            ->where('category', $category)
-            ->where('day_number', $dayNumber)
-            ->where('payment_mode', $mode)
-            ->whereHas('report', fn ($query) => $this->groupBlockingReportQuery($query, $groupId)->where('employee_id', $employeeId))
-            ->first();
-
-        $expense?->loadMissing('report.employee:id,name');
-
-        return $expense;
-    }
-
-    // TER group yang menghalangi klaim: submitted / awaiting_* / approved
-    // (draft, revision_required, cancelled, rejected tidak menghalangi)
-    private function groupBlockingReportQuery($query, int $groupId)
-    {
-        return $query->whereHas('travelOrder', fn ($q) => $q->where('travel_order_group_id', $groupId))
-            ->where(function ($q) {
-                $q->whereIn('status', [TravelExpenseReport::STATUS_SUBMITTED, TravelExpenseReport::STATUS_APPROVED])
-                    ->orWhere('status', 'like', 'awaiting_%');
-            });
     }
 
     private function assertTravelOrderExpense(array $expense, array $attachmentFilesByKey): void
@@ -690,7 +644,7 @@ class TravelExpenseReportService
             return $order->currency;
         }
 
-        $region = $order->region_id ? MasterRegion::find($order->region_id) : null;
+        $region = $order->region_id ? $this->regions->find($order->region_id) : null;
 
         return $region?->currency ?? 'IDR';
     }
@@ -729,7 +683,7 @@ class TravelExpenseReportService
         $total = 0.0;
 
         foreach ($people as $userId) {
-            $grade = MasterEmployee::where('user_id', $userId)->value('grade');
+            $grade = $this->employees->gradeByUserId($userId);
 
             if ($grade === null) {
                 return null;
@@ -779,7 +733,7 @@ class TravelExpenseReportService
 
         $members = [];
         foreach (array_values(array_unique(array_merge([(int) $user->id], $memberIds))) as $id) {
-            $grade = MasterEmployee::where('user_id', $id)->value('grade');
+            $grade = $this->employees->gradeByUserId($id);
             $limits = $grade !== null ? $this->rateLimits->getLimits($regionId, $order->travel_to, (int) $grade, 1, $date) : null;
 
             $members[$id] = $limits ? [

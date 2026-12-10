@@ -4,7 +4,7 @@ namespace Modules\TravelOrder\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
-use Modules\TravelOrder\Models\MasterRegion;
+use Modules\TravelOrder\Repositories\MasterRegionRepository;
 
 class StoreTravelOrderRequest extends FormRequest
 {
@@ -20,7 +20,7 @@ class StoreTravelOrderRequest extends FormRequest
         $isSubmitted = $status === 'submitted';
         $isGroupTrip = $tripType === 'group';
         $isAdvanceOpenRequest = $status === 'awaiting_gmo_open_travel_advance';
-        $region = $this->filled('region_id') ? MasterRegion::find($this->input('region_id')) : null;
+        $region = $this->filled('region_id') ? app(MasterRegionRepository::class)->find((int) $this->input('region_id')) : null;
         $allowedCurrencies = $region ? [$region->currency] : [];
 
         return [

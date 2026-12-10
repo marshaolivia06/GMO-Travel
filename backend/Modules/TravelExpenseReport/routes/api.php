@@ -29,7 +29,7 @@ Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
 
     Route::middleware('permission:travel-expense-report.update')->group(function () {
         Route::post('travel-expense-reports/{id}/update', [TravelExpenseReportController::class, 'update'])->middleware('can:travel-expense-report.update,id');
-        Route::delete('travel-expense-reports/{id}/attachments/{attachmentId}', [TravelExpenseReportController::class, 'deleteAttachment'])->middleware('can:travel-expense-report.update,id|attachmentId');
+        Route::delete('travel-expense-reports/{id}/attachments/{attachmentId}', [TravelExpenseReportController::class, 'deleteAttachment'])->middleware(['can:travel-expense-report.update,id', 'can:travel-expense-report.update,attachmentId']);
     });
 
     Route::middleware('permission:travel-expense-report.delete')->group(function () {
